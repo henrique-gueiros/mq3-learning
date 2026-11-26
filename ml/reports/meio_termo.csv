@@ -1,0 +1,4 @@
+opcao,acur_bal,recall_sob,precisao_sob,acerto_sem,media_por_arquivo,alertas_falsos,sessoes_bebida_com_alerta
+A_tudo (producao),0.923,0.846,1.0,1.0,0.957,0,4/4
+M_sem_bebidas_de_05_11,0.845,0.691,0.924,0.999,0.917,1,4/4
+B_sem_nada_de_05_11,0.981,0.967,0.684,0.995,0.989,2,4/4

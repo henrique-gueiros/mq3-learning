@@ -1,0 +1,37 @@
+opcao,arquivo,classe,acerto,alertas,horas
+A_tudo (producao),11_alcool,sob_efeito,1.0,1,0.03309166666666666
+A_tudo (producao),11_alcool2,sob_efeito,0.7,4,0.0795827777777778
+A_tudo (producao),14_Alcool3,sob_efeito,0.7878787878787878,1,0.04628638888888889
+A_tudo (producao),17_Alcool,sob_efeito,1.0,1,0.06913416666666666
+A_tudo (producao),1_ambiente,sem_efeito,1.0,0,0.05959333333333333
+A_tudo (producao),25_perfume,sem_efeito,1.0,0,0.038052499999999996
+A_tudo (producao),28_ambiente,sem_efeito,1.0,0,3.124948888888889
+A_tudo (producao),2_ambiente,sem_efeito,1.0,0,0.02439777777777778
+A_tudo (producao),3_ambiente,sem_efeito,1.0,0,0.032620555555555555
+A_tudo (producao),4_ambiente,sem_efeito,1.0,0,0.011306666666666666
+A_tudo (producao),7_ambiente,sem_efeito,1.0,0,0.5399869444444444
+A_tudo (producao),9_ambiente,sem_efeito,1.0,0,0.4446372222222222
+M_sem_bebidas_de_05_11,11_alcool,sob_efeito,1.0,1,0.03309166666666666
+M_sem_bebidas_de_05_11,11_alcool2,sob_efeito,0.5,3,0.0795827777777778
+M_sem_bebidas_de_05_11,14_Alcool3,sob_efeito,0.6363636363636364,1,0.04628638888888889
+M_sem_bebidas_de_05_11,17_Alcool,sob_efeito,0.8666666666666667,4,0.06913416666666666
+M_sem_bebidas_de_05_11,1_ambiente,sem_efeito,1.0,0,0.05959333333333333
+M_sem_bebidas_de_05_11,25_perfume,sem_efeito,1.0,0,0.038052499999999996
+M_sem_bebidas_de_05_11,28_ambiente,sem_efeito,1.0,0,3.124948888888889
+M_sem_bebidas_de_05_11,2_ambiente,sem_efeito,1.0,0,0.02439777777777778
+M_sem_bebidas_de_05_11,3_ambiente,sem_efeito,1.0,0,0.032620555555555555
+M_sem_bebidas_de_05_11,4_ambiente,sem_efeito,1.0,0,0.011306666666666666
+M_sem_bebidas_de_05_11,7_ambiente,sem_efeito,0.9956976029502151,1,0.5399869444444444
+M_sem_bebidas_de_05_11,9_ambiente,sem_efeito,1.0,0,0.4446372222222222
+B_sem_nada_de_05_11,11_alcool,sob_efeito,1.0,1,0.03309166666666666
+B_sem_nada_de_05_11,11_alcool2,sob_efeito,0.9,2,0.0795827777777778
+B_sem_nada_de_05_11,14_Alcool3,sob_efeito,1.0,1,0.04628638888888889
+B_sem_nada_de_05_11,17_Alcool,sob_efeito,1.0,1,0.06913416666666666
+B_sem_nada_de_05_11,1_ambiente,sem_efeito,1.0,0,0.05959333333333333
+B_sem_nada_de_05_11,25_perfume,sem_efeito,1.0,0,0.038052499999999996
+B_sem_nada_de_05_11,28_ambiente,sem_efeito,1.0,0,3.124948888888889
+B_sem_nada_de_05_11,2_ambiente,sem_efeito,1.0,0,0.02439777777777778
+B_sem_nada_de_05_11,3_ambiente,sem_efeito,1.0,0,0.032620555555555555
+B_sem_nada_de_05_11,4_ambiente,sem_efeito,1.0,0,0.011306666666666666
+B_sem_nada_de_05_11,7_ambiente,sem_efeito,0.9661954517516902,2,0.5399869444444444
+B_sem_nada_de_05_11,9_ambiente,sem_efeito,1.0,0,0.4446372222222222
