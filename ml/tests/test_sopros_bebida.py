@@ -141,3 +141,15 @@ def test_ppm_achatado_usa_a_umidade_para_achar_o_sopro():
     linhas, _ = _linhas_de_sopro(amostras, "leituras_bebida1.csv", "equipe")
     assert [(l["blow_start_s"], l["blow_end_s"]) for l in linhas] == [(2.0, 4.0), (7.0, 9.0)]
     assert all(l["condition"] == "sob_efeito" for l in linhas)
+
+
+def test_ppm_que_so_toca_0_6_uma_vez_ainda_usa_a_umidade():
+    """leituras_bebida1: PPM 0,4–0,5 com um único 0,6; a mediana decide."""
+    from src.sopros_bebida import _linhas_de_sopro
+
+    t = [1000 * i for i in range(1, 10)]
+    amostras = pd.DataFrame(
+        {"t_ms": t, "ppm": [0.4, 0.5, 0.6, 0.4, 0.5, 0.4, 0.5, 0.4, 0.4], "humidity_pct": [50, 62, 70, 75, 55, 50, 61, 66, 68]}
+    )
+    linhas, _ = _linhas_de_sopro(amostras, "leituras_bebida1.csv", "equipe")
+    assert len(linhas) == 2

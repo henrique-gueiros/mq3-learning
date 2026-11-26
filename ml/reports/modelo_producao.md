@@ -91,3 +91,31 @@ Cada linha foi medida deixando um arquivo de fora, com os dados reais e sem as c
 | + 3 variações sintéticas de cada sopro real (opção 2) | recall 0,909, mas precisão 0,503 | não |
 
 **Conclusão:** com os dados de hoje, a floresta sem peso, com todas as features e decisão no 0,5, é a melhor configuração encontrada. O que limita o modelo é a falta de exemplos de enxaguante (1 arquivo) e de sopro sem bebida (1 arquivo curto); nenhuma mudança de modelo resolve isso. Tabelas em `candidatos.csv`, `opcoes_1_2.csv`, `variacoes_sem_logistica.csv` e `balanceamento_treino_teste.csv`.
+
+## Atualização: limpeza dos sopros de bebida (26/11, noite)
+
+**Origem dos CSVs de 05/11.** `leituras_bebida1/2/3`, `leituras_conversa1`, `leituras_listerine`, `leituras_perfume` e `leituras_ambiente` foram gravados em 05/11 à noite (commits `8afa7fb`, `8a6dfe1`, `2530266` e `1a8b6eb`, de Artur). É antes do ajuste de alimentação de 10/11, com o sensor subalimentado.
+
+Teste com os dois treinos, avaliando só os 12 arquivos de depois do ajuste (`antes_depois_ajuste.csv`, `alertas_simulados.csv`):
+- sem os arquivos de 05/11, o recall por janela sobe (0,80 → 0,90);
+- os alertas, que precisam de 3 janelas seguidas, ficam iguais: 4 de 4 sessões de bebida detectadas nos dois casos;
+- com os arquivos de 05/11 há menos alertas falsos: 1 contra 3 em 4,3 h de ar parado e perfume.
+
+**Os arquivos de 05/11 ficam no treino.**
+
+**Limpeza dos sopros** (`src/limpeza_sopros.py`). Nos arquivos de bebida ninguém marcou o sopro, e muitos trios com PPM ≥ 0,6 são o sensor ainda descendo do sopro anterior. Agora um trio de bebida só fica se o MQ-3 **e** a umidade sobem em relação aos 15 s anteriores. Dos 330 trios, ficam 246.
+
+**Correção da regra do PPM.** Nos arquivos de 05/11, o recorte pela umidade agora entra quando a **mediana** do PPM fica abaixo de 0,6. Antes a regra só entrava se o PPM nunca chegasse a 0,6, e `leituras_bebida1` ficava com só 2 sopros por causa de um único 0,6; agora tem 34.
+
+| Cada arquivo de fora (19) | Antes da limpeza | **Com a limpeza (produção)** |
+| --- | ---: | ---: |
+| Acurácia balanceada | 0,919 | **0,946** |
+| Recall de bebida | 0,842 | **0,898** |
+| Acerto sem efeito | 0,996 | 0,995 |
+| Média por arquivo | 0,877 | **0,900** |
+| Precisão de bebida | 0,832 | 0,765 |
+| F1 macro | 0,917 | 0,911 |
+| `11_alcool` / `11_alcool2` / `14_Alcool3` | 0,57 / 0,62 / 0,93 | 1,00 / 0,70 / 0,79 |
+| Conversa / enxaguante | 0,75 / 0,00 | 0,77 / 0,00 |
+
+**Teste final** (`final.json`), com 3.258 tentativas: recall de bebida 0,814 (96/118), acerto sem efeito 0,996 (13 alarmes falsos), precisão de bebida 0,881, acurácia balanceada 0,905. A floresta ficou com profundidade 3. Por arquivo: `producao_por_arquivo*.csv`.

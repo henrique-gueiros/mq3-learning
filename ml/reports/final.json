@@ -26,19 +26,19 @@
   ],
   "best_params": {
     "clf__class_weight": null,
-    "clf__max_depth": null,
+    "clf__max_depth": 3,
     "clf__min_samples_leaf": 1
   },
-  "n_train_attempts": 9485,
-  "n_test_attempts": 3311,
+  "n_train_attempts": 9454,
+  "n_test_attempts": 3258,
   "test_metrics": {
-    "f1_macro": 0.819691771497032,
-    "balanced_accuracy": 0.9623486795545126,
-    "recall_sem_efeito": 0.9480891719745222,
-    "precision_sem_efeito": 0.9986581683998658,
-    "recall_sob_efeito": 0.9766081871345029,
-    "precision_sob_efeito": 0.5060606060606061,
-    "roc_auc": 0.9958803590717772
+    "f1_macro": 0.920124852637603,
+    "balanced_accuracy": 0.9047095973226816,
+    "recall_sem_efeito": 0.9958598726114649,
+    "precision_sem_efeito": 0.9930136551286123,
+    "recall_sob_efeito": 0.8135593220338984,
+    "precision_sob_efeito": 0.8807339449541285,
+    "roc_auc": 0.9892003130735184
   },
   "confusion_matrix": {
     "labels": [
@@ -47,16 +47,16 @@
     ],
     "matrix": [
       [
-        2977,
-        163
+        3127,
+        13
       ],
       [
-        4,
-        167
+        22,
+        96
       ]
     ]
   },
   "selected_by": "f1_macro",
   "criterio_final": "floresta sem peso (class_weight=None), decisão no 0,5 padrão do predict",
-  "cv_score": 0.7301684811571277
+  "cv_score": 0.49300155520995337
 }

@@ -126,8 +126,9 @@ def _linhas_de_sopro(
         errors="coerce",
     )
     t_ms = pd.to_numeric(quadro["t_ms"], errors="coerce")
-    if not (ppm >= PPM_MINIMO).any() and "humidity_pct" in quadro.columns:
-        # firmware antigo: o PPM fica achatado (~0,4) e não serve para achar o sopro
+    if ppm.median() < PPM_MINIMO and "humidity_pct" in quadro.columns:
+        # firmware de 05/11 (sensor subalimentado): o PPM fica achatado em 0,4–0,6 e
+        # não serve para achar o sopro; a mediana evita que um único 0,6 decida
         return _linhas_por_umidade(quadro, t_ms, session_file, participant_id)
     n_completo = (len(quadro) // AMOSTRAS_POR_SOPRO) * AMOSTRAS_POR_SOPRO
     linhas: list[dict[str, str]] = []

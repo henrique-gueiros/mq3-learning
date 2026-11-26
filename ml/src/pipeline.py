@@ -37,6 +37,7 @@ from src.features import (
 from src.amostras_sem_efeito import deixar_so_duas_classes, reorganizar_amostras_sem_efeito
 from src.paths import ProjectPaths
 from src.sopros_bebida import reorganizar_sopros_de_bebida
+from src.limpeza_sopros import so_sopros_de_verdade
 from src.bateria import separar_por_arquivo, montar_bateria, tirar_arquivos_fora
 from src.splitting import load_split, save_split
 
@@ -296,6 +297,8 @@ def preparar_dataset(
     features, feature_warnings = compute_features(phased)
     features = features.merge(subidas_contra_o_comeco(readings, attempts), on="attempt_id", how="left")
     dataset = build_dataset(features, attempts)
+    dataset, avisos_limpeza = so_sopros_de_verdade(dataset)
+    avisos_janela = avisos_janela + avisos_limpeza
     if dataset.empty:
         raise ValueError("nenhuma tentativa com features válidas")
     write_csv(dataset, paths.features_all)
