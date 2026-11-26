@@ -1,0 +1,3 @@
+modelo,n,f1_macro,balanced_accuracy,recall_sem_efeito,precision_sem_efeito,recall_sob_efeito,precision_sob_efeito,media_por_arquivo,pior_arquivo,pior_acerto,variante
+random_forest,12796,0.91650846002753,0.9189660117945053,0.9955077811647681,0.9958273150377146,0.8424242424242424,0.8323353293413174,0.8768562423234026,leituras_listerine.csv,0.0,opcao1_producao
+random_forest,12796,0.8173657953629825,0.9426731619094847,0.9762554147280603,0.9975409836065574,0.9090909090909091,0.5033557046979866,0.891278391956203,leituras_listerine.csv,0.0,opcao2_variacoes

@@ -37,7 +37,7 @@ from src.features import (
 from src.amostras_sem_efeito import deixar_so_duas_classes, reorganizar_amostras_sem_efeito
 from src.paths import ProjectPaths
 from src.sopros_bebida import reorganizar_sopros_de_bebida
-from src.bateria import montar_bateria, tirar_arquivos_fora
+from src.bateria import separar_por_arquivo, montar_bateria, tirar_arquivos_fora
 from src.splitting import load_split, save_split
 
 _COLUNAS_FIRMWARE = [
@@ -288,7 +288,10 @@ def preparar_dataset(
     avisos_classes = deixar_so_duas_classes(paths.raw_attempts)
     readings, attempts, warnings = load_raw_data(paths.raw_sessions_dir, paths.raw_attempts)
     attempts, avisos_fora = tirar_arquivos_fora(attempts)
-    attempts, avisos_janela = selecionar_sem_sobreposicao(attempts)
+    # Sem selecionar_sem_sobreposicao (decisão de 26/11): o arquivo inteiro fica
+    # de um lado e o GroupKFold agrupa por arquivo, então janelas sobrepostas não
+    # vazam; a regra só jogava fora ~90% dos sopros reais.
+    avisos_janela: list[str] = []
     phased, phase_warnings = assign_phases(readings, attempts)
     features, feature_warnings = compute_features(phased)
     features = features.merge(subidas_contra_o_comeco(readings, attempts), on="attempt_id", how="left")
@@ -297,9 +300,15 @@ def preparar_dataset(
         raise ValueError("nenhuma tentativa com features válidas")
     write_csv(dataset, paths.features_all)
 
-    split, train, test, avisos_bateria = montar_bateria(
-        dataset, load_split(paths.split_manifest), group_by, test_size, seed, n_por_classe
-    )
+    if n_por_classe:
+        split, train, test, avisos_bateria = montar_bateria(
+            dataset, load_split(paths.split_manifest), group_by, test_size, seed, n_por_classe
+        )
+    else:
+        # teste com a proporção real; arquivo inteiro de um lado (decisão de 26/11)
+        split, train, test, avisos_bateria = separar_por_arquivo(
+            dataset, load_split(paths.split_manifest), group_by, test_size, seed
+        )
     save_split(split, paths.split_manifest)
     write_csv(train, paths.train)
     write_csv(test, paths.test)
@@ -466,7 +475,7 @@ def treinar_modelos(
 
 
 def avaliar_teste(paths: ProjectPaths, escolha: dict, seed: int = 42) -> dict:
-    """Treina a floresta sem peso, com o limiar do treino, e avalia uma vez no teste.
+    """Treina a floresta sem peso (decisão no 0,5) e avalia uma vez no teste.
 
     Grava ``models/sob_efeito.joblib`` e ``reports/final.json``. A comparação
     por F1 fica em ``experiment.csv``; o arquivo servido não segue esse F1.

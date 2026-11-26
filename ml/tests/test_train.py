@@ -128,8 +128,12 @@ def test_producao_fica_na_floresta_mesmo_que_o_f1_escolha_outro():
     assert fixar_producao({"modelo": "knn", "sensor_set": "mq3"})["modelo"] == "random_forest"
 
 
-def test_floresta_final_grava_limiar_e_peso_nenhum(tmp_path):
-    """O JSON do modelo servido traz o limiar do treino e a floresta sem class_weight."""
+def test_floresta_final_sem_peso_e_sem_limiar(tmp_path):
+    """Decisão de 26/11: a floresta servida é sem class_weight e decide no 0,5 padrão.
+
+    Com dados reais (sem as cópias), o limiar escolhido no treino caía para ~0,2
+    e marcava metade do ar parado como bebida no teste.
+    """
     import json
 
     train, test = _train_test()
@@ -137,9 +141,8 @@ def test_floresta_final_grava_limiar_e_peso_nenhum(tmp_path):
 
     assert model.named_steps["clf"].class_weight is None
     assert metadata["best_params"]["clf__class_weight"] is None
-    assert isinstance(metadata["limiar"], float)
-    assert 0.0 < metadata["limiar"] <= 1.0
+    assert "limiar" not in metadata
 
     save_model(model, metadata, tmp_path / "sob_efeito.joblib")
     gravado = json.loads((tmp_path / "sob_efeito.json").read_text(encoding="utf-8"))
-    assert gravado["limiar"] == metadata["limiar"]
+    assert "limiar" not in gravado  # a inferência usa o predict do modelo

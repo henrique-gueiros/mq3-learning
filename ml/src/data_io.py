@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.copias import sem_leituras_repetidas
+
 from src.data_validation import (
     DataValidationError,
     check_consistency,
@@ -25,7 +27,7 @@ _ATTEMPT_DTYPES = {
 def read_session_csv(path: Path) -> pd.DataFrame:
     """Lê e valida um CSV de sessão do firmware; acrescenta ``session_file``."""
     path = Path(path)
-    df = _read_csv(path, {})
+    df = sem_leituras_repetidas(_read_csv(path, {}))
     try:
         df = validate_readings(df)
     except DataValidationError as exc:

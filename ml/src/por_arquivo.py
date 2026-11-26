@@ -94,6 +94,7 @@ def avaliar_por_arquivo(
     seed: int = 42,
     n_estimators: int = 100,
     n_inner: int = 3,
+    aumento: int = 0,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Testa cada grupo (arquivo ou dia) com um modelo ajustado só nos outros.
 
@@ -118,6 +119,11 @@ def avaliar_por_arquivo(
             teste = dataset[grupos == de_fora]
             if balanceamento == "corte":
                 treino = cortar_por_arquivo(treino)
+            if aumento:
+                # opção 2 (experimento): variações dos sopros reais, só no treino
+                from src.aumento import aumentar_sopros
+
+                treino = aumentar_sopros(treino, colunas, copias=aumento, seed=seed)
             if treino["target"].nunique() < 2:
                 continue
             modelo, params = fit_with_search(

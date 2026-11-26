@@ -41,15 +41,13 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier
 
 from src.features import SENSOR_SETS, feature_columns
-from src.limiar import classe_pelo_limiar, limiar_no_treino
 
 MIN_GROUPS = 3
 # O arquivo servido não é o maior F1 da comparação: é a floresta sem peso,
-# com o limiar escolhido no próprio treino (ver modelo_de_producao).
-CRITERIO_FINAL = (
-    "floresta sem peso, com limiar de P(sob_efeito) escolhido no treino "
-    "por validação cruzada de arquivo (acerto de sem_efeito >= 0,95)"
-)
+# decidindo no 0,5 padrão (ver modelo_de_producao). O limiar escolhido no
+# treino saiu em 26/11: com dados reais, sem as cópias, ele caía para ~0,2 e
+# marcava metade do ar parado do teste como bebida.
+CRITERIO_FINAL = "floresta sem peso (class_weight=None), decisão no 0,5 padrão do predict"
 # Peso da classe sob_efeito testado no grid das árvores: nenhum, 2x, 4x ou balanceado (~9x).
 PESOS_BEBIDA = [None, {"sem_efeito": 1, "sob_efeito": 2}, {"sem_efeito": 1, "sob_efeito": 4}, "balanced"]
 POSITIVE = "sob_efeito"
@@ -334,21 +332,19 @@ def train_final_model(
     seed: int = 42,
     n_estimators: int = 100,
 ) -> tuple[Pipeline, dict]:
-    """Treina o modelo em todo o treino e avalia uma vez no teste, com o limiar.
+    """Treina o modelo em todo o treino e avalia uma vez no teste.
 
-    A floresta entra sem ``class_weight``. O limiar é a validação cruzada por
-    arquivo do próprio treino. As métricas de teste usam o mesmo corte da
-    inferência (``P(sob_efeito) >= limiar``), não o ``predict`` de 0,5.
+    A floresta entra sem ``class_weight`` e decide pelo ``predict`` (0,5), o
+    mesmo que a inferência usa.
 
     Returns:
         ``(modelo, metadados)``; os metadados têm features, classes,
-        hiperparâmetros, ``limiar``, métricas de teste e matriz de confusão.
+        hiperparâmetros, métricas de teste e matriz de confusão.
     """
     y = train["target"].astype(str)
     columns = feature_columns(sensor_set)
     spec = spec_final(model_name, seed, n_estimators)
     model, params = fit_with_search(spec, train[columns], y, train[group_by].astype(str), 5, scoring)
-    limiar = float(limiar_no_treino(model, train, columns, n_inner=5))
 
     metadata = {
         "sensor_set": sensor_set,
@@ -356,7 +352,6 @@ def train_final_model(
         "features": columns,
         "classes": [str(c) for c in model.classes_],
         "best_params": params,
-        "limiar": limiar,
         "n_train_attempts": len(y),
     }
     regra = model.named_steps.get("clf") if hasattr(model, "named_steps") else None
@@ -366,10 +361,7 @@ def train_final_model(
     y_test = test["target"].astype(str)
     if len(y_test):
         scores = scores_sob_efeito(model, test[columns])
-        if scores is not None:
-            predictions = pd.Series(classe_pelo_limiar(scores, limiar), dtype=str)
-        else:
-            predictions = pd.Series(model.predict(test[columns]), dtype=str)
+        predictions = pd.Series(model.predict(test[columns]), dtype=str)
         labels = sorted(set(y) | set(y_test))
         metadata["n_test_attempts"] = len(y_test)
         metadata["test_metrics"] = compute_metrics(y_test, predictions, labels)

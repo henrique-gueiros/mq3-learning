@@ -72,7 +72,7 @@ def test_bateria_repete_com_a_mesma_semente_e_o_manifesto_segura_os_grupos():
 
 def test_bateria_deixa_os_arquivos_descartados_de_fora():
     dataset = pd.concat(
-        [_coleta(), _dataset({"leituras_bebida1.csv": ("sem_efeito", 8), "leituras_conversa1.csv": ("sem_efeito", 4)})],
+        [_coleta(), _dataset({"leituras_20_sensor_Instavel.csv": ("sem_efeito", 8), "leituras_novos_acima_08.csv": ("sem_efeito", 4)})],
         ignore_index=True,
     )
 
@@ -81,15 +81,15 @@ def test_bateria_deixa_os_arquivos_descartados_de_fora():
     )
 
     usados = set(treino["session_file"]) | set(teste["session_file"])
-    assert "leituras_bebida1.csv" not in usados
-    assert "leituras_conversa1.csv" not in usados
-    assert any("leituras_bebida1.csv" in aviso for aviso in avisos)
+    assert "leituras_20_sensor_Instavel.csv" not in usados
+    assert "leituras_novos_acima_08.csv" not in usados
+    assert any("leituras_20_sensor_Instavel.csv" in aviso for aviso in avisos)
 
 
 def test_bateria_tira_do_manifesto_o_arquivo_que_ficou_de_fora():
     existente = GroupSplit(
         "session_file",
-        ["grande.csv", "leituras_bebida1.csv"],
+        ["grande.csv", "leituras_20_sensor_Instavel.csv"],
         ["a.csv"],
         test_size=0.25,
         seed=1,
@@ -100,8 +100,8 @@ def test_bateria_tira_do_manifesto_o_arquivo_que_ficou_de_fora():
         _coleta(), existing=existente, group_by="session_file", test_size=0.25, seed=1, n_por_classe=20
     )
 
-    assert "leituras_bebida1.csv" not in set(split.train_groups) | set(split.test_groups)
-    assert "leituras_bebida1.csv" not in set(treino["session_file"]) | set(teste["session_file"])
+    assert "leituras_20_sensor_Instavel.csv" not in set(split.train_groups) | set(split.test_groups)
+    assert "leituras_20_sensor_Instavel.csv" not in set(treino["session_file"]) | set(teste["session_file"])
     assert "grande.csv" in split.train_groups
     assert "a.csv" in split.test_groups
 
@@ -166,6 +166,37 @@ def test_tirar_arquivos_fora_reconhece_a_lista_da_coleta():
 
     limpo, avisos = tirar_arquivos_fora(dataset)
 
-    assert set(limpo["session_file"]) == {"leituras_11_alcool.csv", "leituras_ambiente.csv"}
-    assert any("leituras_bebida2.csv" in aviso for aviso in avisos)
+    # leituras_bebida2 é bebida real e entra (25/11); só sensor instável e recorte ficam de fora
+    assert set(limpo["session_file"]) == {"leituras_11_alcool.csv", "leituras_bebida2.csv", "leituras_ambiente.csv"}
+    assert any("leituras_20_sensor_Instavel.csv" in aviso for aviso in avisos)
     assert any("leituras_novos_acima_08.csv" in aviso for aviso in avisos)
+
+
+def test_sopros_reais_sem_bebida_e_bebidas_antigas_entram():
+    from src.bateria import arquivo_fica_de_fora
+
+    for nome in ("leituras_bebida1.csv", "leituras_bebida2.csv", "leituras_bebida3.csv", "leituras_conversa1.csv"):
+        assert not arquivo_fica_de_fora(nome), nome
+    assert arquivo_fica_de_fora("leituras_20_sensor_Instavel.csv")
+    assert arquivo_fica_de_fora("leituras_novos_acima_08.csv")
+
+
+def test_separar_por_arquivo_mantem_os_arquivos_inteiros_e_nao_equilibra_o_teste():
+    """Decisão de 26/11: o teste reflete a proporção real; só o arquivo decide o lado."""
+    from src.bateria import separar_por_arquivo
+
+    dataset = _coleta()
+    split, treino, teste, _ = separar_por_arquivo(dataset, existing=None, group_by="session_file", test_size=0.25, seed=1)
+
+    assert len(treino) + len(teste) == len(dataset)  # nenhuma tentativa jogada fora
+    assert not set(treino["session_file"]) & set(teste["session_file"])
+    assert set(treino["target"]) == {"sem_efeito", "sob_efeito"}
+    assert set(teste["target"]) == {"sem_efeito", "sob_efeito"}
+
+
+def test_separar_por_arquivo_tira_os_arquivos_de_fora():
+    from src.bateria import separar_por_arquivo
+
+    dataset = pd.concat([_coleta(), _dataset({"leituras_20_sensor_Instavel.csv": ("sem_efeito", 5)})], ignore_index=True)
+    _, treino, teste, avisos = separar_por_arquivo(dataset, existing=None, group_by="session_file", test_size=0.25, seed=1)
+    assert "leituras_20_sensor_Instavel.csv" not in set(treino["session_file"]) | set(teste["session_file"])

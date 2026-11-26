@@ -16,10 +16,13 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.copias import sem_leituras_repetidas
+
 from src.data_io import arquivos_de_sessao
 from src.paths import ProjectPaths
 
 PPM_MINIMO = 0.6
+UMIDADE_MINIMA_SOPRO = 60.0  # a mesma hipótese de src/amostras_sem_efeito.py
 AMOSTRAS_POR_SOPRO = 3
 _COLUNAS = [
     "attempt_id",
@@ -32,11 +35,13 @@ _COLUNAS = [
     "notes",
 ]
 _NOTA = "3 amostras seguidas; trio de fora se algum ppm < 0,6; pessoas revezando"
+_NOTA_UMIDADE = "3 amostras seguidas com umidade >= 60%; PPM do firmware achatado neste arquivo"
 
 
 def e_arquivo_bebida(nome: str) -> bool:
-    """Verdadeiro quando o nome do CSV traz "alcool", sem distinguir maiúsculas."""
-    return "alcool" in Path(nome).name.lower()
+    """Verdadeiro quando o nome do CSV traz "alcool" ou "bebida", sem distinguir maiúsculas."""
+    base = Path(nome).name.lower()
+    return "alcool" in base or "bebida" in base
 
 
 def sopros_de_bebida(amostras: pd.DataFrame, session_file: str, participant_id: str) -> pd.DataFrame:
@@ -84,7 +89,7 @@ def reorganizar_sopros_de_bebida(paths: ProjectPaths, lote: Path | None = None) 
     for path in arquivos:
         participante = participantes.get(path.name, "equipe")
         try:
-            amostras = pd.read_csv(path)
+            amostras = sem_leituras_repetidas(pd.read_csv(path))
         except pd.errors.EmptyDataError:
             avisos.append(f"{path.name}: CSV vazio, nenhum sopro de bebida")
             continue
@@ -121,6 +126,9 @@ def _linhas_de_sopro(
         errors="coerce",
     )
     t_ms = pd.to_numeric(quadro["t_ms"], errors="coerce")
+    if not (ppm >= PPM_MINIMO).any() and "humidity_pct" in quadro.columns:
+        # firmware antigo: o PPM fica achatado (~0,4) e não serve para achar o sopro
+        return _linhas_por_umidade(quadro, t_ms, session_file, participant_id)
     n_completo = (len(quadro) // AMOSTRAS_POR_SOPRO) * AMOSTRAS_POR_SOPRO
     linhas: list[dict[str, str]] = []
     descartados = 0
@@ -149,6 +157,36 @@ def _linhas_de_sopro(
             }
         )
     return linhas, descartados
+
+
+def _linhas_por_umidade(
+    quadro: pd.DataFrame, t_ms: pd.Series, session_file: str, participant_id: str
+) -> tuple[list[dict[str, str]], int]:
+    """Sopro = 3 amostras seguidas com umidade >= 60%, a mesma regra dos arquivos sem álcool."""
+    umidade = pd.to_numeric(quadro["humidity_pct"], errors="coerce")
+    alto = (umidade >= UMIDADE_MINIMA_SOPRO).to_numpy()
+    linhas: list[dict[str, str]] = []
+    stem = Path(session_file).stem
+    i = 0
+    while i + AMOSTRAS_POR_SOPRO <= len(quadro):
+        fatia_t = t_ms.iloc[i : i + AMOSTRAS_POR_SOPRO]
+        if alto[i : i + AMOSTRAS_POR_SOPRO].all() and fatia_t.notna().all() and fatia_t.iloc[-1] > fatia_t.iloc[0]:
+            linhas.append(
+                {
+                    "attempt_id": f"{stem}_s{len(linhas) + 1}",
+                    "session_file": session_file,
+                    "participant_id": participant_id.strip() or "equipe",
+                    "condition": "sob_efeito",
+                    "blow_start_s": float(fatia_t.iloc[0]) / 1000,
+                    "blow_end_s": float(fatia_t.iloc[-1]) / 1000,
+                    "reference_mg_l": "",
+                    "notes": _NOTA_UMIDADE,
+                }
+            )
+            i += AMOSTRAS_POR_SOPRO
+        else:
+            i += 1
+    return linhas, 0
 
 
 def _segundos(valor: float) -> str:

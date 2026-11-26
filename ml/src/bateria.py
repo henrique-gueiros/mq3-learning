@@ -26,12 +26,8 @@ CLASSES = ("sem_efeito", "sob_efeito")
 # CSVs do firmware que não entram: sensor com defeito, ou sessão que não é sopro.
 ARQUIVOS_EXCLUIDOS = frozenset(
     {
-        "leituras_bebida1.csv",
-        "leituras_bebida2.csv",
-        "leituras_bebida3.csv",
         "leituras_20_sensor_Instavel.csv",
         "leituras_novos_acima_08.csv",
-        "leituras_conversa1.csv",
         # Extrato curto gravado no lote; o sopro de álcool é o CSV completo.
         "2026-11-12_equipe_drink_1.csv",
         "2026-11-12_equipe_drink_2.csv",
@@ -410,3 +406,26 @@ def _sortear_espalhado(bloco: pd.DataFrame, n: int, rng: np.random.Generator) ->
         posicoes = np.sort(rng.choice(len(pedaco), size=k, replace=False))
         escolhidos.append(pedaco.iloc[posicoes])
     return pd.concat(escolhidos, ignore_index=True)
+
+
+def separar_por_arquivo(
+    dataset: pd.DataFrame,
+    existing: GroupSplit | None,
+    group_by: str = "session_file",
+    test_size: float = 0.25,
+    seed: int = 42,
+) -> tuple[GroupSplit, pd.DataFrame, pd.DataFrame, list[str]]:
+    """Separa treino e teste só por grupo (arquivo inteiro de um lado), sem equilibrar.
+
+    Decisão de 26/11/2026: o teste reflete a proporção real das classes, e
+    nenhuma tentativa é jogada fora. Janelas sobrepostas do mesmo arquivo não
+    vazam, porque o arquivo inteiro fica de um lado e a validação cruzada
+    agrupa por arquivo. O desequilíbrio no treino fica com o peso da classe,
+    escolhido no grid.
+    """
+    from src.splitting import apply_split, update_split
+
+    dataset, avisos = tirar_arquivos_fora(dataset)
+    split, avisos_split = update_split(dataset, existing, group_by, test_size, seed)
+    treino, teste = apply_split(dataset, split)
+    return split, treino, teste, avisos + avisos_split

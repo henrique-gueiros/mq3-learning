@@ -19,7 +19,6 @@ def _amostras(valores: list[tuple[int, float]]) -> pd.DataFrame:
 def test_arquivo_de_bebida_e_o_que_tem_alcool_no_nome():
     assert e_arquivo_bebida("leituras_11_alcool2.csv")
     assert e_arquivo_bebida("leituras_14_Alcool3.csv")
-    assert not e_arquivo_bebida("leituras_bebida1.csv")
     assert not e_arquivo_bebida("2026-11-14_equipe_clean_1.csv")
 
 
@@ -70,7 +69,7 @@ def test_lote_reconhece_a_copia_renomeada_do_arquivo_de_alcool(tmp_path):
 
     nomes = [path.name for path in arquivos_bebida(sessoes, lote)]
 
-    assert nomes == ["2026-11-12_equipe_drink_1.csv"]
+    assert nomes == ["2026-11-12_equipe_drink_1.csv", "leituras_bebida1.csv"]
 
 
 def test_reorganizar_troca_os_sopros_de_alcool_e_deixa_o_resto(tmp_path):
@@ -121,3 +120,24 @@ def _gravar_sessao(path, valores: list[tuple[int, float]]) -> None:
     linhas = ["t_ms,ppm"]
     linhas.extend(f"{t},{ppm}" for t, ppm in valores)
     path.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+
+
+def test_leituras_bebida_tambem_e_arquivo_de_bebida():
+    assert e_arquivo_bebida("leituras_bebida1.csv")
+    assert e_arquivo_bebida("leituras_bebida3.csv")
+
+
+def test_ppm_achatado_usa_a_umidade_para_achar_o_sopro():
+    from src.sopros_bebida import _linhas_de_sopro
+
+    t = [1000 * i for i in range(1, 10)]
+    amostras = pd.DataFrame(
+        {
+            "t_ms": t,
+            "ppm": [0.4] * 9,  # firmware antigo: PPM nunca passa de 0,6
+            "humidity_pct": [50, 62, 70, 75, 55, 50, 61, 66, 68],
+        }
+    )
+    linhas, _ = _linhas_de_sopro(amostras, "leituras_bebida1.csv", "equipe")
+    assert [(l["blow_start_s"], l["blow_end_s"]) for l in linhas] == [(2.0, 4.0), (7.0, 9.0)]
+    assert all(l["condition"] == "sob_efeito" for l in linhas)

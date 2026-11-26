@@ -1,0 +1,72 @@
+# Modelo de produção (26/11/2026)
+
+## O que mudou e por quê
+
+As métricas pioraram depois de três mudanças que, juntas, deixaram o treino quase sem dados reais:
+
+1. **As cópias no fim dos CSVs de álcool** repetem os mesmos sopros (`leituras_11_alcool.csv`: 1.105 linhas, só 81 diferentes). Elas não trazem informação nova. Numa validação, a cópia de um sopro do treino aparece no teste como acerto.
+2. **A regra de "uma tentativa por janela"** (`selecionar_sem_sobreposicao`, de `c1edba8`) só aceitava a próxima tentativa do mesmo arquivo depois de 45 s. Ela reduziu 377 sopros reais de bebida a 30, e o treino a 28 tentativas. A regra não protegia contra nada: o arquivo inteiro já fica de um lado e o `GroupKFold` agrupa por arquivo, então janelas sobrepostas do mesmo arquivo nunca caem em lados diferentes.
+3. **O limiar escolhido no treino** (`64e550b`) só dava bom resultado com as cópias. Com dados reais, caía para 0,19 e marcava metade do ar parado do teste como bebida.
+
+**O que a produção faz agora** (código em `src/copias.py`, `src/sopros_bebida.py`, `src/bateria.py`, `src/pipeline.py` e `src/train.py`):
+- **cópias fora:** a leitura que repete todos os valores de sensor de uma anterior do mesmo arquivo conta uma vez;
+- **dados reais que estavam excluídos entram:** `leituras_bebida1/2/3` (bebida), `leituras_conversa1` (sopro sem bebida), `leituras_listerine` (enxaguante), `leituras_perfume` e `leituras_ambiente`. Nas bebidas em que o PPM do firmware nunca passa de 0,6, o sopro é recortado pela umidade (3 amostras ≥ 60%). O rótulo continua vindo da condição anotada;
+- **todas as tentativas:** a regra de janela está desligada;
+- **teste com a proporção real:** cada arquivo inteiro de um lado, sem equilibrar (`separar_por_arquivo`). Com `--por-classe`, a bateria equilibrada antiga ainda funciona;
+- **modelo:** floresta, com MQ-3, MQ-135 e DHT11, sem `class_weight`, decidindo no 0,5 padrão. Sem limiar.
+
+## Resultado
+
+### Teste final (`final.json`)
+
+9 arquivos que o treino não viu, com a proporção real: 3.140 tentativas sem efeito e 171 sob efeito.
+
+| | Antes (limiar 0,19) | Agora |
+| --- | ---: | ---: |
+| Recall sob efeito | 1,000 | **0,977** (167/171) |
+| Acerto sem efeito | 0,524 | **0,948** (2.977/3.140) |
+| Acurácia balanceada | 0,762 | **0,962** |
+| F1 macro | 0,437 | **0,820** |
+| ROC AUC | 0,996 | 0,996 |
+
+A precisão de sob efeito (0,506) reflete a proporção do teste: há 18 tentativas sem efeito para cada uma sob efeito.
+
+### Cada arquivo de fora (`opcoes_1_2*.csv`)
+
+São 19 arquivos; cada um é testado com a floresta treinada nos outros 18.
+
+| | Opção 1 (produção) | Opção 2 (+3 variações de cada sopro real, só no treino) |
+| --- | ---: | ---: |
+| Recall sob efeito | 0,842 | 0,909 |
+| Precisão sob efeito | **0,832** | 0,503 |
+| F1 macro | **0,917** | 0,817 |
+| Média por arquivo | 0,877 | 0,891 |
+| Bebidas (7 arquivos) | 0,57–1,00 | 0,65–1,00 |
+| Perfumes (2) | 1,00 | 1,00 |
+| Ar limpo e ambiente (10) | 0,99–1,00 | 0,86–1,00 |
+| Conversa (sopro sem bebida) | 0,75 | 0,77 |
+| Enxaguante | 0,00 | 0,00 |
+
+**A opção 2 não vai para a produção.** Ela pega mais bebida, mas dobra os alarmes falsos e não melhora a conversa nem o enxaguante. O código está em `src/aumento.py` e no parâmetro `aumento` de `src/por_arquivo.py`, só para experimento.
+
+## Limites
+
+- **Enxaguante: 0%.** Há um único arquivo; quando ele é testado, o treino não tem enxaguante. A subida do MQ-3 dele (mediana 28) é bem menor que a das bebidas (52 a 342), mas a umidade e o MQ-135 se parecem com as de um sopro de bebida.
+- **Conversa: 75%.** Há um arquivo curto. O MQ-3 também sobe com o hálito sem álcool (mediana 80), na faixa das bebidas fracas.
+- **Bebidas `11_alcool` e `11_alcool2`: 57–62%,** com sopros fracos e o sensor já alto antes do sopro.
+- Um participante e poucos dias: os números são de protótipo.
+
+## Balancear ou não (26/11)
+
+Mesmo teste do `final.json` (9 arquivos fora do treino). O treino balanceado tem 161 `sem_efeito` e 159 `sob_efeito`; os `sem_efeito` são espalhados entre os arquivos e espaçados no tempo. O teste balanceado tem 170 contra 171, escolhidos do mesmo jeito. Tabela em `balanceamento_treino_teste.csv`.
+
+| Treino | Teste | F1 macro | Acurácia balanceada | Recall sob efeito | Precisão sob efeito | Acerto sem efeito | Alarmes falsos | Bebidas perdidas |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **real (produção)** | real (3.311) | 0,820 | **0,962** | 0,977 | 0,506 | **0,948** | 163 | 4 |
+| **real (produção)** | balanceado (341) | 0,962 | **0,962** | 0,977 | 0,949 | **0,947** | 9 | 4 |
+| balanceado | real (3.311) | 0,406 | 0,731 | 0,988 | 0,093 | 0,474 | 1.653 | 2 |
+| balanceado | balanceado (341) | 0,696 | 0,718 | 0,988 | 0,643 | 0,447 | 94 | 2 |
+
+- **Balancear o teste não muda o modelo.** Recall, acerto de `sem_efeito` e acurácia balanceada ficam iguais; mudam só a precisão e o F1, porque há menos ar parado para errar. A acurácia balanceada (0,962) já é a métrica que não depende da proporção.
+- **Balancear o treino por corte piora o modelo.** Para igualar as classes, sobram 161 das 9.326 tentativas de ar parado, e o modelo não aprende a variedade do ambiente. Ele passa a errar metade do `sem_efeito` (1.653 alarmes falsos) para ganhar 2 bebidas.
+- **Decisão:** treino com tudo, sem peso (o grid testou pesos e escolheu nenhum). No relatório, apresentar o teste real e citar a acurácia balanceada e o recall por classe.

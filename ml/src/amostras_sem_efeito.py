@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.copias import sem_leituras_repetidas
+
 from src.bateria import arquivo_fica_de_fora
 from src.paths import ProjectPaths
 from src.data_io import arquivos_de_sessao
@@ -90,7 +92,7 @@ def reorganizar_amostras_sem_efeito(paths: ProjectPaths, lote: Path | None = Non
             avisos.append(f"{path.name}: sem caso anotado; ficou de fora")
             continue
         try:
-            amostras = pd.read_csv(path)
+            amostras = sem_leituras_repetidas(pd.read_csv(path))
         except pd.errors.EmptyDataError:
             avisos.append(f"{path.name}: CSV vazio; ficou de fora")
             reescritas.add(path.name)

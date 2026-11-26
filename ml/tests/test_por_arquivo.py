@@ -119,3 +119,11 @@ def test_limiar_aguenta_fold_interno_sem_bebida():
     modelo.fit(dataset[colunas], dataset["target"])
     limiar = _limiar_no_treino(modelo, dataset, colunas, n_inner=3)
     assert 0.0 <= limiar <= 1.0
+
+
+def test_variacoes_so_no_treino_e_teste_so_com_reais():
+    dataset = _dataset()
+    sem, prev_sem = avaliar_por_arquivo(dataset, ["decision_tree"], n_estimators=5, balanceamento="grid")
+    com, prev_com = avaliar_por_arquivo(dataset, ["decision_tree"], n_estimators=5, balanceamento="grid", aumento=2)
+    assert len(prev_com) == len(prev_sem) == len(dataset)  # o teste não ganha variação
+    assert (com["n_treino"] > sem["n_treino"]).all()
