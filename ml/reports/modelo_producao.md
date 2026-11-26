@@ -70,3 +70,24 @@ Mesmo teste do `final.json` (9 arquivos fora do treino). O treino balanceado tem
 - **Balancear o teste não muda o modelo.** Recall, acerto de `sem_efeito` e acurácia balanceada ficam iguais; mudam só a precisão e o F1, porque há menos ar parado para errar. A acurácia balanceada (0,962) já é a métrica que não depende da proporção.
 - **Balancear o treino por corte piora o modelo.** Para igualar as classes, sobram 161 das 9.326 tentativas de ar parado, e o modelo não aprende a variedade do ambiente. Ele passa a errar metade do `sem_efeito` (1.653 alarmes falsos) para ganhar 2 bebidas.
 - **Decisão:** treino com tudo, sem peso (o grid testou pesos e escolheu nenhum). No relatório, apresentar o teste real e citar a acurácia balanceada e o recall por classe.
+
+## Tudo o que foi testado sem dados novos (25–26/11)
+
+Cada linha foi medida deixando um arquivo de fora, com os dados reais e sem as cópias. Só ficou o que melhorou.
+
+| Tentativa | Resultado | Ficou? |
+| --- | --- | --- |
+| Floresta sem peso, todas as features (**produção**) | F1 0,917; acurácia balanceada 0,919; recall de bebida 0,842; precisão 0,832 | **sim** |
+| Árvore de decisão única | perfume e conversa piores; `drink_1` 0,63 | não |
+| KNN | recall 0,76–0,83; precisão 0,48–0,75 | não |
+| Peso da bebida escolhido no grid | o grid escolheu nenhum peso | — (é a produção) |
+| Peso cheio para a bebida | perfume vira bebida (0,17) | não |
+| Limiar escolhido no treino | com dados reais, cai para ~0,2 e gera muito alarme falso | não |
+| Treino balanceado por corte | acerto sem efeito 0,47 | não |
+| Corte de ar parado por arquivo | perfume 0,17 nas árvores | não |
+| Sem os níveis absolutos (só subidas) | recall de bebida 0,22–0,76 | não |
+| Sem o nível absoluto de umidade | recall 0,49–0,76 | não |
+| + subida contra o começo do arquivo (`*_rise_comeco`) | F1 0,901; precisão 0,787 (ligeiramente pior) | não |
+| + 3 variações sintéticas de cada sopro real (opção 2) | recall 0,909, mas precisão 0,503 | não |
+
+**Conclusão:** com os dados de hoje, a floresta sem peso, com todas as features e decisão no 0,5, é a melhor configuração encontrada. O que limita o modelo é a falta de exemplos de enxaguante (1 arquivo) e de sopro sem bebida (1 arquivo curto); nenhuma mudança de modelo resolve isso. Tabelas em `candidatos.csv`, `opcoes_1_2.csv`, `variacoes_sem_logistica.csv` e `balanceamento_treino_teste.csv`.
