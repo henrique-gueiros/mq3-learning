@@ -1,110 +1,145 @@
 # Protocolo de coleta: sopro sem álcool e enxaguante (27/11/2026)
 
-**Objetivo:** dar ao modelo os dois casos que ele mais erra:
-- **sopro de quem não bebeu**: hoje há um arquivo, com 77% de acerto;
-- **enxaguante com álcool**: hoje há um arquivo, com 0% de acerto.
+**Objetivo:** dar ao modelo os dois casos que ele mais erra, os dois `sem_efeito`:
+- **sopro de quem não bebeu**;
+- **sopro depois de enxaguante com álcool**: hoje há um único arquivo, com 0% de acerto.
 
-Os dois são `sem_efeito`. Nenhuma das coletas envolve bebida alcoólica.
+Nenhuma das coletas envolve bebida alcoólica.
 
-## 0. Antes de começar (uma vez)
+## Passo 1: gravar o firmware de coleta na placa (uma vez)
 
-**O firmware atual não grava as leituras na serial**, e a ponte precisa disso para salvar o CSV e marcar os sopros. Para a coleta, grave na placa o firmware de coleta (o mesmo usado em todas as coletas anteriores, versão `d61e301`) sem mexer no seu checkout:
+**Por quê:** o firmware atual manda as leituras só pelo Wi-Fi. A ponte, que grava o CSV e marca os sopros, lê da **serial (USB)**. O firmware de coleta (versão `d61e301`, o mesmo de todas as coletas anteriores) manda as leituras pela serial.
+
+**Por que numa segunda pasta (worktree):** ela guarda só a versão antiga do firmware, e o resto do repositório (tela, pipeline, ponte) continua na versão atual.
+
+Num terminal, na **raiz do repositório**:
 
 ```bash
 git worktree add ../mq3-firmware-coleta d61e301
-cd ../mq3-firmware-coleta/esp32-esp8266 && pio run -t upload
 ```
 
-Depois da coleta, volte ao firmware atual (de dentro do repositório):
+Isso cria a pasta `../mq3-firmware-coleta`, ao lado do repositório, com a versão antiga. Depois, com a placa no USB:
 
 ```bash
-cd esp32-esp8266 && pio run -t upload
+cd ../mq3-firmware-coleta/esp32-esp8266
 ```
 
-Mais:
-- `docker compose up -d` na raiz do repositório;
-- `source applications/ml/.venv/bin/activate`;
-- descubra a porta da placa com `ls /dev/cu.*` e feche qualquer monitor serial aberto.
+```bash
+pio run -t upload
+```
 
-## 1. Condições fixas (valem para todas as rodadas)
+Quando terminar, **feche** qualquer monitor serial (`pio device monitor`): a porta aceita um programa por vez.
+
+## Passo 2: preparar o computador (a cada dia de coleta)
+
+Na raiz do repositório:
+
+```bash
+docker compose up -d
+```
+
+```bash
+source applications/ml/.venv/bin/activate
+```
+
+Descubra a porta da placa:
+
+```bash
+ls /dev/cu.*
+```
+
+Ela aparece como algo parecido com `/dev/cu.usbserial-0001`. Use esse nome no lugar de `PORTA` nos comandos abaixo.
+
+Ligue a placa e **espere 5 min** antes da primeira rodada (o MQ-3 precisa aquecer).
+
+## Passo 3: regras de todas as rodadas
 
 | Item | Como |
 | --- | --- |
-| Local | sempre o mesmo, ventilado, **sem** álcool, perfume ou álcool em gel por perto. De preferência o carro, com as portas abertas entre as rodadas |
-| Aquecimento | ligar a placa e esperar **5 min** antes da primeira rodada do dia (o MQ-3 precisa aquecer) |
-| Distância | **10 cm** da boca até o sensor, marcada (régua ou tampa). Sempre a mesma |
-| Sopro | **contínuo e firme por ~4 s**, de boca aberta (expirar), em direção ao sensor |
-| Intervalo | **60 s entre um sopro e o próximo**, para o sensor voltar à base e a janela de 15 s antes e 30 s depois não se misturar |
-| Começo da rodada | **30 s de ar parado** antes do primeiro sopro, sem ninguém soprando |
-| Marcação | **Enter** no instante em que o sopro começa; **f** + Enter quando termina. Uma pessoa sopra; outra marca |
-| Participante | código anônimo (`p01`, `p02`...), sempre o mesmo para a mesma pessoa. Guarde a correspondência fora do repositório |
-| Segurança | ninguém dirige durante ou logo depois; enxaguante sem engolir |
+| Local | sempre o mesmo, ventilado, **sem** álcool, perfume ou álcool em gel por perto |
+| Distância | **10 cm** da boca até o sensor, marcada (régua ou tampa) |
+| Sopro | firme e contínuo por **~4 s**, de boca aberta, em direção ao sensor |
+| Intervalo | **30 s** entre o fim de um sopro e o começo do próximo (a umidade precisa baixar) |
+| Começo | **20 s** sem ninguém soprar antes do primeiro sopro |
+| Marcação | **Enter** quando o sopro começa; digitar **f** e Enter quando termina. Uma pessoa sopra, outra marca |
+| Participante | código anônimo (`p01`, `p02`...), sempre o mesmo para a mesma pessoa |
 
-## 2. Rodada A: sopro sem álcool (`clean`)
+## Passo 4: rodada de sopro sem álcool (`clean`)
 
-**Quem:** de 5 a 7 **pessoas diferentes**, que não beberam nem usaram enxaguante, perfume ou álcool em gel nas últimas horas.
+**Quem:** de 5 a 7 **pessoas diferentes**, que não beberam e não usaram enxaguante, perfume ou álcool em gel nas últimas horas.
 
-**Por pessoa, uma rodada de ~7 min:**
+**Para cada pessoa**, dentro da pasta `applications/` do repositório (troque `PORTA` e `p01`):
 
 ```bash
 cd applications
-python -m coleta.ponte --porta /dev/cu.usbserial-0001 --caso clean --participante p01 --duracao 420
 ```
-
-1. 30 s de ar parado.
-2. **6 sopros**, com 60 s entre eles:
-   - sopros 1 a 4: sopro firme por ~4 s;
-   - sopros 5 e 6: **falar** perto do sensor por ~4 s (contar de 1 a 10). É o caso da conversa.
-3. A ponte encerra sozinha aos 420 s.
-
-Se possível, coletem em **dois dias diferentes** ou em horários diferentes (umidade do ar diferente).
-
-## 3. Rodada B: enxaguante (`mouthwash`)
-
-**Quem:** de 3 a 5 pessoas diferentes, de preferência algumas das que fizeram a rodada A. Usem sempre **o mesmo enxaguante com álcool** (anote a marca e o teor alcoólico).
-
-**Por pessoa, uma rodada de ~12 min:**
 
 ```bash
-python -m coleta.ponte --porta /dev/cu.usbserial-0001 --caso mouthwash --participante p01 --duracao 720
+python -m coleta.ponte --porta PORTA --caso clean --participante p01 --duracao 240
 ```
 
-1. 30 s de ar parado (a pessoa ainda **não** bochechou).
-2. Bochechar **20 ml por 30 s** e cuspir (longe da placa).
-3. Sopros, marcando cada um com Enter e f:
-   - logo depois de cuspir (~30 s);
+Depois de rodar o comando:
+1. Esperem **20 s** sem soprar.
+2. A pessoa faz **6 sopros**, com 30 s entre eles; a outra marca Enter no começo e `f` + Enter no fim de cada um.
+3. A ponte encerra sozinha aos 240 s (4 min). Para encerrar antes, use Ctrl+C.
+
+Próxima pessoa: rode o mesmo comando com `--participante p02`, e assim por diante.
+
+## Passo 5: rodada de enxaguante (`mouthwash`)
+
+**Quem:** de 3 a 5 pessoas, sempre com o **mesmo enxaguante com álcool**. Anote a marca e o teor alcoólico.
+
+**Para cada pessoa:**
+
+```bash
+python -m coleta.ponte --porta PORTA --caso mouthwash --participante p01 --duracao 420
+```
+
+1. Esperem **20 s** (a pessoa ainda **não** bochechou).
+2. A pessoa bochecha **20 ml por 30 s** e cospe longe da placa.
+3. Sopros marcados com Enter e `f`:
+   - logo depois de cuspir;
    - 1 min depois do bochecho;
    - 2 min;
-   - 5 min;
-   - 10 min.
-4. Entre os sopros, a pessoa fica longe do sensor e não fala perto dele.
+   - 4 min;
+   - 6 min.
+4. Entre os sopros, a pessoa fica longe do sensor.
+5. A ponte encerra aos 420 s (7 min).
 
-Assim o modelo vê o enxaguante forte (logo depois) e o fraco (minutos depois), que é como ele aparece no carro.
+**Uma pessoa por vez.** Antes da próxima, deixem **5 min** de ar limpo (portas ou janelas abertas), para o cheiro de enxaguante sair.
 
-**Só uma pessoa por vez** no enxaguante, e **10 min de ar limpo** antes da próxima (a placa precisa voltar à base; abram as portas).
-
-## 4. O que anotar (planilha à parte, fora do CSV)
+## Passo 6: o que anotar (planilha à parte)
 
 Para cada rodada:
-- nome do CSV gerado (`ml/data/raw/sessions/...`);
-- participante, data e hora, local;
-- temperatura e umidade aproximadas do ar;
+- o nome do CSV que a ponte mostra no fim;
+- participante, data, hora e local;
+- temperatura e umidade aproximadas;
 - marca e teor do enxaguante;
-- qualquer imprevisto (sopro fraco, alguém passou perto, porta fechada).
+- imprevistos (sopro fraco, alguém passou perto, porta fechada).
 
-**Não editem os CSVs gerados nem o `attempts.csv`.** Se algo deu errado, anotem na planilha; eu ajusto no pipeline.
+**Não editem os CSVs nem o `attempts.csv`.** Se algo der errado, anotem na planilha.
 
-## 5. Quanto coletar
+## Passo 7: depois da coleta
 
-| Caso | Mínimo | Ideal |
-| --- | --- | --- |
-| Sopro sem álcool (`clean`) | 5 pessoas × 6 sopros = 30 | 7 pessoas, 2 dias |
-| Enxaguante (`mouthwash`) | 3 pessoas × 5 sopros = 15 | 5 pessoas |
+Volte a placa ao firmware atual (de dentro do repositório):
 
-Se sobrar tempo, o mais útil em seguida é **álcool 70% no ambiente sem sopro** (`--caso alcohol70_spray` e `alcohol70_hands`): 2 rodadas de cada, borrifando a 30 cm e a 1 m do sensor, ou passando álcool nas mãos perto dele, com a mesma marcação de Enter e f.
+```bash
+cd esp32-esp8266
+```
 
-## 6. Depois da coleta (comigo)
+```bash
+pio run -t upload
+```
 
-1. Os CSVs e as linhas do `attempts.csv` já ficam em `ml/data/raw/` (a ponte grava) e no banco (pelo MQTT).
-2. Eu rodo o DAG e a avaliação **deixando um participante de fora**. Com várias pessoas, essa é a avaliação mais confiável, porque nenhuma pessoa testada foi vista no treino.
-3. A produção só muda se o enxaguante e a conversa melhorarem sem perder bebida.
+A pasta `../mq3-firmware-coleta` pode ficar para a próxima coleta. Para apagá-la: `git worktree remove ../mq3-firmware-coleta`.
+
+Os CSVs já ficam em `ml/data/raw/sessions/`, as tentativas em `ml/data/raw/attempts.csv` e as leituras no banco. Avisem que eu rodo o DAG e a avaliação **deixando uma pessoa de fora por vez**. A produção só muda se o enxaguante e o sopro sem álcool melhorarem sem perder bebida.
+
+## Quanto coletar
+
+| Caso | Mínimo | Ideal | Tempo aproximado |
+| --- | --- | --- | --- |
+| Sopro sem álcool | 5 pessoas × 6 sopros | 7 pessoas | 4 min por pessoa |
+| Enxaguante | 3 pessoas × 5 sopros | 5 pessoas | 12 min por pessoa (7 de rodada + 5 de ar limpo) |
+
+O mínimo cabe em pouco mais de uma hora, contando o aquecimento.
