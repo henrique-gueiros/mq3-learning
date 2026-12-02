@@ -20,6 +20,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.copias import sem_leituras_repetidas
+from src.marcacoes import sessoes_marcadas
 
 from src.bateria import arquivo_fica_de_fora
 from src.paths import ProjectPaths
@@ -82,10 +83,15 @@ def reorganizar_amostras_sem_efeito(paths: ProjectPaths, lote: Path | None = Non
     avisos: list[str] = []
     reescritas: set[str] = set()
 
+    # sessões marcadas na ponte (ou à mão) ficam como estão; não ganham tentativas automáticas
+    marcadas = sessoes_marcadas(paths.raw_attempts)
     for path in sessoes:
         if arquivo_fica_de_fora(path.name):
             avisos.append(f"{path.name}: ficou de fora da bateria")
             reescritas.add(path.name)
+            continue
+        if path.name in marcadas:
+            avisos.append(f"{path.name}: sopros marcados na coleta; tentativas mantidas")
             continue
         condicao = _condicao(path.name, casos.get(path.name))
         if condicao is None:

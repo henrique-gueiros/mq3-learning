@@ -84,8 +84,9 @@ def test_reorganizar_troca_os_sopros_de_alcool_e_deixa_o_resto(tmp_path):
     )
     paths.raw_attempts.write_text(
         "attempt_id,session_file,participant_id,condition,blow_start_s,blow_end_s,reference_mg_l,notes\n"
-        "antigo,leituras_11_alcool.csv,p01,drink,1,4,,um sopro so\n"
-        "bebida,leituras_bebida1.csv,equipe,drink,1,4,,nome sem alcool\n"
+        # tentativas criadas pela preparação (não marcadas por pessoa): são refeitas
+        "antigo,leituras_11_alcool.csv,p01,drink,1,4,,3 amostras seguidas; trio de fora se algum ppm < 0,6; pessoas revezando\n"
+        "bebida,leituras_bebida1.csv,equipe,drink,1,4,,3 amostras seguidas; trio de fora se algum ppm < 0,6; pessoas revezando\n"
         "perfume,leituras_perfume.csv,equipe,perfume,2,5,,fica\n",
         encoding="utf-8",
     )
@@ -153,3 +154,10 @@ def test_ppm_que_so_toca_0_6_uma_vez_ainda_usa_a_umidade():
     )
     linhas, _ = _linhas_de_sopro(amostras, "leituras_bebida1.csv", "equipe")
     assert len(linhas) == 2
+
+
+def test_sem_alcool_no_nome_nao_e_bebida():
+    """2026-11-27_p01_sopro_sem_alcool_1.csv tem "alcool" no nome, mas é sopro sem álcool."""
+    assert not e_arquivo_bebida("2026-11-27_p01_sopro_sem_alcool_1.csv")
+    assert not e_arquivo_bebida("leituras_sem_alcool.csv")
+    assert e_arquivo_bebida("leituras_11_alcool.csv")

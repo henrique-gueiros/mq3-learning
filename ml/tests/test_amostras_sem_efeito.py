@@ -91,7 +91,7 @@ def test_reorganizar_troca_o_arquivo_sem_alcool_e_preserva_o_de_bebida(tmp_path)
     paths.raw_attempts.write_text(
         "attempt_id,session_file,participant_id,condition,blow_start_s,blow_end_s,reference_mg_l,notes\n"
         "alcool_s1,leituras_11_alcool.csv,equipe,drink,1,4,,fica\n"
-        "antigo,leituras_ambiente.csv,equipe,clean,1,4,,um sopro so\n",
+        "antigo,leituras_ambiente.csv,equipe,clean,1,4,,uma amostra; umidade abaixo de 60% ou vazia; arquivo sem alcool\n",
         encoding="utf-8",
     )
 

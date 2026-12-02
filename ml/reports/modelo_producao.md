@@ -119,3 +119,32 @@ Teste com os dois treinos, avaliando só os 12 arquivos de depois do ajuste (`an
 | Conversa / enxaguante | 0,75 / 0,00 | 0,77 / 0,00 |
 
 **Teste final** (`final.json`), com 3.258 tentativas: recall de bebida 0,814 (96/118), acerto sem efeito 0,996 (13 alarmes falsos), precisão de bebida 0,881, acurácia balanceada 0,905. A floresta ficou com profundidade 3. Por arquivo: `producao_por_arquivo*.csv`.
+
+## Sopros sem álcool de 27/11 (retreino de 02/12)
+
+**Dados novos:** p01, p02 e p03 (placa atual, 90 s cada). No total, 6 sopros marcados: p02 e p03 marcados ao vivo com Enter e `f`, p01 marcado depois pelo relógio. O 2º sopro de p01 foi descartado porque não coincidia com nenhum sopro nos dados. Duas linhas do `attempts.csv` foram corrigidas (vírgulas sem aspas).
+
+**Defeitos corrigidos antes do retreino:**
+- O nome `..._sopro_sem_alcool_...` contém "alcool", e a preparação tratava esses arquivos como bebida. Agora "sem_alcool" no nome não conta como bebida.
+- A preparação reescrevia as tentativas de todos os arquivos sem álcool e apagaria as marcações. Agora, se uma sessão tem alguma tentativa que a preparação não criou (marcada na ponte ou à mão), ela fica como está (`src/marcacoes.py`).
+
+**Resultado:**
+
+| | Antes (26/11) | Depois (02/12) |
+| --- | ---: | ---: |
+| Modelo anterior nos 6 sopros novos | — | 6/6 corretos (`sem_efeito`) |
+| Um arquivo de fora: acurácia balanceada | 0,946 | 0,937 |
+| Um arquivo de fora: recall de bebida | 0,898 | 0,878 |
+| Um arquivo de fora: precisão de bebida | 0,765 | 0,824 |
+| Teste final: recall / acerto sem efeito | 0,814 / 0,996 | 0,805 / 0,996 |
+
+| Sessão nova testada sem ser vista | Acerto |
+| --- | ---: |
+| p01 (1 sopro) | 1,00 |
+| p02 (2 sopros) | 1,00 |
+| p03 (3 sopros) | 0,33 |
+
+**Leitura:**
+- O modelo já acertava sopros sem álcool de pessoas que ele nunca viu (6 de 6 com o modelo anterior). Os dados novos confirmam isso, mas, por serem só 6 linhas contra ~12 mil, mexem pouco no modelo. As diferenças acima ficam dentro da variação esperada com tão poucos exemplos.
+- Os 2 erros em p03 são o 2º e o 3º sopros, feitos com a umidade ainda em 75–79% do sopro anterior. Com a umidade já alta e quase sem subida, eles se parecem com os arquivos de bebida, em que a umidade fica alta o tempo todo. O 1º sopro de p03, com o sensor em repouso, foi classificado certo (P(sob efeito) = 0,23).
+- **Para as próximas coletas:** sessões de 2 min, com só 2 sopros por pessoa (aos ~25 s e aos ~70 s), para a umidade voltar à base; mais pessoas; e o enxaguante, que continua em 0%.

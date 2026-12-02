@@ -17,6 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 from src.copias import sem_leituras_repetidas
+from src.marcacoes import sessoes_marcadas
 
 from src.data_io import arquivos_de_sessao
 from src.paths import ProjectPaths
@@ -41,6 +42,8 @@ _NOTA_UMIDADE = "3 amostras seguidas com umidade >= 60%; PPM do firmware achatad
 def e_arquivo_bebida(nome: str) -> bool:
     """Verdadeiro quando o nome do CSV traz "alcool" ou "bebida", sem distinguir maiúsculas."""
     base = Path(nome).name.lower()
+    if "sem_alcool" in base:  # ex.: 2026-11-27_p01_sopro_sem_alcool_1.csv é sopro sem álcool
+        return False
     return "alcool" in base or "bebida" in base
 
 
@@ -82,8 +85,11 @@ def reorganizar_sopros_de_bebida(paths: ProjectPaths, lote: Path | None = None) 
     if not arquivos:
         return []
 
+    # bebida marcada na ponte (Enter e f) fica como está; não vira trio de PPM
+    marcadas = sessoes_marcadas(paths.raw_attempts)
+    arquivos = [path for path in arquivos if path.name not in marcadas]
     nomes = {path.name for path in arquivos}
-    mantidas, participantes = _ler_tentativas(paths.raw_attempts, nomes)
+    mantidas, participantes = _ler_tentativas(paths.raw_attempts, nomes, marcadas)
     novas: list[dict[str, str]] = []
     avisos: list[str] = []
     for path in arquivos:
@@ -233,8 +239,13 @@ def _lote_padrao(paths: ProjectPaths) -> Path | None:
     return None
 
 
-def _ler_tentativas(path: Path, sessoes_bebida: set[str]) -> tuple[list[dict[str, str]], dict[str, str]]:
-    """Devolve as linhas que ficam e o participante de cada drink que sai."""
+def _ler_tentativas(
+    path: Path, sessoes_bebida: set[str], marcadas: set[str] = frozenset()
+) -> tuple[list[dict[str, str]], dict[str, str]]:
+    """Devolve as linhas que ficam e o participante de cada drink que sai.
+
+    As tentativas de sessões marcadas (``marcadas``) ficam sempre.
+    """
     if not path.exists() or path.stat().st_size == 0:
         return [], {}
     mantidas: list[dict[str, str]] = []
@@ -247,7 +258,7 @@ def _ler_tentativas(path: Path, sessoes_bebida: set[str]) -> tuple[list[dict[str
                 sessao += ".csv"
                 linha["session_file"] = sessao
             condicao = (linha.get("condition") or "").strip().lower()
-            if sessao in sessoes_bebida or condicao in {"drink", "sob_efeito"}:
+            if sessao not in marcadas and (sessao in sessoes_bebida or condicao in {"drink", "sob_efeito"}):
                 if sessao and sessao not in participantes:
                     participantes[sessao] = (linha.get("participant_id") or "").strip() or "equipe"
                 continue
