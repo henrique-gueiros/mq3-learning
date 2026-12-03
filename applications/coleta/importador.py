@@ -26,7 +26,7 @@ from typing import List, Optional, Set, Tuple
 
 from coleta import banco
 from coleta.arquivos import ARQUIVO_ATTEMPTS
-from coleta.casos import validar_caso
+from coleta.casos import CLASSE_DO_CASO, validar_caso
 from coleta.serial_proto import CABECALHO_CSV, CABECALHOS_ACEITOS, Leitura, ler_campos
 
 Sopros = List[Tuple[int, Optional[int]]]
@@ -73,6 +73,8 @@ def importar(con, caminho: Path, caso: str, participante: str, placa: str, attem
     aceitas = CASOS_DA_TELA.get(caso, {caso})
     for condicao in aceitas:
         validar_caso(condicao)
+    # Depois do ``prepare`` o attempts.csv guarda a classe (sem_efeito/sob_efeito), não o caso.
+    aceitas = aceitas | {CLASSE_DO_CASO[condicao] for condicao in aceitas}
     leituras = ler_csv_sessao(caminho)
     condicoes, sopros = sopros_do_attempts(attempts, caminho.name)
     if condicoes and (len(condicoes) > 1 or not condicoes <= aceitas):

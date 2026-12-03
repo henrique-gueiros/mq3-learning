@@ -18,13 +18,19 @@ Este guia é para quem vai testar o sistema **sem a placa**. A ideia é simples:
    docker compose up -d --build
    ```
 
-4. Confirme que o modelo carregou. O `ml/models/sob_efeito.joblib` já vem no repositório:
+4. Importe as sessões da coleta, para a aba Análise ter dados (é seguro repetir):
+
+   ```bash
+   sh deploy/importar-lote.sh
+   ```
+
+5. Confirme que o modelo carregou. O `ml/models/sob_efeito.joblib` já vem no repositório:
 
    ```bash
    curl -s localhost:8010/saude
    ```
 
-5. Descubra o IP da máquina na rede local:
+6. Descubra o IP da máquina na rede local:
    - macOS: `ipconfig getifaddr en0`
    - Linux: `hostname -I`
 
@@ -55,7 +61,9 @@ São quatro sopros de exemplo: sem álcool, perfume, bebida e ar limpo. Cada um 
 
 ### Aba Análise
 
-Compara os casos da coleta. Os dados vêm do banco da máquina que subiu o sistema. Se o banco estiver vazio, a aba fica vazia.
+Compara os casos da coleta. Os dados vêm do banco da máquina que subiu o sistema. Se o banco estiver vazio, a aba fica vazia: rode `sh deploy/importar-lote.sh` (passo 4).
+
+> **Se os gráficos da Análise não aparecerem no site** (https://soproseguro.com.br), suba o sistema localmente com os passos da seção 1. Com o lote importado, todos os gráficos aparecem. As abas Ao vivo e Modelo funcionam no site sem depender do banco.
 
 ## 3. Alerta no Telegram (opcional)
 

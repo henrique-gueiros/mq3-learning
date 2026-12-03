@@ -135,7 +135,13 @@ O usuário do Airflow é `admin`. A senha é gerada na primeira subida:
 docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt
 ```
 
-**Dados para a aba Análise.** O banco começa vazio. Para importar o lote de sessões da equipe (os CSVs de `ml/data/placa/` listados em `applications/dados/lote-2026-11.csv`):
+**Dados para a aba Análise.** O banco começa vazio. Para importar o lote de sessões da equipe (os CSVs de `ml/data/placa/` listados em `applications/dados/lote-2026-11.csv`), com o Compose de pé:
+
+```bash
+sh deploy/importar-lote.sh
+```
+
+Ou, pelo ambiente Python:
 
 ```bash
 python3 -m venv ml/.venv && source ml/.venv/bin/activate
@@ -161,6 +167,7 @@ Na VM, na raiz do repositório:
 sh deploy/preparar.sh   # cria o .env, gera as senhas do MQTT e o deploy/passwd
 docker compose -f docker-compose.prod.yml up -d --build
 sudo sh deploy/https.sh   # certificado do domínio; vale 90 dias (renovar: sudo sh deploy/https.sh renovar)
+sh deploy/importar-lote.sh prod   # sessões da coleta no banco, para a aba Análise
 ```
 
 `deploy/passwd`, `deploy/letsencrypt/` e o `.env` nunca vão para o Git.

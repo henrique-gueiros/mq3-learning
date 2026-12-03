@@ -135,3 +135,18 @@ def test_caso_da_tela_nao_vale_fora_do_importador():
 
     with pytest.raises(ValueError, match="caso desconhecido"):
         validar_caso("clean_breath")
+
+
+@pytest.mark.integracao
+def test_aceita_attempts_ja_em_duas_classes(pg, tmp_path):
+    """Depois do ``prepare`` o attempts.csv só tem sem_efeito/sob_efeito; o lote precisa reimportar."""
+    attempts = _attempts(tmp_path, "a1,s.csv,p01,sob_efeito,20,,,")
+    importar(pg, _sessao(tmp_path), "drink", "p01", "placa01", attempts)
+    assert pg.execute("select caso from rodadas").fetchone() == ("drink",)
+
+
+@pytest.mark.integracao
+def test_classe_que_nao_bate_com_o_caso_recusa(pg, tmp_path):
+    attempts = _attempts(tmp_path, "a1,s.csv,p01,sob_efeito,20,,,")
+    with pytest.raises(ValueError):
+        importar(pg, _sessao(tmp_path), "perfume", "p01", "placa01", attempts)

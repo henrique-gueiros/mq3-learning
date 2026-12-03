@@ -13,14 +13,16 @@ from pathlib import Path
 _VALIDACAO_ML = Path(__file__).resolve().parents[2] / "ml" / "src" / "data_validation.py"
 
 
-def _carregar_casos() -> frozenset[str]:
+def _carregar_condicoes() -> dict[str, str]:
     spec = importlib.util.spec_from_file_location("_ml_data_validation", _VALIDACAO_ML)
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
-    return frozenset(modulo.CONDITIONS)
+    return dict(modulo.CONDITIONS)
 
 
-CASOS = _carregar_casos()
+CLASSE_DO_CASO = _carregar_condicoes()
+"""Caso -> classe do modelo (``clean`` -> ``sem_efeito``, ``drink`` -> ``sob_efeito``)."""
+CASOS = frozenset(CLASSE_DO_CASO)
 
 
 def validar_caso(caso: str) -> str:
