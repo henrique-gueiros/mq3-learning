@@ -83,7 +83,7 @@ def test_recortes_da_aba_recebem_a_classe_do_modelo():
     if not MODELO.is_file():
         pytest.skip("sem ml/models/sob_efeito.joblib")
     sys.path.insert(0, str(ROOT / "ml"))
-    esperado = {"perfume": "sem_efeito", "bebida": "sob_efeito", "ambiente": "sem_efeito"}
+    esperado = {"perfume": "sem_efeito", "bebida": "sob_efeito", "ambiente": "sem_efeito", "sopro_sem_alcool": "sem_efeito"}
     for item in json.loads(RECORTES.read_text(encoding="utf-8")):
         status, corpo = responder(
             "POST",

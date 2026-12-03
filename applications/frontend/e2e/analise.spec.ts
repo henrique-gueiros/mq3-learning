@@ -66,7 +66,7 @@ test('as quatro seções da análise desenham com a resposta da API', async ({ p
 
   for (const [secao, grafico] of [
     ['Comparação entre os casos.', 'Boxplot da distribuição'],
-    ['Todas as rodadas juntas.', '2 rodadas sobrepostas'],
+    ['Todas as rodadas juntas.', 'Mediana e quartis por caso de 2 rodadas'],
     ['Rodada selecionada.', 'Leituras de MQ-3, MQ-135 e umidade da rodada bebida · e2e'],
     ['Sopros marcados.', 'Dispersão da subida por sopro'],
   ]) {
