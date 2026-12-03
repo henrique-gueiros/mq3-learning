@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { comAlfa, eixoCategoria, eixoValor, gradesEmpilhadas, rotuloSegundos } from './comum'
+import { comAlfa, eixoCategoria, eixoValor, gradesEmpilhadas, legenda, rotuloSegundos } from './comum'
 import { CORES_TESTE as cores } from './testes/cores'
 
 type ComFormatador = { axisLabel: { formatter: (v: number) => string } }
@@ -29,5 +29,14 @@ describe('comum', () => {
     expect(g.grid).toHaveLength(3)
     expect(g.xAxis.map((x) => (x.axisLabel as { show: boolean }).show)).toEqual([false, false, true])
     expect((g.yAxis[0] as unknown as ComFormatador).axisLabel.formatter(1200)).toBe('1.200')
+  })
+})
+
+describe('tela estreita (celular)', () => {
+  it('o eixo numérico esconde rótulos que se sobrepõem', () => {
+    expect(eixoValor(cores).axisLabel).toMatchObject({ hideOverlap: true })
+  })
+  it('a legenda fica numa linha só e rola, em vez de quebrar por cima do gráfico', () => {
+    expect(legenda(cores)).toMatchObject({ type: 'scroll' })
   })
 })

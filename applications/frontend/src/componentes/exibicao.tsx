@@ -88,7 +88,7 @@ export function SeloPlaca({ estado }: { estado: EstadoPlaca }) {
   return (
     <span className="selo-placa" role="status" data-estado={estado}>
       <span className="selo-ponto" aria-hidden />
-      {TEXTO_PLACA[estado]}
+      <span className="selo-texto">{TEXTO_PLACA[estado]}</span>
     </span>
   )
 }

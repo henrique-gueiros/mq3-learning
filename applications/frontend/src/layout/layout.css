@@ -210,3 +210,50 @@
   color: var(--sobre-primaria);
   cursor: pointer;
 }
+
+/* Celular: o cabeçalho cabe numa linha só. A marca fica só com o ícone e o selo
+   da placa só com o ponto (o texto continua para leitor de tela). */
+@media (max-width: 600px) {
+  .cabecalho-linha {
+    gap: var(--e-2);
+  }
+  .marca-nome,
+  .selo-placa .selo-texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .selo-placa {
+    width: 28px;
+    padding: 0;
+    justify-content: center;
+  }
+  .cabecalho-acoes {
+    gap: var(--e-2);
+  }
+  .secao-acoes,
+  .seletor-rodada,
+  .seletor-rodada select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Tablet e notebook estreito: os links das seções vão para o menu, para a marca e os
+   rótulos não quebrarem em duas linhas. */
+@media (max-width: 960px) {
+  .cabecalho-nav {
+    display: none;
+  }
+  .menu-secoes {
+    display: block;
+  }
+}
+.marca,
+.cabecalho-nav a {
+  white-space: nowrap;
+}

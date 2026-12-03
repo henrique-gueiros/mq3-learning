@@ -20,7 +20,7 @@ export function Cabecalho({ direita, pagina = 'painel' }: { direita?: ReactNode;
               strokeLinejoin="round"
             />
           </svg>
-          <span>Sopro Seguro</span>
+          <span className="marca-nome">Sopro Seguro</span>
         </a>
         <nav className="abas" aria-label="Telas">
           <a href="/" aria-current={pagina === 'painel' ? 'page' : undefined}>

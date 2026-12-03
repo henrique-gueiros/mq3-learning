@@ -25,6 +25,8 @@ const rotuloEixo = (cores: CoresGrafico) => ({
   color: cores.mudo,
   fontFamily: cores.fonteMono,
   fontSize: 11,
+  // Em tela estreita (celular), o ECharts esconde o rótulo que encostaria no vizinho.
+  hideOverlap: true,
   formatter: (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }),
 })
 
@@ -66,6 +68,8 @@ export function dica(cores: CoresGrafico, extra: Marca = {}): Marca {
 /** Legenda por caso, no topo. */
 export function legenda<E extends Marca>(cores: CoresGrafico, extra: E = {} as E): Marca & E {
   return {
+    // Numa linha só: com muitos casos ela rola, em vez de quebrar por cima do gráfico.
+    type: 'scroll',
     top: 0,
     left: 0,
     icon: 'circle',
