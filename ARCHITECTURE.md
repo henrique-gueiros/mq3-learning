@@ -34,8 +34,9 @@ rodadas encerradas no Postgres, grava sessão e tentativas que ainda não existe
 `ml/data/processed/disponivel.json` marca o dataset como pronto para o treino. CSV de
 sessão que já existe não é reescrito. Rodada com `origem = 'simulador'` fica de fora.
 
-A ESP32 ainda não publica no MQTT: hoje a ponte serial (ou o simulador) publica no
-lugar dela, com as mesmas mensagens. Quem visita o sistema usa a tela React
+O firmware FreeRTOS da ESP32 publica direto no MQTT, com o mesmo contrato (teste na
+placa pendente; ver `docs/embarcados.md`). A ponte serial e o simulador publicam as
+mesmas mensagens quando a coleta é rotulada pelo computador ou não há placa. Quem visita o sistema usa a tela React
 (http://localhost:8080). O Grafana foi removido em 24/11/2026; em 17/11 os
 números da tela tinham batido com os painéis dele.
 
@@ -43,7 +44,7 @@ números da tela tinham batido com os painéis dele.
 
 | Pasta | O quê | Como usar |
 | --- | --- | --- |
-| `esp32-esp8266/` | Firmware (PlatformIO): lê os 3 sensores ~1×/s e grava CSV por sessão. Mantido por outro integrante | `esp32-esp8266/README.md` |
+| `esp32-esp8266/` | Firmware (PlatformIO): FreeRTOS, lê os 3 sensores 1×/s e publica no MQTT (Wi-Fi, last will, IPv6). Mantido por outro integrante | `esp32-esp8266/README.md` |
 | `applications/coleta/` | Ponte serial, ingestor (MQTT → Postgres), simulador, importador e lote de CSVs | `applications/README.md` |
 | `applications/db/` | Esquema e views do Postgres (`01-schema.sql`), usuário só leitura, migrações | — |
 | `applications/api/` | API somente leitura com os dados dos gráficos de análise | `applications/README.md`, `/api/docs` |

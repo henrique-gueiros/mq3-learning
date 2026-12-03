@@ -1,38 +1,46 @@
-# Detector de Álcool com MQ-3 — Machine Learning
+# Machine Learning — Sopro Seguro
 
-Parte de Machine Learning e dados de um projeto acadêmico de detector de álcool para carro, combinando os sensores **MQ-3**, **MQ-135** e **DHT11**.
+Parte de Machine Learning do Sopro Seguro: dados, análise exploratória, pipeline no Airflow, treino com validação cruzada por grupo, MLflow e o modelo que a tela e o alerta usam. A visão geral está no [README do repositório](../README.md); a análise exploratória, em [EDA.md](EDA.md).
 
-O passo a passo da coleta, do treino e do MQTT está no [README do repositório](../README.md). As decisões antigas estão em `../docs/decisoes_projeto_ml.pdf` (esse PDF ainda descreve três classes; vale a tabela abaixo).
+## Sumário
+
+- [O que o modelo prevê](#o-que-o-modelo-prevê)
+- [Estado atual](#estado-atual)
+- [Formato dos dados](#formato-dos-dados)
+- [Features por sopro](#features-por-sopro)
+- [Ambiente](#ambiente)
+- [Como usar](#como-usar)
+- [Modelos comparados](#modelos-comparados)
+- [Busca de hiperparâmetros](#busca-de-hiperparâmetros)
+- [Validação cruzada e generalização](#validação-cruzada-e-generalização)
+- [Resultado do modelo servido](#resultado-do-modelo-servido)
+- [MLflow](#mlflow)
+- [Integração com o sistema](#integração-com-o-sistema)
+- [Estrutura](#estrutura)
+- [Limitações](#limitações)
 
 ## O que o modelo prevê
 
-Para cada **tentativa de sopro**, o modelo responde só isto:
+Para cada **tentativa de sopro**, o modelo responde uma de duas classes:
 
 | Classe | Significado |
 | --- | --- |
 | `sob_efeito` | A pessoa bebeu (`drink`) |
-| `sem_efeito` | A pessoa não bebeu: ar limpo, perfume, álcool em gel, borrifo ou enxaguante |
+| `sem_efeito` | Não bebeu: ar limpo, sopro sem álcool, perfume, álcool em gel, borrifo ou enxaguante |
 
-Perfume e álcool em gel **não** são `sob_efeito`. Eles entram na coleta justamente para o modelo aprender a não marcar essas situações como motorista sob efeito. O modelo não mede concentração em mg/L e não é um etilômetro calibrado. A classe `sob_efeito` significa "bebeu nas condições do experimento".
-
-## Escopo
-
-Este repositório cobre apenas ML e dados. O firmware da ESP32 fica em `../esp32-esp8266/`. Fora do escopo: o que o carro faz com cada resposta.
+Perfume e álcool em gel entram na coleta para o modelo aprender a não marcar vapor no ambiente como motorista que bebeu. O modelo não mede mg/L e não é etilômetro: `sob_efeito` quer dizer "bebeu nas condições do experimento". O rótulo vem da condição anotada, nunca de um limiar de sensor.
 
 ## Estado atual
 
-O pipeline está pronto e testado e lê diretamente os CSVs gravados pelo firmware: validação, recorte de cada sopro, features, separação treino/teste por participante, comparação de modelos, experimento por conjunto de sensores, modelo final e previsão. **Os dados de treino e teste são coletados pela própria equipe**; o projeto não usa datasets da internet nem dados sintéticos.
-
 | Item | Situação |
 | --- | --- |
-| Leitura de MQ-3, MQ-135 e DHT11 no firmware, com CSV por sessão | Funcionando |
-| Tensão de saída dos MQ e compatibilidade com o ADC do ESP32 | O ADC satura perto de 3,1 V (ver `esp32-esp8266/README.md`) |
-| Protocolo de sopro (tempos das fases) | Proposta inicial; ajustar com os dados reais |
-| Coleta rotulada (sessões + `attempts.csv`) | Em andamento |
-| Coleta das duas classes (bebeu e não bebeu, incluindo perfume e álcool em gel) | Em andamento |
-| Modelo treinado com dados reais | Não existe |
-
-Nenhuma calibração ou valor típico dos sensores está assumido neste repositório.
+| Coleta da equipe (sessões do firmware + `attempts.csv`), sem dataset da internet nem dados sintéticos | feita; 27/11 com sopros sem álcool |
+| Análise exploratória (`notebooks/01_eda.ipynb`) | feita; resumo em [EDA.md](EDA.md) |
+| Pipeline no Airflow (ingestão → preparação → disponibilização → treino → teste) | funcionando |
+| Baseline + KNN, árvore e floresta, com Grid Search e validação cruzada aninhada por grupo | funcionando |
+| MLflow (runs, métricas, figuras e modelo) | funcionando |
+| Modelo servido (`models/sob_efeito.joblib`) | floresta, retreinada em 02/12/2026 |
+| Servidor do modelo ao vivo, tela e alerta | funcionando |
 
 ## Formato dos dados
 
@@ -79,7 +87,7 @@ O ML recorta de cada sessão os **15 s antes** do sopro (ambiente), o **sopro** 
 | `perfume` | `sem_efeito` |
 | `alcohol70_spray` | `sem_efeito` |
 | `alcohol70_hands` | `sem_efeito` |
-| `mouthwash` | `sem_efeito` |
+| `mouthwash` | `sem_efeito` (coleta encerrada em 03/12) |
 | `drink` | `sob_efeito` |
 
 O rótulo vem **da condição experimental**, nunca do valor dos sensores. Para acrescentar condições, edite `CONDITIONS` em `src/data_validation.py`.
@@ -87,6 +95,159 @@ O rótulo vem **da condição experimental**, nunca do valor dos sensores. Para 
 ## Features por sopro
 
 Para cada sensor (MQ-3, MQ-135 e umidade; a temperatura é lida, mas não entra nas features): valor antes do sopro, pico, subida, tempo até o pico e tempo de recuperação. Também há a proporção entre as subidas do MQ-135 e do MQ-3 e o atraso entre o pico do MQ-3 e o de umidade. Os detalhes estão em `src/features.py`. Essas features são o ponto de partida e devem ser revistas na análise exploratória.
+
+## Ambiente
+
+```bash
+cd ml
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m pytest        # roda os testes
+```
+
+## Como usar
+
+1. Copie os CSVs do firmware para `data/raw/sessions/` (com nome único) e cadastre cada sopro em `data/raw/attempts.csv`.
+2. Rode, de dentro de `ml/`:
+
+   ```bash
+   python -m src.cli validate   # confere os arquivos e mostra quantas tentativas há por condição
+   python -m src.cli all        # prepare + train
+   ```
+
+| Comando | O que faz | Gera |
+| --- | --- | --- |
+| `validate` | Confere sessões e tentativas e lista todos os problemas de uma vez | nada |
+| `prepare` | Recorta cada sopro e separa treino e teste por arquivo inteiro, com a proporção real | `data/processed/*.csv`, `config/split.json` |
+| `train` | Compara baseline, KNN, árvore e floresta e grava a floresta sem peso (decisão no 0,5) | `reports/experiment.csv`, `reports/final.json`, `models/sob_efeito.joblib` |
+| `predict` | Classifica um sopro de uma sessão nova | previsões na tela ou em `--output` |
+| `pipeline` | Ingestão do Postgres (com `--dsn`), preparação e disponibilização | `data/processed/disponivel.json` e os CSVs do `prepare` |
+
+Opções úteis:
+
+- `--group-by session_file`: separa por arquivo de sessão quando há poucos participantes (são precisos pelo menos 3 grupos no treino). Com um único `participant_id`, o `prepare` já faz isso;
+- `--por-classe 40`: teto opcional de tentativas de cada classe. Sem o argumento, cada lado fica com o mínimo das duas classes naquele lado;
+- `--select-by recall_sob_efeito`: ordena a comparação. O arquivo servido continua sendo a floresta sem peso;
+- `python -m src.cli predict --session leituras_7.csv --blow-start-s 60 --model models/sob_efeito.joblib`.
+
+Quando chegarem dados novos, basta rodar `all` de novo: quem já estava no teste continua no teste. Para refazer o sorteio do zero, apague `config/split.json`.
+
+### Pipeline no Airflow
+
+O passo a passo da interface está no [README do repositório](../README.md). Na raiz:
+
+```bash
+docker compose up -d --build   # o Airflow e o MLflow sobem junto com o resto
+```
+
+A interface fica em http://localhost:8088 (usuário `admin`; a senha sai de `docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt`). O DAG `dataset_para_treino` é manual. A ordem é ingerir, preparar, disponibilizar, treinar e testar. O resultado de cada caixa está na aba XCom. Com `MLFLOW_TRACKING_URI` definida no serviço do Airflow (no Compose, `http://mlflow:5000`), o treino e o teste também são registrados no MLflow (veja "MLflow" abaixo). O DAG não reescreve CSV de sessão e ignora rodada de simulador.
+
+Sem a interface, de dentro de `ml/`, o comando abaixo faz só a ingestão, a preparação e o `disponivel.json`. O treino e o teste ficam no DAG, ou em `python -m src.cli train`:
+
+```bash
+python -m src.cli pipeline --dsn "$PG_DSN"   # sem --dsn, só prepara os CSVs que já estão em data/raw
+```
+
+## Modelos comparados
+
+Todos com os três sensores juntos (`mq3+mq135+dht11`) e as mesmas 17 features, dentro de um `Pipeline` do scikit-learn (o mesmo na inferência).
+
+| Modelo | Por quê |
+| --- | --- |
+| `baseline` (`DummyClassifier`, sempre a classe mais comum) | referência mínima: qualquer modelo útil precisa passar dele |
+| KNN | vizinhos mais próximos, com padronização das features |
+| Árvore de decisão | regras legíveis; a EDA viu a umidade separar bem no primeiro nó |
+| Floresta aleatória | média de 100 árvores, probabilidades mais suaves e menos sobreajuste |
+
+A regressão logística saiu porque a disciplina não a cobriu. A regra das subidas (`src/regra_subida.py`) fica no código, fora da produção. A escolha da floresta está explicada em [`reports/justificativa_modelo.md`](reports/justificativa_modelo.md) e [`reports/modelo_producao.md`](reports/modelo_producao.md).
+
+## Busca de hiperparâmetros
+
+Grid Search (`GridSearchCV`) **dentro** de cada fold de treino, com `GroupKFold`: os hiperparâmetros nunca veem o fold de validação nem o teste. Grades em `src/train.py` (`model_specs`):
+
+| Modelo | Grade |
+| --- | --- |
+| KNN | `n_neighbors` ∈ {5, 15, 31}; `weights` ∈ {uniform, distance} |
+| Árvore | `max_depth` ∈ {2, 3, 5, None}; `min_samples_leaf` ∈ {1, 3}; `class_weight` ∈ {None, 1:2, 1:4, balanced} |
+| Floresta | `max_depth` ∈ {3, None}; `min_samples_leaf` ∈ {1, 3}; `class_weight` ∈ {None, 1:2, 1:4, balanced} |
+
+Escolhido para a floresta servida: `max_depth=3`, `min_samples_leaf=1`, `class_weight=None` (`reports/final.json`). Buscas anteriores ficam em [`reports/historico/`](reports/historico/).
+
+## Validação cruzada e generalização
+
+- **Separação por grupo.** Com um participante só, o grupo é o arquivo de sessão: cada CSV fica inteiro de um lado (`config/split.json`). `checar_sessoes_nos_grupos` recusa o treino se uma sessão aparece em dois grupos. Um k-fold comum misturaria sopros do mesmo arquivo e inflaria as métricas.
+- **Validação cruzada aninhada.** O laço externo (`GroupKFold`) avalia em arquivos que o modelo não viu; o laço interno escolhe os hiperparâmetros só com os demais. Métricas por fold em `reports/folds.csv`; média e desvio (`*_std`) em `reports/experiment.csv`.
+- **Teste final** usado uma única vez, no modelo escolhido, com a proporção real das classes.
+- **Cada arquivo de fora** (leave-one-file-out): cada arquivo é testado por uma floresta treinada nos outros (`reports/producao_por_arquivo*.csv`).
+- **Over/underfitting:** `f1_macro_treino` × `f1_macro` por fold, nas figuras `treino_vs_validacao.png` e `curva_aprendizado.png`.
+
+Comparação da validação cruzada da última rodada (`reports/experiment.csv`):
+
+| Modelo | F1 macro (validação) | desvio | F1 macro (treino) |
+| --- | ---: | ---: | ---: |
+| baseline | 0,497 | 0,191 | 0,494 |
+| KNN | 0,493 | 0,240 | 0,895 |
+| Árvore | 0,493 | 0,240 | 0,893 |
+| Floresta | 0,493 | 0,240 | 0,899 |
+
+Na validação cruzada externa dessa rodada, os três modelos ficaram no nível do baseline (recall de `sob_efeito` 0 na média dos folds), com desvio alto e treino perto de 0,9. Com poucos arquivos de bebida, folds sem sopro de bebida na validação são uma explicação possível, ainda não verificada: é hipótese. O teste final e o "cada arquivo de fora" abaixo medem o modelo servido.
+
+![F1 por modelo](reports/figuras/f1_por_modelo.png)
+
+![Treino × validação](reports/figuras/treino_vs_validacao.png)
+
+![Curva de aprendizado](reports/figuras/curva_aprendizado.png)
+
+## Resultado do modelo servido
+
+Floresta (100 árvores, profundidade 3, sem peso), decisão no 0,5 padrão, scikit-learn 1.6.1. Retreinada em 02/12/2026 pelo DAG. Treino com 9.457 tentativas; teste com 3.261 (3.143 `sem_efeito`, 118 `sob_efeito`), de arquivos que o treino não viu (`reports/final.json`):
+
+| Métrica (teste) | Valor |
+| --- | ---: |
+| F1 macro | 0,917 |
+| Acurácia balanceada | 0,900 |
+| Recall `sob_efeito` | 0,805 (95/118) |
+| Precisão `sob_efeito` | 0,880 |
+| Acerto `sem_efeito` | 0,996 (3.130/3.143) |
+| ROC AUC | 0,977 |
+
+Matriz de confusão (linhas = real, colunas = previsto):
+
+| | prev. `sem_efeito` | prev. `sob_efeito` |
+| --- | ---: | ---: |
+| real `sem_efeito` | 3.130 | 13 |
+| real `sob_efeito` | 23 | 95 |
+
+Cada arquivo de fora (02/12): acurácia balanceada 0,937, recall `sob_efeito` 0,878, precisão 0,824.
+
+![Matriz de confusão](reports/figuras/matriz_confusao.png)
+
+![Curva ROC](reports/figuras/roc.png)
+
+São resultados de **um participante** e poucos arquivos de bebida: não generalizam para outras pessoas sem nova coleta.
+
+## MLflow
+
+`src/rastreio.py` só age quando `MLFLOW_TRACKING_URI` está definida; sem ela nada muda. Para testar sem servidor:
+
+```bash
+MLFLOW_TRACKING_URI=file:./mlruns python -m src.cli train
+mlflow ui --backend-store-uri ./mlruns   # http://localhost:5000 (mlflow ui local, sem Compose)
+```
+
+No Docker Compose (serviço `mlflow`, mantido fora desta pasta) a URI dentro da rede é `http://mlflow:5000`, definida no serviço do Airflow, e a interface no host fica em http://localhost:5050 (a 5000 do macOS é do AirPlay); a DAG não precisa de mais nada. O experimento `sopro-seguro` ganha:
+
+- um run pai `comparacao_de_modelos` com `experiment.csv`, `folds.csv` e as figuras de comparação como artifacts, e um run filho por (conjunto de sensores × modelo) com os params `sensor_set`, `model`, `chosen_params` e todas as métricas, inclusive `*_std`, `f1_macro_treino` e `roc_auc` (o baseline é o run de referência);
+- um run `modelo_final` com o modelo (`model/`), as métricas de teste com prefixo `teste_`, `cv_score` e as figuras de matriz de confusão e ROC.
+
+No ambiente local (`ml/requirements.txt`) a dependência é `mlflow-skinny>=2.17,<3`: o pacote completo puxa o pyarrow, que não compila no Python 3.14. No Airflow (`airflow/requirements.txt`) fica `mlflow>=2.17,<3` (imagem Python 3.12, com pyarrow). As duas séries batem com o servidor MLflow 2.17.2 do Compose e com o `scikit-learn==1.6.1`. O `airflow/Dockerfile` reinstala o scikit-learn depois, o que mantém a versão do modelo.
+
+## Integração com o sistema
+
+- **Ao vivo:** `services/mq3mqtt/ao_vivo.py` carrega `models/sob_efeito.joblib` e classifica cada sopro marcado (ou uma janela deslizante, com a placa sozinha) com o mesmo `predict` daqui. Publica em `mq3/<placa>/resultado`; a tela mostra a classe e o serviço `alerta` manda o Telegram.
+- **Sob demanda:** `POST /modelo/classificar` (porta 8010; pela tela, `/modelo/`) recebe as leituras de um sopro e devolve a classe e as probabilidades. É o que o streaming de teste e a aba Modelo usam.
+- O `.joblib` servido está no repositório. Depois de retreinar, faça commit dele de novo; sem o arquivo, o servidor responde `sem_modelo`.
 
 ## Estrutura
 
@@ -120,132 +281,12 @@ ml/
 └── pytest.ini
 ```
 
-O conteúdo de `data/` e `models/` não é versionado no Git (veja `.gitignore`). `config/` e `reports/` são versionados, para que toda a equipe use a mesma separação e veja os mesmos resultados.
-
-## Ambiente
-
-```bash
-cd ml
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m pytest        # roda os testes
-```
-
-## Como usar
-
-1. Copie os CSVs do firmware para `data/raw/sessions/` (com nome único) e cadastre cada sopro em `data/raw/attempts.csv`.
-2. Rode, de dentro de `ml/`:
-
-   ```bash
-   python -m src.cli validate   # confere os arquivos e mostra quantas tentativas há por condição
-   python -m src.cli all        # prepare + train
-   ```
-
-| Comando | O que faz | Gera |
-| --- | --- | --- |
-| `validate` | Confere sessões e tentativas e lista todos os problemas de uma vez | nada |
-| `prepare` | Recorta cada sopro, tira a janela que pega o sopro anterior e equilibra as duas classes com o que cabe em cada lado | `data/processed/*.csv`, `config/split.json` |
-| `train` | Compara baseline, KNN, árvore e floresta e grava a floresta sem peso, com o limiar do treino | `reports/experiment.csv`, `reports/final.json`, `models/sob_efeito.joblib` |
-| `predict` | Classifica um sopro de uma sessão nova | previsões na tela ou em `--output` |
-| `pipeline` | Ingestão do Postgres (com `--dsn`), preparação e disponibilização | `data/processed/disponivel.json` e os CSVs do `prepare` |
-
-Opções úteis:
-
-- `--group-by session_file`: separa por arquivo de sessão quando há poucos participantes (são precisos pelo menos 3 grupos no treino). Com um único `participant_id`, o `prepare` já faz isso;
-- `--por-classe 40`: teto opcional de tentativas de cada classe. Sem o argumento, cada lado fica com o mínimo das duas classes naquele lado;
-- `--select-by recall_sob_efeito`: ordena a comparação. O arquivo servido continua sendo a floresta sem peso;
-- `python -m src.cli predict --session leituras_7.csv --blow-start-s 60 --model models/sob_efeito.joblib`.
-
-Quando chegarem dados novos, basta rodar `all` de novo: quem já estava no teste continua no teste. Para refazer o sorteio do zero, apague `config/split.json`. A bateria equilibra as duas classes em cada lado e reparte a classe maior entre os arquivos, para um CSV grande não ocupar o `sem_efeito` inteiro. `features_all.csv` guarda as tentativas sem janela sobreposta, antes desse equilíbrio.
-
-### Pipeline no Airflow
-
-O passo a passo da interface está no [README do repositório](../README.md). Na raiz:
-
-```bash
-docker compose up -d --build   # o Airflow e o MLflow sobem junto com o resto
-```
-
-A interface fica em http://localhost:8088 (usuário `admin`; a senha sai de `docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt`). O DAG `dataset_para_treino` é manual. A ordem é ingerir, preparar, disponibilizar, treinar e testar. O resultado de cada caixa está na aba XCom. Com `MLFLOW_TRACKING_URI` definida no serviço do Airflow (no Compose, `http://mlflow:5000`), o treino e o teste também são registrados no MLflow (veja "MLflow" abaixo). O DAG não reescreve CSV de sessão e ignora rodada de simulador.
-
-Sem a interface, de dentro de `ml/`, o comando abaixo faz só a ingestão, a preparação e o `disponivel.json`. O treino e o teste ficam no DAG, ou em `python -m src.cli train`:
-
-```bash
-python -m src.cli pipeline --dsn "$PG_DSN"   # sem --dsn, só prepara os CSVs que já estão em data/raw
-```
-
-### Como o treino avalia
-
-- **Modelos:** `baseline` (sempre a classe mais comum), KNN, árvore de decisão e floresta aleatória. A regressão logística saiu porque a disciplina não a cobriu.
-- **Sensores:** o treino e o teste usam sempre os três juntos, `mq3+mq135+dht11` (MQ-3, MQ-135 e DHT11).
-- **Validação cruzada aninhada por grupo:** o laço externo avalia com participantes que o modelo não viu; o laço interno escolhe os hiperparâmetros (Grid Search) só com os demais. Nas árvores, o grid ainda testa o peso da bebida.
-- **Modelo servido:** floresta com `class_weight` nenhum. O corte não é 0,5: é o limiar de `P(sob_efeito)` escolhido no próprio treino, por arquivo, com acerto de `sem_efeito` de pelo menos 0,95 (`src/limiar.py`). O `cv_score` de `final.json` é o F1 da floresta na comparação, em que o grid ainda pode escolher peso. As `test_metrics` são do arquivo servido, com o limiar.
-- **Teste final:** usado uma única vez, nesse modelo.
-- **Métricas:** F1 macro, acurácia balanceada, precisão e recall de `sob_efeito` e de `sem_efeito`. O **recall de `sob_efeito`** importa mais: deixar passar quem bebeu é o erro mais grave. `roc_auc` usa a probabilidade de `sob_efeito` (`predict_proba`); o baseline não tem probabilidade útil.
-- **Estabilidade:** cada métrica tem uma coluna `*_std`, o desvio padrão entre os folds externos em `reports/experiment.csv`. Desvio alto em relação à média significa que o resultado depende de quais participantes caíram no fold. As métricas de cada fold ficam em `reports/folds.csv`.
-- **Over/underfitting:** `f1_macro_treino` é o F1 no próprio treino de cada fold, a ser comparado com `f1_macro` (validação). Treino muito acima da validação indica overfitting; os dois baixos, underfitting. A figura `treino_vs_validacao.png` mostra isso e `curva_aprendizado.png` mostra o F1 conforme o treino cresce, para o modelo escolhido.
-- **Figuras** (`reports/figuras/`, também no MLflow): `f1_por_modelo.png` (F1 por modelo × sensores, barra de erro = desvio), `treino_vs_validacao.png`, `curva_aprendizado.png`, `matriz_confusao.png` e `roc.png` (teste, do modelo final).
-
-### Janelas sobrepostas e vazamento entre treino e validação
-
-O recorte ainda gera uma tentativa por amostra (ou por trio, quando a umidade é ≥ 60% ou o arquivo é de álcool). As features olham 15 s antes e 30 s depois (`BEFORE_SECONDS`/`AFTER_SECONDS` em `src/features.py`). O `prepare` fica só com a tentativa cuja janela não pega o sopro anterior, então a linha que o modelo vê não é cópia da vizinha.
-
-Treino e teste separam pelo arquivo inteiro (`split.json`). `run_experiment` chama `checar_sessoes_nos_grupos` e recusa o treino se alguma sessão aparece em mais de um grupo.
-
-O que conta é o número de **grupos** (`n_groups`) e de sessões (`n_sessions` em `experiment.csv`). Com poucos grupos, o desvio entre folds é grande. Cada lado da bateria usa o que os arquivos têm, com as duas classes na mesma quantidade.
-
-### Resultado do modelo servido (26/11/2026)
-
-Treino pelo DAG `dataset_para_treino` com `group_by=session_file`, scikit-learn 1.6.1. Floresta de 100 árvores, profundidade livre, folha mínima 1, sem peso. Limiar gravado: **0,51**.
-
-Teste único nos quatro arquivos que o treino não viu (`clean_6`, `drink_4`, `perfume_1`, `clean_1`):
-
-| Métrica | Valor |
-| --- | ---: |
-| F1 macro | 0,771 |
-| Recall de `sob_efeito` | 1,000 (421/421) |
-| Precisão de `sob_efeito` | 0,501 |
-| Perfume | 6/100 `sem_efeito` (probabilidade mediana 0,97) |
-| `clean_6` | 1.302/1.627 `sem_efeito` |
-| `clean_1` | 152/152 `sem_efeito` |
-
-A média 0,975 da floresta sem peso com limiar em `reports/variacoes_sem_logistica.md` é outra medida: cada arquivo é testado por um modelo treinado nos outros onze. Quando o perfume fica de fora, o treino ainda vê `clean_6` e os outros drinks. O arquivo servido não vê nenhum desses quatro. O limiar escolhido nesse treino ficou em 0,51, e o perfume do teste continua acima dele.
-
-Na repetição ao vivo de `ml/data/placa/leituras.csv` sem sopro marcado (26/11, placa `so-placa`), as janelas de 15 s a 33 s saíram `sem_efeito`. Da janela de 36,8 s em diante, inclusive o trecho com `alcool=1` a partir de 152 s, a classe foi `sob_efeito` (probabilidade 0,98–1,00 no álcool no ar). O alerta disparou na terceira janela seguida.
-
-### MLflow
-
-`src/rastreio.py` só age quando `MLFLOW_TRACKING_URI` está definida; sem ela nada muda. Para testar sem servidor:
-
-```bash
-MLFLOW_TRACKING_URI=file:./mlruns python -m src.cli train
-mlflow ui --backend-store-uri ./mlruns   # http://localhost:5000 (mlflow ui local, sem Compose)
-```
-
-No Docker Compose (serviço `mlflow`, mantido fora desta pasta) a URI dentro da rede é `http://mlflow:5000`, definida no serviço do Airflow, e a interface no host fica em http://localhost:5050 (a 5000 do macOS é do AirPlay); a DAG não precisa de mais nada. O experimento `sopro-seguro` ganha:
-
-- um run pai `comparacao_de_modelos` com `experiment.csv`, `folds.csv` e as figuras de comparação como artifacts, e um run filho por (conjunto de sensores × modelo) com os params `sensor_set`, `model`, `chosen_params` e todas as métricas, inclusive `*_std`, `f1_macro_treino` e `roc_auc` (o baseline é o run de referência);
-- um run `modelo_final` com o modelo (`model/`), as métricas de teste com prefixo `teste_`, `cv_score` e as figuras de matriz de confusão e ROC.
-
-No ambiente local (`ml/requirements.txt`) a dependência é `mlflow-skinny>=2.17,<3`: o pacote completo puxa o pyarrow, que não compila no Python 3.14. No Airflow (`airflow/requirements.txt`) fica `mlflow>=2.17,<3` (imagem Python 3.12, com pyarrow). As duas séries batem com o servidor MLflow 2.17.2 do Compose e com o `scikit-learn==1.6.1`. O `airflow/Dockerfile` reinstala o scikit-learn depois, o que mantém a versão do modelo.
+O conteúdo de `data/` não é versionado no Git (veja `.gitignore`). Em `models/`, só o modelo servido (`sob_efeito.joblib` e `.json`) é versionado. `config/` e `reports/` são versionados, para que toda a equipe use a mesma separação e veja os mesmos resultados.
 
 ## Limitações
 
-- Com poucos participantes, as métricas variam muito; não exagere as conclusões.
-- Perfume, álcool em gel, borrifo e enxaguante são `sem_efeito`. Sem esses exemplos na coleta, o modelo tende a marcar qualquer vapor de álcool como motorista sob efeito.
-- Coleta com pessoas que beberam exige aprovação do Comitê de Ética. Um simulador de hálito não reproduz a variação entre pessoas.
-- O DHT11 é lento e pouco preciso; a subida de umidade pode demorar alguns segundos depois do sopro.
-- Os sensores MQ variam com temperatura, umidade e tempo de aquecimento; registre o aquecimento nas notas.
-
-## Próximos passos
-
-1. Coletar as condições seguras (`clean`, `perfume`, `alcohol70_spray`, `alcohol70_hands`, `mouthwash`) com vários participantes, cadastrando cada sopro em `attempts.csv`.
-2. Coletar as duas classes: quem bebeu (`sob_efeito`) e quem não bebeu, incluindo perfume e álcool em gel (`sem_efeito`).
-3. Análise exploratória em `notebooks/01_eda.ipynb` e revisão das features e dos tempos do protocolo.
-4. Rodar o treino com dados reais pelo DAG; ele registra no MLflow (http://localhost:5050).
-5. As leituras ao vivo entram pelo MQTT: o ingestor grava no Postgres e o servidor do modelo (`services/mq3mqtt/ao_vivo.py`) espera `models/sob_efeito.joblib`. Quando esse arquivo existir, ele classifica com o mesmo `predict` daqui. O treino ainda não lê o banco direto: o Airflow exporta a rodada encerrada para os CSVs de `data/raw/` e o `prepare` segue a partir daí.
-
-## Segurança
-
-Testes com álcool devem ser controlados, seguros e supervisionados, em local ventilado e longe de chama. Nada de testes com pessoas dirigindo. A equipe de hardware deve confirmar a segurança elétrica antes de ligar os sensores ao ESP32.
+- Um participante só e poucos arquivos de bebida: as métricas variam muito e não valem para outras pessoas.
+- Os sopros de bebida e de perfume em `attempts.csv` são recortados por regra (3 amostras com PPM ≥ 0,6 ou umidade ≥ 60%); só os sopros sem álcool de 27/11 foram marcados ao vivo.
+- A umidade separa quase sozinha "soprou" de "não soprou" (ver [EDA](EDA.md)); os sopros sem álcool entraram para o modelo não depender só disso.
+- Os sensores MQ variam com temperatura, umidade, aquecimento e alimentação (mudança de 10/11).
+- Coletar com pessoas que beberam exige Comitê de Ética e termo de consentimento. Testes com álcool: supervisionados, ventilados, longe de chama, sem ninguém dirigindo.

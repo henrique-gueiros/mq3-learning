@@ -18,7 +18,8 @@ mlartifacts/
 .env
 .env.*
 
-# Dados e modelos não são versionados sem autorização explícita da equipe.
+# Dados não são versionados sem autorização explícita da equipe. O modelo servido
+# (sob_efeito.*) é versionado desde 03/12/2026, para o deploy funcionar num clone novo.
 # Os .gitkeep mantêm as pastas no repositório.
 data/raw/*
 !data/raw/sessions/
@@ -28,6 +29,8 @@ data/processed/*
 !data/processed/.gitkeep
 models/*
 !models/.gitkeep
+!models/sob_efeito.joblib
+!models/sob_efeito.json
 
 # Sistema operacional / editores
 .DS_Store
