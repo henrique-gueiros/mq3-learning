@@ -21,7 +21,7 @@ Cada **tentativa de sopro** recebe uma classe:
 | Classe | Significado |
 | --- | --- |
 | `sob_efeito` | A pessoa bebeu (`drink`) |
-| `sem_efeito` | Não bebeu: ar limpo, perfume, álcool em gel, borrifo, enxaguante |
+| `sem_efeito` | Não bebeu: ar limpo, perfume, álcool em gel, borrifo (enxaguante: fora do escopo, decisão de 03/12) |
 
 Perfume, álcool 70% e enxaguante estão na coleta para o modelo separar vapor no
 ambiente de motorista que bebeu. O sistema não mede mg/L: a tela mostra o PPM do

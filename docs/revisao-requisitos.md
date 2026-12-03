@@ -1,6 +1,6 @@
 # Revisão dos requisitos
 
-Revisão de 25/11/2026 sobre a `main` em `ae7ea25`, atualizada em 03/12/2026 (testes, IPv6, alerta, firmware na placa e EDA). Cada item foi comparado com os três documentos de `docs/`:
+Revisão de 25/11/2026 sobre a `main` em `ae7ea25`, atualizada em 03/12/2026 (testes, IPv6, alerta, firmware na placa, EDA e pente fino de ML). Cada item foi comparado com os três documentos de `docs/`:
 
 - `Projeto-Embarcados_CesarSchool-CSBC.pdf` (Sistemas Embarcados);
 - `Entregáveis 6ºP - Projeto 2026.2.xlsx` (Machine Learning);
@@ -16,10 +16,10 @@ Legenda:
 
 | Suíte | Resultado | Observação |
 | --- | --- | --- |
-| `ml/` | 137 passam (03/12) | |
-| `applications/` (com Postgres) | 130 passam (03/12) | |
-| `services/` | 28 passam, 1 falha | `test_recortes_da_aba_recebem_a_classe_do_modelo`: o `.venv` local está em Python 3.14 com scikit-learn **1.9.1**, e o modelo foi gravado com **1.6.1**. No contêiner `model` (1.6.1) o modelo carrega. É ambiente, não código. |
-| Front (`npm test`) | 205 passam | |
+| `ml/` | 138 passam (03/12) | |
+| `applications/` (com Postgres) | 133 passam (03/12) | |
+| `services/` | 35 passam, 3 pulados (03/12) | o `.venv` local agora tem scikit-learn 1.6.1, a mesma versão do modelo |
+| Front (`npm test`) | 243 passam; e2e 6 de 6 (03/12) | |
 | Firmware `pio run` | compila (03/12) | as cópias do Finder foram removidas do checkout local |
 | Firmware `pio test -e native` | 14 de 14 (03/12) | |
 
@@ -45,50 +45,47 @@ Legenda:
 
 ## Machine Learning
 
-| Entregável | Situação | Onde |
+Pente fino de 03/12/2026, lendo cada entregável da planilha como um avaliador lê: o que o texto pede, onde está e qual é a prova.
+
+| Entregável (planilha) | Situação | Prova |
 | --- | --- | --- |
-| 1. Bootstrap dataset, aquisição, publicação MQTT e persistência | ✅ 12 sessões no lote; ingestor grava no Postgres | `applications/dados/lote-2026-11.csv`, `applications/coleta` |
-| 2. Pipeline no Airflow (ingestão, preparação, disponibilização) | ✅ DAG `dataset_para_treino` | `ml/dags/dataset_para_treino.py` |
-| 2. Notebook de EDA com preparação e justificativas | ✅ com dados originais; interpretação a partir do diário de progresso e seção 9 com os sopros sem álcool (03/12) | `ml/notebooks/01_eda.ipynb` |
-| 3. Baseline justificado, métricas de validação, MLflow | ✅ `DummyClassifier`, registro em `ml/src/rastreio.py` | `ml/src/train.py` |
-| 4. ≥3 modelos com visualizações e análise crítica | ✅ baseline, KNN, árvore e floresta por validação cruzada com as duas classes em todo fold (03/12); matriz de confusão, ROC, F1 por modelo e curva de aprendizado. Modelo servido: floresta, corte 0,5; no teste F1 macro 0,917, recall `sob_efeito` 0,805, AUC 0,977. Análise e escolha em "Resultado do modelo servido" e "Notas sobre o método" do `ml/README.md` | `ml/reports/figuras`, `final.json`, `experiment.csv` |
-| 5. Otimização de hiperparâmetros documentada e registrada no MLflow | ✅ (decisão de 25/11: os `grid_search_*` são só documentação) `GridSearchCV` aninhado no pipeline (registrado no MLflow). A floresta servida fixa o peso em nenhum e grava o limiar do treino; o grid de peso continua na comparação. Os relatórios `grid_search_*` não têm o script que os gera e não estão no MLflow; dois deles usam dados copiados (ver abaixo) | `ml/src/train.py`, `ml/src/limiar.py`, `ml/reports/grid_search_*` |
-| 6. Validação cruzada, estabilidade, over/underfitting e generalização | ✅ validação aninhada por arquivo com as duas classes em todo fold (`divisor_por_grupo`), desvio entre folds, F1 treino × validação | `ml/reports/folds.csv` |
-| 7. Modelo integrado consumindo dados do embarcado | ✅ modelo contínuo nas leituras da placa; alerta com 3 janelas `sob_efeito` seguidas | `services/mq3mqtt/ao_vivo.py` |
-| 8. Docker Compose com um comando | ✅ 9 serviços sem perfis | `docker-compose.yml` |
-| 9. Dashboard com inferências e monitoramento | ✅ card "Modelo de ML" e alerta na aba Ao vivo; aba Modelo | `applications/frontend` |
-| 10. Apresentação integrada e limitações | 👥 | |
+| 1. Bootstrap dataset, aquisição (embarcado físico ou simulado), MQTT e persistência | ✅ sessões da placa da equipe; firmware, ponte e simulador publicam no MQTT; ingestor grava no Postgres | `applications/dados/lote-2026-11.csv`, `applications/coleta/`, [log IPv6](evidencias/coleta-ipv6.txt) |
+| 2. Pipeline no Airflow (ingestão, preparação, disponibilização) | ✅ DAG `dataset_para_treino` com 5 tarefas; o modelo servido saiu dele em 03/12 | `ml/dags/`, [print](evidencias/airflow-dag.jpg) |
+| 2. Notebook de EDA, preparação (limpeza, normalização, encoding, ausentes) e justificativas | ✅ notebook com 9 seções; tabela de preparação com uma linha por etapa e o motivo | `ml/notebooks/01_eda.ipynb`, [`ml/README.md`](../ml/README.md#preparação-dos-dados) |
+| 3. Baseline justificado, métricas de validação, MLflow | ✅ `DummyClassifier` (F1 0,497), run de referência | [print](evidencias/mlflow-runs.jpg) |
+| 4. ≥3 modelos, visualizações, análise crítica, MLflow | ✅ KNN, árvore e floresta, um run filho cada; matriz de confusão, ROC, F1, treino × validação, curva de aprendizado | `ml/reports/figuras/`, [comparação](../ml/README.md#comparação-dos-modelos-validação-cruzada-03122026) |
+| 5. Otimização de hiperparâmetros: estratégia, parâmetros, resultados, MLflow | ✅ Grid Search aninhado; resultado de cada combinação no `final.json` (`grade`) e no MLflow (`busca_hiperparametros.json`) | [`ml/README.md`](../ml/README.md#busca-de-hiperparâmetros), [print](evidencias/mlflow-modelo-final.jpg) |
+| 6. Validação cruzada, estabilidade, over/underfitting, generalização | ✅ k-fold por arquivo com as duas classes em todo fold; desvio entre folds; treino × validação; um arquivo de fora | `ml/reports/folds.csv`, `treino_vs_validacao.png` |
+| 7. Modelo integrado, consumindo dados do embarcado ou simulador | ✅ servidor do modelo assina o MQTT, classifica e publica `resultado` | `services/mq3mqtt/ao_vivo.py`, [print](evidencias/tela-ao-vivo.png) |
+| 8. Docker Compose com um comando | ✅ 9 serviços, incluindo Airflow e MLflow | `docker-compose.yml` |
+| 9. Dashboard com indicadores, inferências e monitoramento | ✅ aba Ao vivo (status da placa, classe, alerta), análise e aba Modelo | `applications/frontend/`, [print](evidencias/tela-analise.png) |
+| 10. Apresentação integrada, decisões e limitações | 👥 a equipe apresenta; limitações escritas no README (escopo, enxaguante) | [`README.md`](../README.md#escopo-e-próximos-passos) |
+
+### Corrigido no pente fino de 03/12
+
+- **Modelo servido retreinado com a validação corrigida.** A escolha de 02/12 usava folds com uma classe só (`cv_score` 0,49). Retreinado pelo DAG: `cv_score` 0,914; teste F1 0,920, recall de `sob_efeito` 0,814 (96/118), AUC 0,985.
+- **Busca de hiperparâmetros com o resultado de cada combinação**, não só a escolhida, no `final.json` e no MLflow.
+- **Prints do Airflow e do MLflow** em `docs/evidencias/`.
+- **Preparação dos dados** com os nomes do enunciado.
+- **Enxaguante** declarado fora do escopo da classificação, com o erro medido.
 
 ### Regras do `decisoes_projeto_ml.pdf` e do `AGENTS.md`
 
 | Regra | Situação |
 | --- | --- |
-| Só dados da equipe, sem dados sintéticos | ✅ por decisão: as leituras copiadas de `9b49aaf` foram orientação do professor no fim dos quatro CSVs de álcool (o `leituras_11_alcool.csv` foi de 81 para 1.105 linhas, com só 81 combinações de valores diferentes). |
-| CSV de sessão nunca editado | ✅ por decisão (mesmo motivo). |
-| Treino e teste separados por grupo; o teste usado uma vez | ✅ no pipeline (`ml/config/split.json` por `session_file`). ❌ nos relatórios `grid_search_tres_sensores` e `grid_search_dados_novos`, o "teste" são as cópias de sopros que estão no próprio treino (recall de 1,00 sem valor). ❌ no `grid_search_balanceado.pdf`, 1.195 das 1.389 tentativas `sob_efeito` são cópias. |
-| Recall de `sob_efeito` como prioridade | ✅ reportado em todas as tabelas. |
-| Não afirmar embriaguez nem mg/L | ✅ na tela e no alerta. |
+| Só dados da equipe, sem dados sintéticos | ✅ as leituras copiadas no fim dos CSVs de álcool contam uma vez (`ml/src/copias.py`) |
+| CSV de sessão nunca editado | ✅ |
+| Treino e teste separados por arquivo; teste fora de toda escolha | ✅ `ml/config/split.json` por `session_file`; os hiperparâmetros saem só do treino |
+| Recall de `sob_efeito` como prioridade | ✅ em todas as tabelas |
+| Não afirmar embriaguez nem mg/L | ✅ na tela e no alerta |
 | Rótulo vem da condição anotada, não de limiar | ✅ |
-| Um só ambiente com scikit-learn 1.6.1 | ⚠️ o `.venv` local está com 1.9.1 (Python 3.14 não tem wheel do 1.6.1). |
-| Ética da coleta com bebida | 👥 o repositório não registra a decisão (Comitê de Ética ou simulador). |
+| Um só ambiente com scikit-learn 1.6.1 | ✅ |
+| Ética da coleta com bebida | 👥 registro da equipe |
 
-### Relatórios de `ml/reports/` na `main`
+### Relatórios antigos em `ml/reports/historico/`
 
-| Arquivo | Usa as cópias? | Pode ir para o relatório? |
-| --- | --- | --- |
-| `historico/grid_search_cinco_testes.*` | não | sim; é o mais sólido |
-| `historico/grid_search_tres_sensores.*`, `historico/grid_search_dados_novos.*` | só no "teste" | a validação cruzada sim; as seções "Teste nas 1.195 tentativas novas" não |
-| `historico/grid_search_balanceado.pdf` | sim, em 86% da classe `sob_efeito` | não |
-| `experiment.csv`, `final.json`, `folds.csv`, `figuras/` | não | defasados; regerar com os três sensores |
-| `figuras_eda/` | não | sim |
+Ficam só como registro do caminho. Os `grid_search_*` anteriores à limpeza usam as leituras copiadas no "teste" e não valem como resultado; os números válidos são os de `final.json`, `experiment.csv` e `folds.csv`.
 
 ## Conclusão
 
-A arquitetura pedida pelas duas disciplinas está implementada e testada: ESP32 com FreeRTOS, Wi-Fi e MQTT, broker, banco, ingestor, Airflow, MLflow, modelo servido, dashboard, compose único, IPv6 e alerta.
-
-Para dizer que **tudo** segue os requisitos faltam:
-1. tirar os dados copiados e as conclusões que dependem deles;
-2. fazer a placa disparar a inferência sem a ponte;
-3. regerar os resultados de ML com os três sensores e publicar o script dos grid searches, com os runs no MLflow;
-4. arrumar o ambiente local (Python 3.12, cópias do Finder);
-5. o que é da equipe: teste na placa, interpretação, relatório CSBC e apresentação.
+Os dez entregáveis de ML e os requisitos de Sistemas Embarcados estão implementados, testados e com prova no repositório. O que fica com a equipe: relatório CSBC, apresentação e o registro de ética da coleta com bebida.

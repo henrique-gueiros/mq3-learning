@@ -213,9 +213,19 @@ def grade_que_cabe(grid: dict, menor_treino: int) -> dict:
 
 
 def fit_with_search(
-    spec: ModelSpec, X: pd.DataFrame, y: pd.Series, groups: pd.Series, n_inner: int, scoring: str
+    spec: ModelSpec,
+    X: pd.DataFrame,
+    y: pd.Series,
+    groups: pd.Series,
+    n_inner: int,
+    scoring: str,
+    grade: list | None = None,
 ) -> tuple[Pipeline, dict]:
-    """Ajusta o modelo escolhendo hiperparâmetros por validação cruzada por grupo."""
+    """Ajusta o modelo escolhendo hiperparâmetros por validação cruzada por grupo.
+
+    Com ``grade`` (lista), acrescenta nela o resultado de cada combinação avaliada:
+    ``params``, média e desvio da métrica nos folds internos e a posição.
+    """
     n_inner = n_folds_possivel(n_inner, y, groups)
     if not spec.grid or n_inner < 2:
         modelo = clone(spec.pipeline)
@@ -227,6 +237,17 @@ def fit_with_search(
     grid = grade_que_cabe(spec.grid, min(len(treino) for treino, _ in cv))
     search = GridSearchCV(clone(spec.pipeline), grid, scoring=scoring, cv=cv)
     search.fit(X, y, groups=groups)
+    if grade is not None:
+        resultados = search.cv_results_
+        for i, params in enumerate(resultados["params"]):
+            grade.append(
+                {
+                    "params": params,
+                    f"{scoring}_media": float(resultados["mean_test_score"][i]),
+                    f"{scoring}_desvio": float(resultados["std_test_score"][i]),
+                    "posicao": int(resultados["rank_test_score"][i]),
+                }
+            )
     return search.best_estimator_, search.best_params_
 
 
@@ -428,7 +449,8 @@ def train_final_model(
     y = train["target"].astype(str)
     columns = feature_columns(sensor_set)
     spec = spec_final(model_name, seed, n_estimators)
-    model, params = fit_with_search(spec, train[columns], y, train[group_by].astype(str), 5, scoring)
+    grade: list = []
+    model, params = fit_with_search(spec, train[columns], y, train[group_by].astype(str), 5, scoring, grade)
 
     metadata = {
         "sensor_set": sensor_set,
@@ -436,6 +458,7 @@ def train_final_model(
         "features": columns,
         "classes": [str(c) for c in model.classes_],
         "best_params": params,
+        "grade": sorted(grade, key=lambda g: g["posicao"]),
         "n_train_attempts": len(y),
     }
     regra = model.named_steps.get("clf") if hasattr(model, "named_steps") else None

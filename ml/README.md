@@ -6,8 +6,10 @@ Parte de Machine Learning do Sopro Seguro: dados, análise exploratória, pipeli
 
 - [Requisitos e como cada um é atendido](#requisitos-e-como-cada-um-é-atendido)
 - [O que o modelo prevê](#o-que-o-modelo-prevê)
+- [Enxaguante bucal: fora do escopo](#enxaguante-bucal-listerine-fora-do-escopo-da-classificação)
 - [Estado atual](#estado-atual)
 - [Formato dos dados](#formato-dos-dados)
+- [Preparação dos dados](#preparação-dos-dados)
 - [Features por sopro](#features-por-sopro)
 - [Ambiente](#ambiente)
 - [Como usar](#como-usar)
@@ -27,11 +29,11 @@ Entregáveis da disciplina (planilha em `docs/`) e onde conferir cada um.
 | Entregável | Como está implementado | Como foi verificado | Evidência |
 | --- | --- | --- | --- |
 | Bootstrap dataset, aquisição via MQTT e persistência | sessões gravadas pela placa da equipe (sem dataset da internet nem sintético); ponte, simulador e firmware publicam no MQTT; o ingestor grava no PostgreSQL | testes de `applications/coleta/tests/`; lote importado com `python -m coleta.lote` | [Formato dos dados](#formato-dos-dados) |
-| Pipeline no Airflow | DAG `dataset_para_treino`: ingerir → preparar → disponibilizar → treinar → testar; a lógica fica em `src/pipeline.py` | `tests/test_pipeline.py`; DAG rodado em 02/12/2026 para o modelo servido | `dags/dataset_para_treino.py`, http://localhost:8088 |
-| EDA e preparação dos dados | notebook com 9 seções e veredito factual em cada uma; preparação justificada (recorte de sopro, cópias, janelas, features) | figuras geradas do lote real | [EDA.md](EDA.md), `notebooks/01_eda.ipynb` |
-| Baseline justificado e registrado no MLflow | `DummyClassifier` (classe mais comum): todo modelo útil precisa passar dele | run de referência no experimento `sopro-seguro` | [Modelos comparados](#modelos-comparados), http://localhost:5050 |
+| Pipeline no Airflow | DAG `dataset_para_treino`: ingerir → preparar → disponibilizar → treinar → testar; a lógica fica em `src/pipeline.py` | `tests/test_pipeline.py`; DAG rodado em 03/12/2026 para o modelo servido | `dags/dataset_para_treino.py`, [print do DAG](../docs/evidencias/airflow-dag.jpg) |
+| EDA e preparação dos dados | notebook com 9 seções e veredito factual em cada uma; limpeza, normalização, encoding e ausentes, cada um com o motivo | figuras geradas do lote real | [EDA.md](EDA.md), `notebooks/01_eda.ipynb`, [Preparação dos dados](#preparação-dos-dados) |
+| Baseline justificado e registrado no MLflow | `DummyClassifier` (classe mais comum): todo modelo útil precisa passar dele | run de referência no experimento `sopro-seguro` | [Modelos comparados](#modelos-comparados), [print do MLflow](../docs/evidencias/mlflow-runs.jpg) |
 | Três ou mais modelos comparados, com visualizações | KNN (F1 0,878), árvore (0,874) e floresta (0,914) contra o baseline (0,497) na validação cruzada, no mesmo `Pipeline` e com as mesmas 17 features; F1 por modelo, treino × validação, matriz de confusão, ROC e curva de aprendizado | `tests/test_train.py`, `tests/test_figuras.py` | [tabela](#comparação-dos-modelos-validação-cruzada-03122026), `reports/figuras/` |
-| Otimização de hiperparâmetros | `GridSearchCV` dentro de cada fold de treino; grades de vizinhos, profundidade, folha mínima e peso da classe | hiperparâmetros escolhidos por fold em `experiment.csv` (`chosen_params`) | [Busca de hiperparâmetros](#busca-de-hiperparâmetros) |
+| Otimização de hiperparâmetros | `GridSearchCV` dentro de cada fold de treino; grades de vizinhos, profundidade, folha mínima e peso da classe | escolha por fold em `experiment.csv`; resultado de cada combinação em `final.json` (`grade`) e no MLflow (`busca_hiperparametros.json`); `tests/test_train.py` | [Busca de hiperparâmetros](#busca-de-hiperparâmetros), [print do run](../docs/evidencias/mlflow-modelo-final.jpg) |
 | Validação cruzada e generalização | por arquivo, aninhada, com as duas classes em todo fold (`divisor_por_grupo`); teste usado uma única vez; cada arquivo de fora; treino × validação para over/underfitting | `tests/test_avaliacao.py` (folds com as duas classes e grupos inteiros); `reports/folds.csv` | [Validação cruzada](#validação-cruzada-e-generalização) |
 | Integração do modelo ao sistema embarcado | servidor do modelo lê as leituras do MQTT, classifica cada sopro e publica em `mq3/<placa>/resultado`; `POST /modelo/classificar` para a tela | streaming de teste com trechos reais: sem álcool 0,07, perfume 0,20, com álcool 0,79 | [Integração](#integração-com-o-sistema), [print](../docs/evidencias/tela-ao-vivo.png) |
 | Docker Compose com um comando | `docker compose up -d --build` sobe broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow | subida local; demo na VM com `docker-compose.prod.yml` | `../docker-compose.yml` |
@@ -44,9 +46,20 @@ Para cada **tentativa de sopro**, o modelo responde uma de duas classes:
 | Classe | Significado |
 | --- | --- |
 | `sob_efeito` | A pessoa bebeu (`drink`) |
-| `sem_efeito` | Não bebeu: ar limpo, sopro sem álcool, perfume, álcool em gel, borrifo ou enxaguante |
+| `sem_efeito` | Não bebeu: ar limpo, sopro sem álcool, perfume, álcool em gel ou borrifo |
 
 Perfume e álcool em gel entram na coleta para o modelo aprender a não marcar vapor no ambiente como motorista que bebeu. O modelo não mede mg/L e não é etilômetro: `sob_efeito` quer dizer "bebeu nas condições do experimento". O rótulo vem da condição anotada, nunca de um limiar de sensor.
+
+Enxaguante bucal fica fora do que o modelo promete separar: veja [Enxaguante bucal](#enxaguante-bucal-listerine-fora-do-escopo-da-classificação).
+
+## Enxaguante bucal (Listerine): fora do escopo da classificação
+
+**Decisão da equipe (03/12/2026, [`docs/roadmap.md`](../docs/roadmap.md)):** o sistema não promete distinguir enxaguante de bebida.
+
+- **Por quê.** O álcool que fica na boca depois do enxaguante é bem menor que o de quem bebeu e some em poucos minutos. Um alarme por enxaguante se resolve com **uma nova tentativa alguns minutos depois**, quando a boca já não tem álcool.
+- **Como o sistema cobre isso.** Com a placa sozinha (modo contínuo), o alerta só dispara na **3ª janela `sob_efeito` seguida**, cerca de 9 s (`ALERTA_JANELAS_SEGUIDAS` em `services/mq3mqtt/ao_vivo.py`): uma subida curta não basta. Com sopro marcado, cada sopro é uma decisão. Nos dois casos, se o alerta vier logo depois de um enxaguante, a orientação é esperar alguns minutos e soprar de novo: a nova tentativa é o que vale.
+- **O que existe nos dados.** Um arquivo, `leituras_listerine.csv` (32 tentativas no `attempts.csv`), coletado antes da decisão. Ele continua no **treino** como `sem_efeito`, sem edição, porque é dado real da equipe. Não está no teste, então não entra nas métricas do teste.
+- **Limitação medida.** Com esse arquivo fora do treino e usado como teste (validação deixando um arquivo de fora), a floresta acerta **0 das 31** tentativas avaliadas (`reports/candidatos_por_arquivo.csv`): o modelo trata enxaguante recente como bebida. É o comportamento esperado de um sensor de álcool, e o motivo da nova tentativa.
 
 ## Estado atual
 
@@ -105,10 +118,25 @@ O ML recorta de cada sessão os **15 s antes** do sopro (ambiente), o **sopro** 
 | `perfume` | `sem_efeito` |
 | `alcohol70_spray` | `sem_efeito` |
 | `alcohol70_hands` | `sem_efeito` |
-| `mouthwash` | `sem_efeito` (coleta encerrada em 03/12) |
+| `mouthwash` | `sem_efeito` no treino; fora do escopo da classificação ([por quê](#enxaguante-bucal-listerine-fora-do-escopo-da-classificação)) |
 | `drink` | `sob_efeito` |
 
 O rótulo vem **da condição experimental**, nunca do valor dos sensores. Para acrescentar condições, edite `CONDITIONS` em `src/data_validation.py`.
+
+## Preparação dos dados
+
+O enunciado pede limpeza, normalização, encoding e tratamento de ausentes, com justificativa. O que cada etapa faz aqui, onde está e por quê (detalhe e figuras no [EDA](EDA.md)):
+
+| Etapa | O que é feito | Onde | Por quê |
+| --- | --- | --- | --- |
+| **Validação** | recusa CSV sem `t_ms`, `t_ms` repetido, condição desconhecida, `attempt_id` repetido e sopro fora da sessão | `src/data_validation.py` | erro de coleta não pode virar dado de treino em silêncio |
+| **Limpeza** | ficam fora `leituras_20_sensor_Instavel.csv` (sensor marcado instável pela equipe), `leituras_novos_acima_08.csv` (recorte de outros arquivos) e os extratos `2026-11-12_equipe_drink_*.csv` | `src/bateria.py`, [EDA §0](EDA.md) | não são sessões independentes |
+| **Leituras copiadas** | as linhas repetidas no fim dos CSVs de álcool contam uma vez; o CSV original não é editado | `src/copias.py` | evitar que o mesmo sopro apareça várias vezes e infle o recall |
+| **Valores ausentes** | o DHT11 fica vazio nos primeiros segundos, e a recuperação fica vazia quando o sensor não volta; `SimpleImputer(strategy="median")` dentro do `Pipeline` | `src/train.py`, `src/features.py` | a mediana vem só do treino de cada fold, sem vazar o teste |
+| **Normalização** | `StandardScaler` só no KNN; árvore e floresta não precisam | `src/train.py` | o KNN mede distância, e o MQ-3 (centenas) dominaria a umidade (dezenas) |
+| **Encoding** | não há feature categórica: as 17 features são numéricas. O rótulo binário vem da `condition` anotada (`drink` → `sob_efeito`, o resto → `sem_efeito`); participante e arquivo nunca entram como feature | `src/data_validation.py`, `src/features.py` | o rótulo é da condição do experimento, nunca de um limiar de sensor |
+| **Recorte em tentativas** | cada sopro vira uma linha com 15 s antes, o sopro e 30 s depois; os arquivos de bebida viram trios de 3 amostras com PPM ≥ 0,6 | `src/features.py`, `src/pipeline.py` | o modelo classifica um sopro, não uma leitura solta |
+| **Saturação do ADC** | leituras perto de 3,1 V ficam como estão | — | é o comportamento real da placa, que o modelo vai ver ao vivo |
 
 ## Features por sopro
 
@@ -161,6 +189,10 @@ docker compose up -d --build   # o Airflow e o MLflow sobem junto com o resto
 
 A interface fica em http://localhost:8088 (usuário `admin`; a senha sai de `docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt`). O DAG `dataset_para_treino` é manual. A ordem é ingerir, preparar, disponibilizar, treinar e testar. O resultado de cada caixa está na aba XCom. Com `MLFLOW_TRACKING_URI` definida no serviço do Airflow (no Compose, `http://mlflow:5000`), o treino e o teste também são registrados no MLflow (veja "MLflow" abaixo). O DAG não reescreve CSV de sessão e ignora rodada de simulador.
 
+Execução de 03/12/2026 (retreino do modelo servido), com as cinco tarefas concluídas:
+
+<img src="../docs/evidencias/airflow-dag.jpg" alt="DAG dataset_para_treino no Airflow com as cinco tarefas em success" width="720">
+
 Sem a interface, de dentro de `ml/`, o comando abaixo faz só a ingestão, a preparação e o `disponivel.json`. O treino e o teste ficam no DAG, ou em `python -m src.cli train`:
 
 ```bash
@@ -182,15 +214,26 @@ A regressão logística saiu porque a disciplina não a cobriu. A regra das subi
 
 ## Busca de hiperparâmetros
 
-Grid Search (`GridSearchCV`) **dentro** de cada fold de treino, com `GroupKFold`: os hiperparâmetros nunca veem o fold de validação nem o teste. Grades em `src/train.py` (`model_specs`):
+**Estratégia:** Grid Search (`GridSearchCV`), escolhido porque as grades são pequenas (até 32 combinações) e dá para avaliar todas; Random Search e Optuna fazem sentido quando a grade não cabe. A busca roda **dentro** de cada fold de treino, com o mesmo divisor por arquivo da validação (`divisor_por_grupo`, duas classes em todo fold): os hiperparâmetros nunca veem o fold de validação nem o teste. Métrica da busca: F1 macro. Grades em `src/train.py` (`model_specs`):
 
-| Modelo | Grade |
-| --- | --- |
-| KNN | `n_neighbors` ∈ {5, 15, 31}; `weights` ∈ {uniform, distance} |
-| Árvore | `max_depth` ∈ {2, 3, 5, None}; `min_samples_leaf` ∈ {1, 3}; `class_weight` ∈ {None, 1:2, 1:4, balanced} |
-| Floresta | `max_depth` ∈ {3, None}; `min_samples_leaf` ∈ {1, 3}; `class_weight` ∈ {None, 1:2, 1:4, balanced} |
+| Modelo | Parâmetros avaliados | Combinações |
+| --- | --- | ---: |
+| KNN | `n_neighbors` ∈ {5, 15, 31}; `weights` ∈ {uniform, distance} | 6 |
+| Árvore | `max_depth` ∈ {2, 3, 5, None}; `min_samples_leaf` ∈ {1, 3}; `class_weight` ∈ {None, 1:2, 1:4, balanced} | 32 |
+| Floresta | `max_depth` ∈ {3, None}; `min_samples_leaf` ∈ {1, 3}; `class_weight` ∈ {None, 1:2, 1:4, balanced} | 16 |
 
-Escolhido para a floresta servida: `max_depth=3`, `min_samples_leaf=1`, `class_weight=None` (`reports/final.json`). Buscas anteriores ficam em [`reports/historico/`](reports/historico/).
+**Resultados na comparação:** os parâmetros escolhidos em cada fold estão em `reports/experiment.csv` (coluna `chosen_params`) e em cada run filho do MLflow.
+
+**Resultados no modelo servido:** a floresta servida fixa `class_weight=None` (decisão de 26/11 em [`reports/modelo_producao.md`](reports/modelo_producao.md): com peso, ela marcava perfume como bebida) e busca as outras 4 combinações em todo o treino, com o mesmo divisor por arquivo (4 folds: um por arquivo de bebida do treino). Resultado de cada uma (retreino de 03/12, `reports/final.json`, campo `grade`; o mesmo JSON vai para o run `modelo_final` do MLflow como `busca_hiperparametros.json`):
+
+| Posição | `max_depth` | `min_samples_leaf` | F1 macro (média dos folds) | Desvio |
+| ---: | --- | ---: | ---: | ---: |
+| **1** | **3** | **3** | **0,946** | 0,093 |
+| 2 | None | 3 | 0,942 | 0,091 |
+| 3 | 3 | 1 | 0,911 | 0,092 |
+| 4 | None | 1 | 0,840 | 0,178 |
+
+Leitura: folhas com pelo menos 3 tentativas ganham nas duas profundidades; a árvore sem limite e folha 1 tem o pior F1 e o dobro do desvio, sinal de sobreajuste. Buscas anteriores (antes de tirar as leituras copiadas) ficam em [`reports/historico/`](reports/historico/), só como registro.
 
 ## Validação cruzada e generalização
 
@@ -237,23 +280,23 @@ MLFLOW_TRACKING_URI=http://localhost:5050 python -m src.cli train --so-comparaca
 
 ## Resultado do modelo servido
 
-Floresta (100 árvores, profundidade 3, sem peso), decisão no 0,5 padrão, scikit-learn 1.6.1. Retreinada em 02/12/2026 pelo DAG. Treino com 9.457 tentativas; teste com 3.261 (3.143 `sem_efeito`, 118 `sob_efeito`), de arquivos que o treino não viu (`reports/final.json`):
+Floresta (100 árvores, profundidade 3, folha mínima 3, sem peso), decisão no 0,5 padrão, scikit-learn 1.6.1. Retreinada em 03/12/2026 pelo DAG, depois da correção da validação cruzada (a escolha de 02/12 tinha sido feita com folds de uma classe só; o `cv_score` era 0,49 e agora é 0,914). O teste foi recalculado nessa ocasião; os hiperparâmetros continuam escolhidos só com o treino. Treino com 9.457 tentativas; teste com 3.261 (3.143 `sem_efeito`, 118 `sob_efeito`), de arquivos que o treino não viu (`reports/final.json`):
 
 | Métrica (teste) | Valor |
 | --- | ---: |
-| F1 macro | 0,917 |
-| Acurácia balanceada | 0,900 |
-| Recall `sob_efeito` | 0,805 (95/118) |
-| Precisão `sob_efeito` | 0,880 |
+| F1 macro | 0,920 |
+| Acurácia balanceada | 0,905 |
+| Recall `sob_efeito` | 0,814 (96/118) |
+| Precisão `sob_efeito` | 0,881 |
 | Acerto `sem_efeito` | 0,996 (3.130/3.143) |
-| ROC AUC | 0,977 |
+| ROC AUC | 0,985 |
 
 Matriz de confusão (linhas = real, colunas = previsto):
 
 | | prev. `sem_efeito` | prev. `sob_efeito` |
 | --- | ---: | ---: |
 | real `sem_efeito` | 3.130 | 13 |
-| real `sob_efeito` | 23 | 95 |
+| real `sob_efeito` | 22 | 96 |
 
 Cada arquivo de fora (02/12): acurácia balanceada 0,937, recall `sob_efeito` 0,878, precisão 0,824.
 
@@ -276,6 +319,12 @@ No Docker Compose (serviço `mlflow`, mantido fora desta pasta) a URI dentro da 
 - um run `modelo_final` com o modelo (`model/`), as métricas de teste com prefixo `teste_`, `cv_score` e as figuras de matriz de confusão e ROC.
 
 No ambiente local (`ml/requirements.txt`) a dependência é `mlflow-skinny>=2.17,<3`: o pacote completo puxa o pyarrow, que não compila no Python 3.14. No Airflow (`airflow/requirements.txt`) fica `mlflow>=2.17,<3` (imagem Python 3.12, com pyarrow). As duas séries batem com o servidor MLflow 2.17.2 do Compose e com o `scikit-learn==1.6.1`. O `airflow/Dockerfile` reinstala o scikit-learn depois, o que mantém a versão do modelo.
+
+Execução de 03/12/2026 no Compose local (comparação com um run filho por modelo, e o `modelo_final` com parâmetros e métricas de teste):
+
+| Runs do experimento `sopro-seguro` | Run `modelo_final` |
+| --- | --- |
+| <img src="../docs/evidencias/mlflow-runs.jpg" alt="Runs no MLflow" width="420"> | <img src="../docs/evidencias/mlflow-modelo-final.jpg" alt="Run modelo_final no MLflow" width="420"> |
 
 ## Integração com o sistema
 

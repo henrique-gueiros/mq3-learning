@@ -103,6 +103,8 @@ def registrar_final(
         mlflow.log_metrics(_so_finitas(metricas))
         for figura in figuras:
             mlflow.log_artifact(str(figura))
+        if metadata.get("grade"):
+            mlflow.log_dict({"grade": metadata["grade"]}, "busca_hiperparametros.json")
         mlflow.sklearn.log_model(modelo, "model")
         return run.info.run_id
 

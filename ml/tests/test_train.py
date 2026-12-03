@@ -146,3 +146,15 @@ def test_floresta_final_sem_peso_e_sem_limiar(tmp_path):
     save_model(model, metadata, tmp_path / "sob_efeito.joblib")
     gravado = json.loads((tmp_path / "sob_efeito.json").read_text(encoding="utf-8"))
     assert "limiar" not in gravado  # a inferência usa o predict do modelo
+
+
+def test_modelo_final_guarda_o_resultado_de_cada_combinacao_da_grade():
+    """A busca documenta cada combinação avaliada, não só a escolhida."""
+    train, test = _train_test()
+    _, metadata = train_final_model(train, test, "mq3+mq135+dht11", "random_forest")
+
+    grade = metadata["grade"]
+    assert len(grade) == 4  # max_depth {3, None} x min_samples_leaf {1, 3}, peso fixo em nenhum
+    assert {"params", "f1_macro_media", "f1_macro_desvio", "posicao"} <= set(grade[0])
+    escolhida = [g for g in grade if g["posicao"] == 1][0]["params"]
+    assert all(escolhida[k] == v for k, v in metadata["best_params"].items())

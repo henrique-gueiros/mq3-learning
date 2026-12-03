@@ -27,18 +27,60 @@
   "best_params": {
     "clf__class_weight": null,
     "clf__max_depth": 3,
-    "clf__min_samples_leaf": 1
+    "clf__min_samples_leaf": 3
   },
+  "grade": [
+    {
+      "params": {
+        "clf__class_weight": null,
+        "clf__max_depth": 3,
+        "clf__min_samples_leaf": 3
+      },
+      "f1_macro_media": 0.9463620689655172,
+      "f1_macro_desvio": 0.09290362176459964,
+      "posicao": 1
+    },
+    {
+      "params": {
+        "clf__class_weight": null,
+        "clf__max_depth": null,
+        "clf__min_samples_leaf": 3
+      },
+      "f1_macro_media": 0.9418647144681627,
+      "f1_macro_desvio": 0.09060520927999104,
+      "posicao": 2
+    },
+    {
+      "params": {
+        "clf__class_weight": null,
+        "clf__max_depth": 3,
+        "clf__min_samples_leaf": 1
+      },
+      "f1_macro_media": 0.9113410105513073,
+      "f1_macro_desvio": 0.09248563295119046,
+      "posicao": 3
+    },
+    {
+      "params": {
+        "clf__class_weight": null,
+        "clf__max_depth": null,
+        "clf__min_samples_leaf": 1
+      },
+      "f1_macro_media": 0.8401741749643181,
+      "f1_macro_desvio": 0.17848469333948294,
+      "posicao": 4
+    }
+  ],
   "n_train_attempts": 9457,
   "n_test_attempts": 3261,
   "test_metrics": {
-    "f1_macro": 0.9174950242322699,
-    "balanced_accuracy": 0.9004742850671656,
+    "f1_macro": 0.9201275048724077,
+    "balanced_accuracy": 0.9047115732027589,
     "recall_sem_efeito": 0.9958638243716195,
-    "precision_sem_efeito": 0.9927053599746274,
-    "recall_sob_efeito": 0.8050847457627118,
-    "precision_sob_efeito": 0.8796296296296297,
-    "roc_auc": 0.9771580105372714
+    "precision_sem_efeito": 0.993020304568528,
+    "recall_sob_efeito": 0.8135593220338984,
+    "precision_sob_efeito": 0.8807339449541285,
+    "roc_auc": 0.9851081499377148
   },
   "confusion_matrix": {
     "labels": [
@@ -51,12 +93,12 @@
         13
       ],
       [
-        23,
-        95
+        22,
+        96
       ]
     ]
   },
   "selected_by": "f1_macro",
   "criterio_final": "floresta sem peso (class_weight=None), decisão no 0,5 padrão do predict",
-  "cv_score": 0.49300380635822655
+  "cv_score": 0.9139123818186589
 }

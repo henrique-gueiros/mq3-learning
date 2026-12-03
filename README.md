@@ -74,6 +74,8 @@ Cada tentativa de sopro recebe uma de duas classes:
 
 O rótulo de treino vem do que a equipe anotou na coleta (`condition` no `ml/data/raw/attempts.csv`), nunca de um limiar de sensor. A tela mostra o PPM calculado pelo firmware, o MQ-135 e a umidade, mas quem decide é o modelo.
 
+**Enxaguante bucal fica fora do que o modelo promete separar.** Logo depois de um enxaguante o sensor vê álcool de verdade na boca; a orientação é soprar de novo alguns minutos depois. Motivo e números em [Escopo](#escopo-e-próximos-passos).
+
 ## Linha do tempo do projeto
 
 Resumo do [diário de progresso](docs/relatorio/diario-progresso.md) que a equipe escreveu dia a dia (versão de 25/11 em [`docs/relatorio/relatorio-progressao-versao-final.docx`](docs/relatorio/relatorio-progressao-versao-final.docx)). Cada decisão do modelo vem de um desses dias.
@@ -296,16 +298,18 @@ A análise exploratória ([`ml/EDA.md`](ml/EDA.md), notebook em [`ml/notebooks/0
 
 ## Resultados do modelo
 
-Modelo em produção: **floresta aleatória** (scikit-learn 1.6.1) com 17 features dos três sensores, profundidade 3, sem peso de classe, decisão no 0,5. Treinado em 9.457 tentativas e avaliado **uma vez** num teste com arquivos inteiros que o treino não viu, na proporção real das classes (retreino de 02/12/2026, `ml/reports/final.json`):
+Evidência no MLflow e no Airflow: [runs](docs/evidencias/mlflow-runs.jpg), [modelo final](docs/evidencias/mlflow-modelo-final.jpg), [DAG](docs/evidencias/airflow-dag.jpg).
+
+Modelo em produção: **floresta aleatória** (scikit-learn 1.6.1) com 17 features dos três sensores, profundidade 3, folha mínima 3, sem peso de classe, decisão no 0,5. Treinado em 9.457 tentativas e avaliado num teste com arquivos inteiros que o treino não viu, na proporção real das classes (retreino de 03/12/2026 pelo DAG do Airflow, `ml/reports/final.json`):
 
 | Métrica (teste) | Valor |
 | --- | ---: |
-| Acurácia balanceada | 0,900 |
-| Recall de `sob_efeito` (bebidas detectadas) | 0,805 (95 de 118) |
-| Precisão de `sob_efeito` | 0,880 |
+| Acurácia balanceada | 0,905 |
+| Recall de `sob_efeito` (bebidas detectadas) | 0,814 (96 de 118) |
+| Precisão de `sob_efeito` | 0,881 |
 | Acerto de `sem_efeito` | 0,996 (3.130 de 3.143) |
-| F1 macro | 0,917 |
-| ROC AUC | 0,977 |
+| F1 macro | 0,920 |
+| ROC AUC | 0,985 |
 
 Na validação cruzada por arquivo (4 folds, as duas classes em cada um):
 
@@ -350,12 +354,12 @@ A tabela completa, com como cada item foi verificado, está em [`ml/README.md`](
 | Entregável | Como o projeto atende | Onde |
 | --- | --- | --- |
 | Bootstrap dataset, aquisição, MQTT e persistência | sessões da equipe; ponte, simulador e firmware publicam; ingestor grava no Postgres | `applications/coleta/` |
-| Pipeline no Airflow | DAG `dataset_para_treino`: ingerir, preparar, disponibilizar, treinar, testar | `ml/dags/` |
-| Notebook de EDA e preparação | análise do bootstrap dataset, com as decisões de preparação | [`ml/EDA.md`](ml/EDA.md), `ml/notebooks/01_eda.ipynb` |
-| Baseline justificado no MLflow | `DummyClassifier` como referência | `ml/src/train.py` |
-| Três ou mais modelos comparados | KNN, árvore de decisão e floresta, com matriz de confusão, ROC e F1 | `ml/reports/figuras/` |
-| Otimização de hiperparâmetros | `GridSearchCV` aninhado no pipeline, registrado no MLflow | [`ml/README.md`](ml/README.md#busca-de-hiperparâmetros) |
-| Validação cruzada e generalização | por arquivo, com as duas classes em todo fold; um arquivo de fora por vez; treino × validação | `ml/reports/` |
+| Pipeline no Airflow | DAG `dataset_para_treino`: ingerir, preparar, disponibilizar, treinar, testar; o modelo servido saiu dele em 03/12 | `ml/dags/`, [print](docs/evidencias/airflow-dag.jpg) |
+| Notebook de EDA e preparação | análise do bootstrap dataset; limpeza, normalização, encoding e ausentes, cada um com o motivo | [`ml/EDA.md`](ml/EDA.md), `ml/notebooks/01_eda.ipynb`, [preparação](ml/README.md#preparação-dos-dados) |
+| Baseline justificado no MLflow | `DummyClassifier` (sempre a classe mais comum): F1 0,497, o piso que todo modelo precisa passar | `ml/src/train.py`, [print do MLflow](docs/evidencias/mlflow-runs.jpg) |
+| Três ou mais modelos comparados | KNN, árvore de decisão e floresta, cada um um run no MLflow; matriz de confusão, ROC, F1 por modelo, treino × validação e curva de aprendizado; análise crítica escrita | `ml/reports/figuras/`, [comparação](ml/README.md#comparação-dos-modelos-validação-cruzada-03122026) |
+| Otimização de hiperparâmetros | Grid Search aninhado (estratégia, grades e o resultado de cada combinação), registrado no MLflow | [`ml/README.md`](ml/README.md#busca-de-hiperparâmetros), [print do run](docs/evidencias/mlflow-modelo-final.jpg) |
+| Validação cruzada e generalização | k-fold por arquivo (um k-fold comum misturaria sopros do mesmo arquivo), com as duas classes em todo fold; desvio entre folds; treino × validação para sobreajuste; um arquivo de fora por vez | [`ml/README.md`](ml/README.md#validação-cruzada-e-generalização), `ml/reports/folds.csv` |
 | Modelo integrado ao embarcado | servidor do modelo classifica as leituras que chegam pelo MQTT | `services/mq3mqtt/ao_vivo.py` |
 | Docker Compose com um comando | broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow | `docker-compose.yml` |
 | Dashboard com inferências | classe do modelo e alerta na aba Ao vivo; aba Modelo | `applications/frontend/` |
@@ -407,7 +411,7 @@ mq3-learning/
 
 ## Escopo e próximos passos
 
-- **Enxaguante.** A equipe decidiu não coletar mais enxaguante: o álcool na boca é muito menor que o de quem bebeu, e um alarme falso se resolve com um novo sopro minutos depois ([decisão de 03/12](docs/roadmap.md)).
+- **Enxaguante bucal (Listerine): fora do escopo da classificação.** O álcool que fica na boca é bem menor que o de quem bebeu e some em poucos minutos, então um alarme logo depois do enxaguante se resolve com **uma nova tentativa alguns minutos depois**. O único arquivo de enxaguante (coletado antes da decisão) segue no treino como `sem_efeito`, sem edição, e fora do teste. Testado sozinho, o modelo acerta 0 das 31 tentativas: limitação conhecida e medida. Detalhes em [`ml/README.md`](ml/README.md#enxaguante-bucal-listerine-fora-do-escopo-da-classificação) ([decisão de 03/12](docs/roadmap.md)).
 - **Recorte dos sopros.** Nos arquivos de bebida, o sopro é recortado por regra (PPM ≥ 0,6 ou umidade ≥ 60%); nos sopros sem álcool de 27/11, foi marcado durante a coleta.
 - **Firmware.** Compila, passa nos testes de PC e foi testado na placa (Wi-Fi e MQTT). O IPv6 na placa depende de a rede anunciar um prefixo IPv6 (veja [`esp32-esp8266/README.md`](esp32-esp8266/README.md)).
 - **Sensores.** O ADC da ESP32 satura perto de 3,1 V, o DHT11 responde em alguns segundos, e os sensores MQ dependem de aquecimento; o protocolo de coleta considera isso.

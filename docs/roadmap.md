@@ -43,7 +43,7 @@ Pronto e testado:
 Ainda não existe:
 - [x] Coleta rotulada com as duas classes: lote de 12 sessões, arquivos de bebida e sopros sem álcool de 27/11 com início e fim marcados.
 - [x] Revisão das features com dados reais (03/12): `ml/notebooks/01_eda.ipynb` com veredito, interpretação a partir do diário e decisões da equipe em cada seção; a seção 9 mostra que a umidade sozinha não decide (sopros sem álcool de 27/11).
-- [x] Modelo treinado com os dados da equipe e servido: floresta (profundidade 3, sem peso, corte 0,5). No teste: F1 macro 0,917, acurácia balanceada 0,900, recall de `sob_efeito` 0,805, AUC 0,977 (`ml/reports/final.json`).
+- [x] Modelo treinado com os dados da equipe e servido: floresta (profundidade 3, folha mínima 3, sem peso, corte 0,5), retreinada em 03/12 pelo DAG com a validação corrigida. No teste: F1 macro 0,920, acurácia balanceada 0,905, recall de `sob_efeito` 0,814, AUC 0,985 (`ml/reports/final.json`).
 - [x] Firmware FreeRTOS testado na placa (Wi-Fi e MQTT). IPv6 verificado no Compose (`docs/evidencias/coleta-ipv6.txt`); na placa depende de rede Wi-Fi com IPv6. A placa não grava CSV nem marca sopro.
 - [x] MLflow e um Compose único com todos os serviços (24/11): `docker compose up -d --build` sobe broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow; rede com IPv6.
 - [x] Registro no MLflow (`ml/src/rastreio.py`), métricas por fold, F1 treino × validação, ROC/AUC e figuras (`ml/src/figuras.py`).
