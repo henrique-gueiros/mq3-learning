@@ -289,7 +289,7 @@ mq3-learning/
 
 - **Enxaguante.** A equipe decidiu não coletar mais enxaguante: o álcool na boca é muito menor que o de quem bebeu, e um alarme falso se resolve com um novo sopro minutos depois ([decisão de 03/12](docs/roadmap.md)).
 - **Recorte dos sopros.** Nos arquivos de bebida, o sopro é recortado por regra (PPM ≥ 0,6 ou umidade ≥ 60%); nos sopros sem álcool de 27/11, foi marcado durante a coleta.
-- **Firmware.** Compila e passa nos testes de PC. Wi-Fi, MQTT e IPv6 com esta versão serão validados na placa (veja [`esp32-esp8266/README.md`](esp32-esp8266/README.md)).
+- **Firmware.** Compila, passa nos testes de PC e foi testado na placa (Wi-Fi e MQTT). O IPv6 na placa depende de a rede anunciar um prefixo IPv6 (veja [`esp32-esp8266/README.md`](esp32-esp8266/README.md)).
 - **Sensores.** O ADC da ESP32 satura perto de 3,1 V, o DHT11 responde em alguns segundos, e os sensores MQ dependem de aquecimento; o protocolo de coleta considera isso.
 - **O streaming de teste** emenda trechos de arquivos diferentes. Ele serve para demonstrar a tela e o modelo; o desempenho está em [Resultados do modelo](#resultados-do-modelo).
 

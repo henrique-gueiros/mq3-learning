@@ -123,7 +123,7 @@ log do Wi-Fi imprime só o IPv4; o IPv6 não é impresso.
 | --- | --- |
 | `pio run` (compila para `esp32dev`) | testado |
 | `pio test -e native` (protocolo no PC) | testado |
-| Wi-Fi, MQTT, last will, reconexão, fila de pendentes | **não testado em hardware** |
+| Wi-Fi, MQTT, last will, reconexão, fila de pendentes | testado na placa |
 | Pilhas das tarefas (`PILHA_*` em `include/config.h`) | dimensionadas sem medição; conferir com `uxTaskGetStackHighWaterMark` |
 | IPv6 | **não testado** (hipótese acima) |
-| Ingestão no Postgres com `origem = 'placa'` | depende da migração acima |
+| Ingestão no Postgres com `origem = 'placa'` | aceita (migração `2026-11-24-resultados-e-origem-placa.sql`) |

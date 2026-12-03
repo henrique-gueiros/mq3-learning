@@ -24,7 +24,7 @@ Critérios da disciplina (enunciado em `docs/`) e onde conferir cada um.
 | --- | --- | --- | --- |
 | Microcontrolador com sensores | ESP32 DevKit lê MQ-3 (GPIO 34), MQ-135 (GPIO 35) e DHT11 (GPIO 4) a cada 1 s | 30 arquivos de sessão da placa no dataset (`ml/config/split.json`) | [esquemático e montagem](#esquemático-e-montagem) |
 | Firmware com FreeRTOS | `tarefaSensores` (núcleo 1) e `tarefaRede` (núcleo 0) falam por fila; `vTaskDelayUntil` mantém o período; mutex na serial | `pio run` compila; `pio test -e native` testa o protocolo no PC | [Tarefas FreeRTOS](#tarefas-freertos), `esp32-esp8266/src/` |
-| Conectividade Wi-Fi | reconexão automática; refaz o `WiFi.begin` depois de 30 s sem rede | código pronto; teste na placa pendente | `esp32-esp8266/src/rede.cpp` |
+| Conectividade Wi-Fi | reconexão automática; refaz o `WiFi.begin` depois de 30 s sem rede | testado na placa | `esp32-esp8266/src/rede.cpp` |
 | Comunicação MQTT | tópicos `mq3/<placa>/{rodada,leituras,eventos,status,resultado}` em JSON; `status` retido com last will `offline`; fila de 120 leituras se o broker cai | contrato testado em `applications/coleta/tests/`; ponte e simulador publicam o mesmo formato | [Comunicação MQTT](#comunicação-mqtt) |
 | Broker | Mosquitto no Docker; local sem senha, na VM com usuário, senha e ACL | Compose local e demo em soproseguro.com.br | `applications/mosquitto/`, `deploy/` |
 | Coleta e persistência | ingestor grava cada leitura no PostgreSQL, sem duplicar (chave rodada + amostra) | testes do ingestor com Postgres descartável | `applications/coleta/ingestor.py`, `applications/db/` |
@@ -187,7 +187,7 @@ pio test -e native
 | Compilação (`pio run`) | testado |
 | Protocolo no PC (`pio test -e native`) | testado |
 | Leitura dos três sensores e CSV (firmware de coleta) | usado em toda a coleta da equipe |
-| Wi-Fi, MQTT, last will e reconexão com o firmware FreeRTOS | precisa de teste na placa |
+| Wi-Fi, MQTT, last will e reconexão com o firmware FreeRTOS | testado na placa |
 | IPv6 na placa | hipótese, não testado |
 | Broker, ingestor, modelo e dashboard pela ponte e pelo simulador | testado |
 | Alerta pelo Telegram | testado (03/12/2026), [print](evidencias/alerta-telegram.png) |

@@ -34,8 +34,8 @@ rodadas encerradas no Postgres, grava sessão e tentativas que ainda não existe
 `ml/data/processed/disponivel.json` marca o dataset como pronto para o treino. CSV de
 sessão que já existe não é reescrito. Rodada com `origem = 'simulador'` fica de fora.
 
-O firmware FreeRTOS da ESP32 publica direto no MQTT, com o mesmo contrato (teste na
-placa pendente; ver `docs/embarcados.md`). A ponte serial e o simulador publicam as
+O firmware FreeRTOS da ESP32 publica direto no MQTT, com o mesmo contrato (testado
+na placa; ver `docs/embarcados.md`). A ponte serial e o simulador publicam as
 mesmas mensagens quando a coleta é rotulada pelo computador ou não há placa. Quem visita o sistema usa a tela React
 (http://localhost:8080). O Grafana foi removido em 24/11/2026; em 17/11 os
 números da tela tinham batido com os painéis dele.
