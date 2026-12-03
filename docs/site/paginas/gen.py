@@ -204,7 +204,7 @@ TL=[('15/10','Montagem inicial do circuito'),('20/10','Primeiros testes: álcool
 tl2=''.join(f'<div class="it"><span class="mono" style="color:#00dfd8;font-size:13px">{d}</span><p style="color:#ededed;font-size:16px">{t}</p></div>' for d,t in TL)
 P['prototipo']=f'''
 <section class="hero"><h1>Uma protoboard,<br><span class="g">quatro sensores.</span></h1>
-<p class="lead">ESP32, dois MQ-3, um MQ-135 e um DHT11. A alimentação do sensor foi corrigida de cerca de 3,8 V para cerca de 4,8 V em 10/11.</p></section>
+<p class="lead">ESP32, um MQ-3, um MQ-135 e um DHT11. A alimentação do sensor foi corrigida de cerca de 3,8 V para cerca de 4,8 V em 10/11.</p></section>
 <section><div class="grid c2" style="align-items:stretch">
 <figure><div class="photo" style="aspect-ratio:3/4"><img src="{RAW}montagem-fisica.jpg" alt="Montagem física do protótipo"></div><figcaption class="mono" style="font-size:12px;color:#8f8f8f;margin-top:10px">Montagem física</figcaption></figure>
 <figure><div class="photo" style="aspect-ratio:3/4;background:#f4f4f4"><img src="{RAW}esquematico-circuito.png" style="object-fit:contain;padding:16px" alt="Esquemático do circuito"></div><figcaption class="mono" style="font-size:12px;color:#8f8f8f;margin-top:10px">Esquemático: MQ-3 no GPIO 34, MQ-135 no GPIO 35, DHT11 no GPIO 4</figcaption></figure>

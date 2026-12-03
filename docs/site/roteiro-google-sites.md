@@ -263,7 +263,7 @@ Botão: "Código no GitHub" → https://github.com/henrique-gueiros/mq3-learning
 Título: **O protótipo**
 
 Galeria / carrossel (Inserir → Imagens; ou Carrossel):
-1. `schematics/montagem-fisica.jpg` — "Montagem: ESP32, dois MQ-3, MQ-135 e DHT11 em
+1. `schematics/montagem-fisica.jpg` — "Montagem: ESP32, um MQ-3, um MQ-135 e um DHT11 em
    uma protoboard, alimentação corrigida para cerca de 4,8 V em 10/11."
 2. `schematics/esquematico-circuito.png` — "Esquemático do circuito."
 3. Print da tela ao vivo (capturar em http://localhost:8080) — "Tela ao vivo: PPM do
