@@ -4,6 +4,7 @@ Parte de Sistemas Embarcados: o circuito, o firmware da ESP32 com FreeRTOS, a co
 
 ## Sumário
 
+- [Requisitos e como cada um é atendido](#requisitos-e-como-cada-um-é-atendido)
 - [Hardware](#hardware)
 - [Firmware](#firmware)
 - [Comunicação MQTT](#comunicação-mqtt)
@@ -12,6 +13,26 @@ Parte de Sistemas Embarcados: o circuito, o firmware da ESP32 com FreeRTOS, a co
 - [Alerta por Telegram (bônus)](#alerta-por-telegram-bônus)
 - [Como gravar e testar a placa](#como-gravar-e-testar-a-placa)
 - [Estado de teste](#estado-de-teste)
+
+## Requisitos e como cada um é atendido
+
+Critérios da disciplina (enunciado em `docs/`) e onde conferir cada um.
+
+![Da placa ao alerta](site/arquitetura.png)
+
+| Requisito | Como está implementado | Como foi verificado | Evidência |
+| --- | --- | --- | --- |
+| Microcontrolador com sensores | ESP32 DevKit lê MQ-3 (GPIO 34), MQ-135 (GPIO 35) e DHT11 (GPIO 4) a cada 1 s | 30 arquivos de sessão da placa no dataset (`ml/config/split.json`) | [esquemático e montagem](#esquemático-e-montagem) |
+| Firmware com FreeRTOS | `tarefaSensores` (núcleo 1) e `tarefaRede` (núcleo 0) falam por fila; `vTaskDelayUntil` mantém o período; mutex na serial | `pio run` compila; `pio test -e native` testa o protocolo no PC | [Tarefas FreeRTOS](#tarefas-freertos), `esp32-esp8266/src/` |
+| Conectividade Wi-Fi | reconexão automática; refaz o `WiFi.begin` depois de 30 s sem rede | código pronto; teste na placa pendente | `esp32-esp8266/src/rede.cpp` |
+| Comunicação MQTT | tópicos `mq3/<placa>/{rodada,leituras,eventos,status,resultado}` em JSON; `status` retido com last will `offline`; fila de 120 leituras se o broker cai | contrato testado em `applications/coleta/tests/`; ponte e simulador publicam o mesmo formato | [Comunicação MQTT](#comunicação-mqtt) |
+| Broker | Mosquitto no Docker; local sem senha, na VM com usuário, senha e ACL | Compose local e demo em soproseguro.com.br | `applications/mosquitto/`, `deploy/` |
+| Coleta e persistência | ingestor grava cada leitura no PostgreSQL, sem duplicar (chave rodada + amostra) | testes do ingestor com Postgres descartável | `applications/coleta/ingestor.py`, `applications/db/` |
+| Dashboard em tempo real | tela React por WebSocket: PPM, MQ-135, umidade, variação em relação ao ambiente, estado do sopro e classe do modelo | Vitest e Playwright com broker falso; streaming de teste com trechos reais | aba Ao vivo, `applications/frontend/` |
+| Repositório no GitHub | público; README, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/`; commits de vários integrantes | — | [github.com/henrique-gueiros/mq3-learning](https://github.com/henrique-gueiros/mq3-learning) |
+| Relatório SBC | escrito pela equipe | — | `docs/` |
+| **Bônus:** IPv6 | rede do Compose com IPv6 e Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()` | `mosquitto_sub -h ::1` no Compose local; na placa, hipótese não testada | [IPv6](#ipv6-bônus) |
+| **Bônus:** alerta | serviço `alerta` manda Telegram quando o modelo diz `sob_efeito`, uma vez por sopro | mensagens recebidas no grupo de testes em 03/12/2026 | [print](evidencias/alerta-telegram.png) |
 
 ## Hardware
 

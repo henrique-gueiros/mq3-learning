@@ -4,6 +4,7 @@ Parte de Machine Learning do Sopro Seguro: dados, análise exploratória, pipeli
 
 ## Sumário
 
+- [Requisitos e como cada um é atendido](#requisitos-e-como-cada-um-é-atendido)
 - [O que o modelo prevê](#o-que-o-modelo-prevê)
 - [Estado atual](#estado-atual)
 - [Formato dos dados](#formato-dos-dados)
@@ -18,6 +19,23 @@ Parte de Machine Learning do Sopro Seguro: dados, análise exploratória, pipeli
 - [Integração com o sistema](#integração-com-o-sistema)
 - [Estrutura](#estrutura)
 - [Limitações](#limitações)
+
+## Requisitos e como cada um é atendido
+
+Entregáveis da disciplina (planilha em `docs/`) e onde conferir cada um.
+
+| Entregável | Como está implementado | Como foi verificado | Evidência |
+| --- | --- | --- | --- |
+| Bootstrap dataset, aquisição via MQTT e persistência | sessões gravadas pela placa da equipe (sem dataset da internet nem sintético); ponte, simulador e firmware publicam no MQTT; o ingestor grava no PostgreSQL | testes de `applications/coleta/tests/`; lote importado com `python -m coleta.lote` | [Formato dos dados](#formato-dos-dados) |
+| Pipeline no Airflow | DAG `dataset_para_treino`: ingerir → preparar → disponibilizar → treinar → testar; a lógica fica em `src/pipeline.py` | `tests/test_pipeline.py`; DAG rodado em 02/12/2026 para o modelo servido | `dags/dataset_para_treino.py`, http://localhost:8088 |
+| EDA e preparação dos dados | notebook com 9 seções e veredito factual em cada uma; preparação justificada (recorte de sopro, cópias, janelas, features) | figuras geradas do lote real | [EDA.md](EDA.md), `notebooks/01_eda.ipynb` |
+| Baseline justificado e registrado no MLflow | `DummyClassifier` (classe mais comum): todo modelo útil precisa passar dele | run de referência no experimento `sopro-seguro` | [Modelos comparados](#modelos-comparados), http://localhost:5050 |
+| Três ou mais modelos comparados, com visualizações | KNN, árvore de decisão e floresta aleatória, no mesmo `Pipeline` e com as mesmas 17 features; F1 por modelo, treino × validação, matriz de confusão, ROC e curva de aprendizado | `tests/test_train.py`, `tests/test_figuras.py` | [figuras](#validação-cruzada-e-generalização), `reports/figuras/` |
+| Otimização de hiperparâmetros | `GridSearchCV` dentro de cada fold de treino; grades de vizinhos, profundidade, folha mínima e peso da classe | hiperparâmetros escolhidos por fold em `experiment.csv` (`chosen_params`) | [Busca de hiperparâmetros](#busca-de-hiperparâmetros) |
+| Validação cruzada e generalização | `StratifiedGroupKFold` por arquivo, aninhada; teste usado uma única vez; cada arquivo de fora; treino × validação para over/underfitting | `tests/test_avaliacao.py` (folds com as duas classes e grupos inteiros); `reports/folds.csv` | [Validação cruzada](#validação-cruzada-e-generalização) |
+| Integração do modelo ao sistema embarcado | servidor do modelo lê as leituras do MQTT, classifica cada sopro e publica em `mq3/<placa>/resultado`; `POST /modelo/classificar` para a tela | streaming de teste com trechos reais: sem álcool 0,07, perfume 0,20, com álcool 0,79 | [Integração](#integração-com-o-sistema) |
+| Docker Compose com um comando | `docker compose up -d --build` sobe broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow | subida local; demo na VM com `docker-compose.prod.yml` | `../docker-compose.yml` |
+| Dashboard com as inferências | aba Ao vivo mostra a classe do modelo para cada sopro e o alerta; aba Modelo classifica sopros de exemplo | Vitest e Playwright; alerta no Telegram | `../applications/frontend/`, [print do alerta](../docs/evidencias/alerta-telegram.png) |
 
 ## O que o modelo prevê
 

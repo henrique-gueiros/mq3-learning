@@ -197,6 +197,8 @@ Os números são de um protótipo: poucos participantes, poucos dias de coleta e
 
 ### Sistemas Embarcados
 
+A tabela completa, com como cada item foi verificado, está em [`docs/embarcados.md`](docs/embarcados.md#requisitos-e-como-cada-um-é-atendido).
+
 | Critério | Como o projeto atende | Onde |
 | --- | --- | --- |
 | ESP32 com sensores | MQ-3, MQ-135 e DHT11 | [`docs/embarcados.md`](docs/embarcados.md) |
@@ -212,6 +214,8 @@ Os números são de um protótipo: poucos participantes, poucos dias de coleta e
 
 ### Machine Learning
 
+A tabela completa, com como cada item foi verificado, está em [`ml/README.md`](ml/README.md#requisitos-e-como-cada-um-é-atendido).
+
 | Entregável | Como o projeto atende | Onde |
 | --- | --- | --- |
 | Bootstrap dataset, aquisição, MQTT e persistência | sessões da equipe; ponte, simulador e firmware publicam; ingestor grava no Postgres | `applications/coleta/` |
@@ -224,6 +228,12 @@ Os números são de um protótipo: poucos participantes, poucos dias de coleta e
 | Modelo integrado ao embarcado | servidor do modelo classifica as leituras que chegam pelo MQTT | `services/mq3mqtt/ao_vivo.py` |
 | Docker Compose com um comando | broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow | `docker-compose.yml` |
 | Dashboard com inferências | classe do modelo e alerta na aba Ao vivo; aba Modelo | `applications/frontend/` |
+
+### Evidências
+
+| Alerta no Telegram (03/12/2026) | Circuito |
+| --- | --- |
+| <img src="docs/evidencias/alerta-telegram.png" alt="Alertas no grupo do Telegram" width="260"> | <img src="schematics/esquematico-circuito.png" alt="Esquemático" width="420"> |
 
 ## Estrutura do repositório
 
