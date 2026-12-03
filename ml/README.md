@@ -33,9 +33,9 @@ Entregáveis da disciplina (planilha em `docs/`) e onde conferir cada um.
 | Três ou mais modelos comparados, com visualizações | KNN (F1 0,878), árvore (0,874) e floresta (0,914) contra o baseline (0,497) na validação cruzada, no mesmo `Pipeline` e com as mesmas 17 features; F1 por modelo, treino × validação, matriz de confusão, ROC e curva de aprendizado | `tests/test_train.py`, `tests/test_figuras.py` | [tabela](#comparação-dos-modelos-validação-cruzada-03122026), `reports/figuras/` |
 | Otimização de hiperparâmetros | `GridSearchCV` dentro de cada fold de treino; grades de vizinhos, profundidade, folha mínima e peso da classe | hiperparâmetros escolhidos por fold em `experiment.csv` (`chosen_params`) | [Busca de hiperparâmetros](#busca-de-hiperparâmetros) |
 | Validação cruzada e generalização | por arquivo, aninhada, com as duas classes em todo fold (`divisor_por_grupo`); teste usado uma única vez; cada arquivo de fora; treino × validação para over/underfitting | `tests/test_avaliacao.py` (folds com as duas classes e grupos inteiros); `reports/folds.csv` | [Validação cruzada](#validação-cruzada-e-generalização) |
-| Integração do modelo ao sistema embarcado | servidor do modelo lê as leituras do MQTT, classifica cada sopro e publica em `mq3/<placa>/resultado`; `POST /modelo/classificar` para a tela | streaming de teste com trechos reais: sem álcool 0,07, perfume 0,20, com álcool 0,79 | [Integração](#integração-com-o-sistema) |
+| Integração do modelo ao sistema embarcado | servidor do modelo lê as leituras do MQTT, classifica cada sopro e publica em `mq3/<placa>/resultado`; `POST /modelo/classificar` para a tela | streaming de teste com trechos reais: sem álcool 0,07, perfume 0,20, com álcool 0,79 | [Integração](#integração-com-o-sistema), [print](../docs/evidencias/tela-ao-vivo.png) |
 | Docker Compose com um comando | `docker compose up -d --build` sobe broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow | subida local; demo na VM com `docker-compose.prod.yml` | `../docker-compose.yml` |
-| Dashboard com as inferências | aba Ao vivo mostra a classe do modelo para cada sopro e o alerta; aba Modelo classifica sopros de exemplo | Vitest e Playwright; alerta no Telegram | `../applications/frontend/`, [print do alerta](../docs/evidencias/alerta-telegram.png) |
+| Dashboard com as inferências | aba Ao vivo mostra a classe do modelo para cada sopro e o alerta; aba Modelo classifica sopros de exemplo | Vitest e Playwright; alerta no Telegram | [Ao vivo](../docs/evidencias/tela-ao-vivo.png), [Modelo](../docs/evidencias/tela-modelo.png), [alerta](../docs/evidencias/alerta-telegram.png) |
 
 ## O que o modelo prevê
 
@@ -280,6 +280,8 @@ No Docker Compose (serviço `mlflow`, mantido fora desta pasta) a URI dentro da 
 No ambiente local (`ml/requirements.txt`) a dependência é `mlflow-skinny>=2.17,<3`: o pacote completo puxa o pyarrow, que não compila no Python 3.14. No Airflow (`airflow/requirements.txt`) fica `mlflow>=2.17,<3` (imagem Python 3.12, com pyarrow). As duas séries batem com o servidor MLflow 2.17.2 do Compose e com o `scikit-learn==1.6.1`. O `airflow/Dockerfile` reinstala o scikit-learn depois, o que mantém a versão do modelo.
 
 ## Integração com o sistema
+
+![Aba Modelo: sopro de bebida classificado como sob efeito (85,7%)](../docs/evidencias/tela-modelo.png)
 
 - **Ao vivo:** `services/mq3mqtt/ao_vivo.py` carrega `models/sob_efeito.joblib` e classifica cada sopro marcado (ou uma janela deslizante, com a placa sozinha) com o mesmo `predict` daqui. Publica em `mq3/<placa>/resultado`; a tela mostra a classe e o serviço `alerta` manda o Telegram.
 - **Sob demanda:** `POST /modelo/classificar` (porta 8010; pela tela, `/modelo/`) recebe as leituras de um sopro e devolve a classe e as probabilidades. É o que o streaming de teste e a aba Modelo usam.

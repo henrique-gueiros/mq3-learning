@@ -28,7 +28,7 @@ Critérios da disciplina (enunciado em `docs/`) e onde conferir cada um.
 | Comunicação MQTT | tópicos `mq3/<placa>/{rodada,leituras,eventos,status,resultado}` em JSON; `status` retido com last will `offline`; fila de 120 leituras se o broker cai | contrato testado em `applications/coleta/tests/`; ponte e simulador publicam o mesmo formato | [Comunicação MQTT](#comunicação-mqtt) |
 | Broker | Mosquitto no Docker; local sem senha, na VM com usuário, senha e ACL | Compose local e demo em soproseguro.com.br | `applications/mosquitto/`, `deploy/` |
 | Coleta e persistência | ingestor grava cada leitura no PostgreSQL, sem duplicar (chave rodada + amostra) | testes do ingestor com Postgres descartável | `applications/coleta/ingestor.py`, `applications/db/` |
-| Dashboard em tempo real | tela React por WebSocket: PPM, MQ-135, umidade, variação em relação ao ambiente, estado do sopro e classe do modelo | Vitest e Playwright com broker falso; streaming de teste com trechos reais | aba Ao vivo, `applications/frontend/` |
+| Dashboard em tempo real | tela React por WebSocket: PPM, MQ-135, umidade, variação em relação ao ambiente, estado do sopro e classe do modelo | Vitest e Playwright com broker falso; streaming de teste com trechos reais | [print do Ao vivo](evidencias/tela-ao-vivo.png), [print da Análise](evidencias/tela-analise.png) |
 | Repositório no GitHub | público; README, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/`; commits de vários integrantes | — | [github.com/henrique-gueiros/mq3-learning](https://github.com/henrique-gueiros/mq3-learning) |
 | Relatório SBC | escrito pela equipe | — | `docs/` |
 | **Bônus:** IPv6 | rede do Compose com IPv6 e Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()` | `mosquitto_sub -h ::1` no Compose local; na placa, hipótese não testada | [IPv6](#ipv6-bônus) |
@@ -124,6 +124,8 @@ Exemplo de leitura:
    - **Ao vivo:** PPM, MQ-135 e umidade com a variação em relação ao ar do ambiente, gráfico dos últimos 3 min, estado do sopro e a classe do modelo com o alerta.
    - **Análise:** comparação entre os casos, a partir da API somente leitura.
    - **Modelo:** sopros de exemplo para classificar sem a placa.
+
+![Aba Ao vivo: leituras, linha de base do ambiente, sopros e a classe do modelo](evidencias/tela-ao-vivo.png)
 
 ## IPv6 (bônus)
 

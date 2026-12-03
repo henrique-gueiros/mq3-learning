@@ -47,6 +47,8 @@ Abra `http://<ip>:8080`.
 
 Resultado esperado: sem álcool → `sem efeito`; perfume → `sem efeito`; com álcool → `sob efeito`, com o alerta. O ciclo dura cerca de 2,5 min.
 
+![Streaming de teste no fim do sopro com álcool](evidencias/tela-ao-vivo.png)
+
 ### Aba Modelo
 
 São quatro sopros de exemplo: sem álcool, perfume, bebida e ar limpo. Cada um mostra a classe e a probabilidade que o modelo dá.

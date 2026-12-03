@@ -16,6 +16,7 @@ Projeto acadêmico da CESAR School, 6º período (2026.2), para as disciplinas *
 - [O que o modelo prevê](#o-que-o-modelo-prevê)
 - [Arquitetura](#arquitetura)
 - [Hardware](#hardware)
+- [A tela](#a-tela)
 - [Como rodar](#como-rodar)
 - [Deploy na nuvem](#deploy-na-nuvem)
 - [Como testar sem a placa](#como-testar-sem-a-placa)
@@ -96,6 +97,16 @@ Tudo sobe com um comando (Docker Compose). Contratos MQTT, banco, portas e decis
 | ![Esquemático do circuito](schematics/esquematico-circuito.png) | ![Montagem física](schematics/montagem-fisica.jpg) |
 
 Firmware, tarefas FreeRTOS, MQTT, IPv6 e alertas: [`docs/embarcados.md`](docs/embarcados.md).
+
+## A tela
+
+**Ao vivo** — streaming de teste com trechos reais: o sopro com álcool sai `sob efeito` (79,5%), com o alerta; os dois anteriores saíram `sem efeito`.
+
+![Aba Ao vivo durante o streaming de teste](docs/evidencias/tela-ao-vivo.png)
+
+| Modelo: sopros de exemplo classificados sem a placa | Análise: comparação entre os casos da coleta |
+| --- | --- |
+| <img src="docs/evidencias/tela-modelo.png" alt="Aba Modelo" width="420"> | <img src="docs/evidencias/tela-analise.png" alt="Análise" width="420"> |
 
 ## Como rodar
 
