@@ -244,6 +244,7 @@ A tabela completa, com como cada item foi verificado, está em [`docs/embarcados
 | Critério | Como o projeto atende | Onde |
 | --- | --- | --- |
 | ESP32 com sensores | MQ-3, MQ-135 e DHT11 | [`docs/embarcados.md`](docs/embarcados.md) |
+| Componentes eletrônicos | protoboard, jumpers e LED (GPIO 2) que acende quando o MQ-3 sobe; pinagem no esquemático | `schematics/`, `esp32-esp8266/include/config.h` |
 | Firmware com FreeRTOS | duas tarefas fixadas em núcleos, comunicação por fila, `vTaskDelayUntil` | `esp32-esp8266/src/` |
 | Wi-Fi e MQTT | publica `rodada`, `leituras` e `status` (last will) | `esp32-esp8266/src/rede.cpp` |
 | Broker MQTT | Mosquitto no Docker | `applications/mosquitto/` |
@@ -252,6 +253,7 @@ A tabela completa, com como cada item foi verificado, está em [`docs/embarcados
 | **Bônus:** IPv6 | rede do Compose com IPv6; Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()`; coleta de ponta a ponta por IPv6 verificada em 03/12 | [log e consulta](docs/evidencias/coleta-ipv6.txt) |
 | **Bônus:** alerta por mensageiro | Telegram quando o modelo indica `sob_efeito`; [print do grupo](docs/evidencias/alerta-telegram.png) | `services/mq3mqtt/alerta.py` |
 | Esquemáticos | esquemático e foto da montagem | `schematics/` |
+| GitHub público e organizado | `README.md`, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/`, como no modelo do enunciado; commits de vários integrantes | [github.com/henrique-gueiros/mq3-learning](https://github.com/henrique-gueiros/mq3-learning) |
 | Relatório CSBC/ABNT2 | escrito pela equipe | `docs/` |
 
 ### Machine Learning
@@ -270,6 +272,7 @@ A tabela completa, com como cada item foi verificado, está em [`ml/README.md`](
 | Modelo integrado ao embarcado | servidor do modelo classifica as leituras que chegam pelo MQTT | `services/mq3mqtt/ao_vivo.py` |
 | Docker Compose com um comando | broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow | `docker-compose.yml` |
 | Dashboard com inferências | classe do modelo e alerta na aba Ao vivo; aba Modelo | `applications/frontend/` |
+| Análise crítica e limites | por que a floresta, o que o teste mostra e o que o protótipo não faz (não mede mg/L, não bloqueia o carro) | [resultado do modelo servido](ml/README.md#resultado-do-modelo-servido), [notas do método](ml/README.md#notas-sobre-o-método) |
 
 ### Evidências
 

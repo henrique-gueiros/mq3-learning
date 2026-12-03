@@ -41,13 +41,13 @@ Pronto e testado:
 - DAG do Airflow `dataset_para_treino`: lê rodadas encerradas no Postgres, grava o que ainda não está em `ml/data/raw/` e disponibiliza `ml/data/processed/disponivel.json`. Sobe com o Compose único (`docker compose up -d --build`; interface em http://localhost:8088, MLflow em http://localhost:5050).
 
 Ainda não existe:
-- [ ] Coleta rotulada suficiente (`attempts.csv` com sopros marcados), com as duas classes.
-- [ ] Revisão das features com dados reais. A análise exploratória existe em `ml/notebooks/01_eda.ipynb` (figuras em `ml/reports/figuras_eda/`), com as seções do diário e o veredito de cada uma; falta a equipe interpretar (células "[EQUIPE: interpretar]") e decidir as sessões anteriores a 10/11, o aquecimento do MQ-3 e os trios de bebida.
-- [x] Modelo treinado com os dados da equipe e servido (26/11): floresta sem peso, limiar 0,51. No teste dos 4 arquivos, recall de bebida 1,00 e precisão 0,50; perfume 6/100. A comparação deixando um arquivo de fora está em `ml/reports/variacoes_sem_logistica.md` e não é o número desse arquivo.
-- [ ] Testar na placa o firmware FreeRTOS ao vivo (Wi-Fi, MQTT, IPv6). A placa não grava CSV nem marca sopro.
+- [x] Coleta rotulada com as duas classes: lote de 12 sessões, arquivos de bebida e sopros sem álcool de 27/11 com início e fim marcados.
+- [x] Revisão das features com dados reais (03/12): `ml/notebooks/01_eda.ipynb` com veredito, interpretação a partir do diário e decisões da equipe em cada seção; a seção 9 mostra que a umidade sozinha não decide (sopros sem álcool de 27/11).
+- [x] Modelo treinado com os dados da equipe e servido: floresta (profundidade 3, sem peso, corte 0,5). No teste: F1 macro 0,917, acurácia balanceada 0,900, recall de `sob_efeito` 0,805, AUC 0,977 (`ml/reports/final.json`).
+- [x] Firmware FreeRTOS testado na placa (Wi-Fi e MQTT). IPv6 verificado no Compose (`docs/evidencias/coleta-ipv6.txt`); na placa depende de rede Wi-Fi com IPv6. A placa não grava CSV nem marca sopro.
 - [x] MLflow e um Compose único com todos os serviços (24/11): `docker compose up -d --build` sobe broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow; rede com IPv6.
 - [x] Registro no MLflow (`ml/src/rastreio.py`), métricas por fold, F1 treino × validação, ROC/AUC e figuras (`ml/src/figuras.py`).
-- [x] Firmware com FreeRTOS (sensores + rede), Wi-Fi e MQTT no contrato da coleta — sem CSV e sem botão; **falta testar na placa**.
+- [x] Firmware com FreeRTOS (sensores + rede), Wi-Fi e MQTT no contrato da coleta — sem CSV e sem botão; testado na placa.
 
 ## Decisão de 03/12/2026: enxaguante fora da coleta
 
