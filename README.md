@@ -1,4 +1,8 @@
-# Sopro Seguro
+<p align="center">
+  <img src="applications/frontend/public/favicon.svg" alt="Logo do Sopro Seguro" width="96">
+</p>
+
+<h1 align="center">Sopro Seguro</h1>
 
 <p align="center">
   <a href="https://soproseguro.com.br"><img alt="Demo no ar" src="https://img.shields.io/badge/demo-soproseguro.com.br-success?style=for-the-badge&logo=googlechrome&logoColor=white"></a>
