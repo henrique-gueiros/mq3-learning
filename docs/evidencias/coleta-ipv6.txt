@@ -1,0 +1,14 @@
+# Coleta por IPv6 no Compose local (03/12/2026)
+# O simulador, dentro da rede Docker, publica no broker pelo endereço IPv6 dele (fd00:5050:5a::4).
+# Comando: MQTT_HOST=fd00:5050:5a::4 python -m coleta.simulador <csv> --caso clean --participante teste-ipv6 --placa placa-ipv6
+
+## Log do Mosquitto
+1796334762: New connection from fd00:5050:5a::3:38433 on port 1883.
+1796334762: New client connected from fd00:5050:5a::3:38433 as auto-2CE7914A-DFB4-91D0-B4DB-C9B434B906F8 (p4, c1, k60).
+
+## Banco (rodadas da placa-ipv6 gravadas pelo ingestor)
+                rodada                |   placa    |  origem   | leituras 
+--------------------------------------+------------+-----------+----------
+ 45ff71ed-c424-4594-8921-d3a9fd16a46a | placa-ipv6 | simulador |       24
+(1 row)
+

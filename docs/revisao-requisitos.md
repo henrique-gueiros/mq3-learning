@@ -1,6 +1,6 @@
 # Revisão dos requisitos
 
-Revisão de 25/11/2026 sobre a `main` em `ae7ea25`. Cada item foi comparado com os três documentos de `docs/`:
+Revisão de 25/11/2026 sobre a `main` em `ae7ea25`, atualizada em 03/12/2026 (testes, IPv6, alerta, firmware na placa e EDA). Cada item foi comparado com os três documentos de `docs/`:
 
 - `Projeto-Embarcados_CesarSchool-CSBC.pdf` (Sistemas Embarcados);
 - `Entregáveis 6ºP - Projeto 2026.2.xlsx` (Machine Learning);
@@ -16,12 +16,12 @@ Legenda:
 
 | Suíte | Resultado | Observação |
 | --- | --- | --- |
-| `ml/` | 82 passam | |
-| `applications/` (com Postgres) | 119 passam | |
+| `ml/` | 137 passam (03/12) | |
+| `applications/` (com Postgres) | 130 passam (03/12) | |
 | `services/` | 28 passam, 1 falha | `test_recortes_da_aba_recebem_a_classe_do_modelo`: o `.venv` local está em Python 3.14 com scikit-learn **1.9.1**, e o modelo foi gravado com **1.6.1**. No contêiner `model` (1.6.1) o modelo carrega. É ambiente, não código. |
 | Front (`npm test`) | 205 passam | |
-| Firmware `pio run` | falha **no checkout local** | Cópias do Finder sem versionamento (`src/rede 2.cpp`, `include/config 2.h`, `lib/protocolo 2/`…) duplicam símbolos. A `main` versionada não tem essas cópias. |
-| Firmware `pio test -e native` | 14 de 15 | Mesma causa (`test/test_protocolo 2/`). |
+| Firmware `pio run` | compila (03/12) | as cópias do Finder foram removidas do checkout local |
+| Firmware `pio test -e native` | 14 de 14 (03/12) | |
 
 ## Sistemas Embarcados
 
@@ -34,9 +34,9 @@ Legenda:
 | Aplicação web + banco | ✅ API somente leitura, Postgres e tela React | `applications/api`, `applications/db`, `applications/frontend` |
 | Dashboard em tempo real (15 pts) | ✅ aba Ao vivo por WebSocket; análise pela API | `applications/frontend/src/aovivo` |
 | Funcionamento: MQTT, coleta, dashboard (20 pts) | ✅ com a ponte e o simulador, e com a placa sozinha pelo **modelo contínuo** (janela deslizante, 25/11) | `services/mq3mqtt/ao_vivo.py` |
-| IPv6 (bônus) | ✅ rede do compose com IPv6 e Mosquitto em `[::]`; a placa chama `WiFi.enableIpV6()` | `docker-compose.yml`, `rede.cpp` |
-| Alerta por e-mail ou mensageiro (bônus) | ✅ Telegram, mas o envio real **não foi testado** (falta o bot) | `services/mq3mqtt/alerta.py` |
-| Firmware testado na placa | 👥 compila e passa nos testes de PC; **nunca rodou no hardware** com a versão FreeRTOS | |
+| IPv6 (bônus) | ✅ rede do compose com IPv6 e Mosquitto em `[::]`; coleta de ponta a ponta por IPv6 verificada em 03/12 (simulador → broker → ingestor → Postgres); a placa chama `WiFi.enableIpV6()`, não testada em rede IPv6 | `docs/evidencias/coleta-ipv6.txt` |
+| Alerta por e-mail ou mensageiro (bônus) | ✅ Telegram, testado em 03/12 | `services/mq3mqtt/alerta.py`, `docs/evidencias/alerta-telegram.png` |
+| Firmware testado na placa | ✅ Wi-Fi e MQTT com o firmware FreeRTOS testados na placa pela equipe | `docs/embarcados.md#estado-de-teste` |
 | Repositório: README, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/` | ✅ estrutura e README com "Como testar cada coisa" | `README.md` |
 | GitHub: commits colaborativos | ⚠️ `1601b0b` e `8866871` têm `Co-authored-by: Cursor`, que o `AGENTS.md` proíbe; há cópias do Finder fora do Git na máquina local | |
 | `schematics/` | ✅ esquemático e foto; o diário de progresso foi para `docs/relatorio/diario-progresso.md` e o checkpoint para `docs/entregas/` | |
@@ -49,11 +49,11 @@ Legenda:
 | --- | --- | --- |
 | 1. Bootstrap dataset, aquisição, publicação MQTT e persistência | ✅ 12 sessões no lote; ingestor grava no Postgres | `applications/dados/lote-2026-11.csv`, `applications/coleta` |
 | 2. Pipeline no Airflow (ingestão, preparação, disponibilização) | ✅ DAG `dataset_para_treino` | `ml/dags/dataset_para_treino.py` |
-| 2. Notebook de EDA com preparação e justificativas | ✅ com dados originais; a interpretação é 👥 (células "[EQUIPE: interpretar]") | `ml/notebooks/01_eda.ipynb` |
+| 2. Notebook de EDA com preparação e justificativas | ✅ com dados originais; interpretação a partir do diário de progresso e seção 9 com os sopros sem álcool (03/12) | `ml/notebooks/01_eda.ipynb` |
 | 3. Baseline justificado, métricas de validação, MLflow | ✅ `DummyClassifier`, registro em `ml/src/rastreio.py` | `ml/src/train.py` |
 | 4. ≥3 modelos com visualizações e análise crítica | ⚠️ baseline, KNN, árvore e floresta (a logística saiu); matriz de confusão, ROC, F1 por modelo e curva de aprendizado. Em 26/11 o arquivo servido é a floresta sem peso com limiar 0,51. No teste único dos 4 arquivos: F1 macro 0,77, recall `sob_efeito` 1,00, precisão 0,50, perfume 6/100. A análise crítica é 👥 | `ml/reports/figuras`, `final.json`, `variacoes_sem_logistica.md` |
 | 5. Otimização de hiperparâmetros documentada e registrada no MLflow | ✅ (decisão de 25/11: os `grid_search_*` são só documentação) `GridSearchCV` aninhado no pipeline (registrado no MLflow). A floresta servida fixa o peso em nenhum e grava o limiar do treino; o grid de peso continua na comparação. Os relatórios `grid_search_*` não têm o script que os gera e não estão no MLflow; dois deles usam dados copiados (ver abaixo) | `ml/src/train.py`, `ml/src/limiar.py`, `ml/reports/grid_search_*` |
-| 6. Validação cruzada, estabilidade, over/underfitting e generalização | ✅ `GroupKFold` aninhado, desvio entre folds, F1 treino × validação | `ml/reports/folds.csv` |
+| 6. Validação cruzada, estabilidade, over/underfitting e generalização | ✅ validação aninhada por arquivo com as duas classes em todo fold (`divisor_por_grupo`), desvio entre folds, F1 treino × validação | `ml/reports/folds.csv` |
 | 7. Modelo integrado consumindo dados do embarcado | ✅ modelo contínuo nas leituras da placa; alerta com 3 janelas `sob_efeito` seguidas | `services/mq3mqtt/ao_vivo.py` |
 | 8. Docker Compose com um comando | ✅ 9 serviços sem perfis | `docker-compose.yml` |
 | 9. Dashboard com inferências e monitoramento | ✅ card "Modelo de ML" e alerta na aba Ao vivo; aba Modelo | `applications/frontend` |

@@ -249,7 +249,7 @@ A tabela completa, com como cada item foi verificado, está em [`docs/embarcados
 | Broker MQTT | Mosquitto no Docker | `applications/mosquitto/` |
 | Aplicação web e banco | API FastAPI, PostgreSQL e tela React | `applications/` |
 | Dashboard em tempo real | aba Ao vivo por WebSocket, com a classe do modelo | `applications/frontend/` |
-| **Bônus:** IPv6 | rede do Compose com IPv6; Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()` | `docker-compose.yml` |
+| **Bônus:** IPv6 | rede do Compose com IPv6; Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()`; coleta de ponta a ponta por IPv6 verificada em 03/12 | [log e consulta](docs/evidencias/coleta-ipv6.txt) |
 | **Bônus:** alerta por mensageiro | Telegram quando o modelo indica `sob_efeito`; [print do grupo](docs/evidencias/alerta-telegram.png) | `services/mq3mqtt/alerta.py` |
 | Esquemáticos | esquemático e foto da montagem | `schematics/` |
 | Relatório CSBC/ABNT2 | escrito pela equipe | `docs/` |

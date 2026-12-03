@@ -31,7 +31,7 @@ Critérios da disciplina (enunciado em `docs/`) e onde conferir cada um.
 | Dashboard em tempo real | tela React por WebSocket: PPM, MQ-135, umidade, variação em relação ao ambiente, estado do sopro e classe do modelo | Vitest e Playwright com broker falso; streaming de teste com trechos reais | [print do Ao vivo](evidencias/tela-ao-vivo.png), [print da Análise](evidencias/tela-analise.png) |
 | Repositório no GitHub | público; README, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/`; commits de vários integrantes | — | [github.com/henrique-gueiros/mq3-learning](https://github.com/henrique-gueiros/mq3-learning) |
 | Relatório SBC | escrito pela equipe | — | `docs/` |
-| **Bônus:** IPv6 | rede do Compose com IPv6 e Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()` | `mosquitto_sub -h ::1` no Compose local; na placa, hipótese não testada | [IPv6](#ipv6-bônus) |
+| **Bônus:** IPv6 | rede do Compose com IPv6 e Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()` | coleta de ponta a ponta por IPv6 no Compose (03/12/2026): o simulador publicou 24 leituras no broker pelo endereço `fd00:5050:5a::4` e o ingestor gravou no Postgres; o serviço de alerta também conecta por IPv6 | [log e consulta](evidencias/coleta-ipv6.txt), [IPv6](#ipv6-bônus) |
 | **Bônus:** alerta | serviço `alerta` manda Telegram quando o modelo diz `sob_efeito`, uma vez por sopro | mensagens recebidas no grupo de testes em 03/12/2026 | [print](evidencias/alerta-telegram.png) |
 
 ## Hardware
@@ -129,7 +129,17 @@ Exemplo de leitura:
 
 ## IPv6 (bônus)
 
-- A rede do Docker Compose tem IPv6 (`fd00:5050:5a::/64`) e o Mosquitto escuta em `[::]:1883`. Teste:
+- A rede do Docker Compose tem IPv6 (`fd00:5050:5a::/64`) e o Mosquitto escuta em `[::]:1883`.
+- **Verificado em 03/12/2026:** de dentro da rede do Compose, o simulador publicou uma sessão real (24 leituras) no broker pelo endereço IPv6 dele (`fd00:5050:5a::4`). O log do Mosquitto registra a conexão vinda de `fd00:5050:5a::3`, e o ingestor gravou as 24 leituras no PostgreSQL. O serviço `alerta` também se conecta ao broker por IPv6. Log e consulta em [`evidencias/coleta-ipv6.txt`](evidencias/coleta-ipv6.txt). Para repetir:
+
+  ```bash
+  M6=$(docker inspect $(docker compose ps -q mosquitto) --format '{{range .NetworkSettings.Networks}}{{.GlobalIPv6Address}}{{end}}')
+  docker compose run --rm --no-deps -e MQTT_HOST=$M6 -v "$PWD":/repo -w /repo/applications ingestor \
+    sh -c "pip install -q numpy pandas && python -m coleta.simulador /repo/ml/data/raw/sessions/2026-11-27_p03_sopro_sem_alcool_1.csv --caso clean --participante teste-ipv6 --placa placa-ipv6"
+  docker compose logs mosquitto | grep fd00
+  ```
+
+- Teste rápido do host:
 
   ```bash
   mosquitto_sub -h ::1 -t 'mq3/+/leituras' -v
@@ -188,6 +198,7 @@ pio test -e native
 | Protocolo no PC (`pio test -e native`) | testado |
 | Leitura dos três sensores e CSV (firmware de coleta) | usado em toda a coleta da equipe |
 | Wi-Fi, MQTT, last will e reconexão com o firmware FreeRTOS | testado na placa |
-| IPv6 na placa | hipótese, não testado |
+| IPv6 no broker, simulador, ingestor e alerta (Compose) | testado (03/12/2026), [log](evidencias/coleta-ipv6.txt) |
+| IPv6 na placa | firmware pronto (`WiFi.enableIpV6()`, `MQTT_USAR_IPV6`); depende de rede Wi-Fi com IPv6, não testado |
 | Broker, ingestor, modelo e dashboard pela ponte e pelo simulador | testado |
 | Alerta pelo Telegram | testado (03/12/2026), [print](evidencias/alerta-telegram.png) |
