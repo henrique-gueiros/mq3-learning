@@ -266,9 +266,9 @@ Galeria / carrossel (Inserir → Imagens; ou Carrossel):
 1. `schematics/montagem-fisica.jpg` — "Montagem: ESP32, um MQ-3, um MQ-135 e um DHT11 em
    uma protoboard, alimentação corrigida para cerca de 4,8 V em 10/11."
 2. `schematics/esquematico-circuito.png` — "Esquemático do circuito."
-3. Print da tela ao vivo (capturar em http://localhost:8080) — "Tela ao vivo: PPM do
+3. Print da tela ao vivo (`docs/evidencias/tela-ao-vivo.png`) — "Tela ao vivo: PPM do
    MQ-3, MQ-135 e umidade."
-4. Print da aba de análise/Modelo — "Comparação entre casos e resultado do modelo."
+4. Print da aba Modelo e da Análise (`docs/evidencias/tela-modelo.png`, `tela-analise.png`) — "Comparação entre casos e resultado do modelo."
 
 Linha do tempo curta (do relatório de progressão):
 15/10 montagem · 20/10 primeiros testes · 22/10 janela de 60 s · 27/10 entra o MQ-135 ·

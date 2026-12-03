@@ -1,7 +1,7 @@
 import os
 D=os.path.dirname(os.path.abspath(__file__))
 # Endereço da aplicação (frontend). Troque aqui quando o deploy existir e rode gen.py de novo.
-APP_URL=""
+APP_URL="https://soproseguro.com.br"
 RAW="https://raw.githubusercontent.com/henrique-gueiros/mq3-learning/main/schematics/"
 CSS="""<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
