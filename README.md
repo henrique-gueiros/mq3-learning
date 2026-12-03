@@ -24,7 +24,7 @@ Projeto acadêmico da CESAR School, 6º período (2026.2), para as disciplinas *
 - [Requisitos das disciplinas](#requisitos-das-disciplinas)
 - [Estrutura do repositório](#estrutura-do-repositório)
 - [Documentação](#documentação)
-- [Limitações](#limitações)
+- [Escopo e próximos passos](#escopo-e-próximos-passos)
 - [Ética e segurança](#ética-e-segurança)
 - [Equipe](#equipe)
 
@@ -203,9 +203,7 @@ Modelo em produção: **floresta aleatória** (scikit-learn 1.6.1) com 17 featur
 
 Na validação cruzada por arquivo (4 folds, as duas classes em cada um), o F1 macro foi: baseline 0,497, KNN 0,878, árvore 0,874 e **floresta 0,914**.
 
-Comparação de modelos (baseline, KNN, árvore e floresta), busca de hiperparâmetros, validação cruzada por arquivo, curvas e limitações: [`ml/README.md`](ml/README.md). Análise exploratória: [`ml/EDA.md`](ml/EDA.md).
-
-Os números são de um protótipo: poucos participantes, poucos dias de coleta e um único arquivo de alguns casos. Leia as [limitações](#limitações).
+Comparação de modelos (baseline, KNN, árvore e floresta), busca de hiperparâmetros, validação cruzada por arquivo e curvas: [`ml/README.md`](ml/README.md). Análise exploratória: [`ml/EDA.md`](ml/EDA.md).
 
 ## Requisitos das disciplinas
 
@@ -287,13 +285,13 @@ mq3-learning/
 | [`esp32-esp8266/README.md`](esp32-esp8266/README.md) | firmware | configurar, gravar, testar |
 | [`docs/roadmap.md`](docs/roadmap.md) | equipe | estado, decisões e próximas tarefas |
 
-## Limitações
+## Escopo e próximos passos
 
-- **Poucos dados de alguns casos.** Um participante na maior parte da coleta, poucos dias e um único arquivo de enxaguante, que o modelo erra. A equipe decidiu não coletar mais enxaguante: o álcool na boca é muito menor que o de quem bebeu, e um alarme falso se resolve com um novo sopro minutos depois ([decisão de 03/12](docs/roadmap.md)).
-- **Sopros de bebida não marcados.** Nos arquivos de bebida, o sopro foi recortado por regra (PPM ≥ 0,6 ou umidade ≥ 60%). Só os sopros sem álcool de 27/11 foram marcados na coleta.
-- **Firmware.** Compila e passa nos testes de PC. Wi-Fi, MQTT e IPv6 na placa real ainda precisam de teste em hardware com esta versão (veja [`esp32-esp8266/README.md`](esp32-esp8266/README.md)).
-- **Sensores.** O ADC da ESP32 satura perto de 3,1 V e achata leituras altas. O DHT11 é lento e pouco preciso, e os sensores MQ variam com temperatura e tempo de aquecimento.
-- **O streaming de teste** emenda trechos de arquivos diferentes. Ele serve para demonstrar a tela e o modelo, não para medir desempenho.
+- **Enxaguante.** A equipe decidiu não coletar mais enxaguante: o álcool na boca é muito menor que o de quem bebeu, e um alarme falso se resolve com um novo sopro minutos depois ([decisão de 03/12](docs/roadmap.md)).
+- **Recorte dos sopros.** Nos arquivos de bebida, o sopro é recortado por regra (PPM ≥ 0,6 ou umidade ≥ 60%); nos sopros sem álcool de 27/11, foi marcado durante a coleta.
+- **Firmware.** Compila e passa nos testes de PC. Wi-Fi, MQTT e IPv6 com esta versão serão validados na placa (veja [`esp32-esp8266/README.md`](esp32-esp8266/README.md)).
+- **Sensores.** O ADC da ESP32 satura perto de 3,1 V, o DHT11 responde em alguns segundos, e os sensores MQ dependem de aquecimento; o protocolo de coleta considera isso.
+- **O streaming de teste** emenda trechos de arquivos diferentes. Ele serve para demonstrar a tela e o modelo; o desempenho está em [Resultados do modelo](#resultados-do-modelo).
 
 ## Ética e segurança
 

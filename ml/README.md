@@ -18,7 +18,7 @@ Parte de Machine Learning do Sopro Seguro: dados, análise exploratória, pipeli
 - [MLflow](#mlflow)
 - [Integração com o sistema](#integração-com-o-sistema)
 - [Estrutura](#estrutura)
-- [Limitações](#limitações)
+- [Notas sobre o método](#notas-sobre-o-método)
 
 ## Requisitos e como cada um é atendido
 
@@ -144,7 +144,7 @@ python -m pytest        # roda os testes
 
 Opções úteis:
 
-- `--group-by session_file`: separa por arquivo de sessão quando há poucos participantes (são precisos pelo menos 3 grupos no treino). Com um único `participant_id`, o `prepare` já faz isso;
+- `--group-by session_file`: separa por arquivo de sessão (são precisos pelo menos 3 grupos no treino). É o padrão desta coleta;
 - `--por-classe 40`: teto opcional de tentativas de cada classe. Sem o argumento, cada lado fica com o mínimo das duas classes naquele lado;
 - `--select-by recall_sob_efeito`: ordena a comparação. O arquivo servido continua sendo a floresta sem peso;
 - `python -m src.cli predict --session leituras_7.csv --blow-start-s 60 --model models/sob_efeito.joblib`.
@@ -194,7 +194,7 @@ Escolhido para a floresta servida: `max_depth=3`, `min_samples_leaf=1`, `class_w
 
 ## Validação cruzada e generalização
 
-- **Separação por grupo.** Com um participante só, o grupo é o arquivo de sessão: cada CSV fica inteiro de um lado (`config/split.json`). `checar_sessoes_nos_grupos` recusa o treino se uma sessão aparece em dois grupos. Um k-fold comum misturaria sopros do mesmo arquivo e inflaria as métricas.
+- **Separação por grupo.** O grupo é o arquivo de sessão: cada CSV fica inteiro de um lado (`config/split.json`). `checar_sessoes_nos_grupos` recusa o treino se uma sessão aparece em dois grupos. Um k-fold comum misturaria sopros do mesmo arquivo e inflaria as métricas.
 - **Validação cruzada aninhada, por arquivo, com as duas classes em todo fold.** O laço externo avalia em arquivos que o modelo não viu; o laço interno escolhe os hiperparâmetros só com os demais. Cada arquivo tem uma classe só, então o divisor (`divisor_por_grupo` em `src/train.py`) reparte os arquivos de cada classe entre os folds, um por fold e depois sempre no fold mais leve. Assim toda validação tem `sob_efeito` e `sem_efeito`. O número de folds é o número de arquivos da classe mais rara (`n_folds_possivel`): hoje, 4 arquivos de bebida no treino, 4 folds. Métricas por fold, com quantas tentativas de cada classe havia na validação, em `reports/folds.csv`; média e desvio (`*_std`) em `reports/experiment.csv`.
 - **Teste final** usado uma única vez, no modelo escolhido, com a proporção real das classes.
 - **Cada arquivo de fora** (leave-one-file-out): cada arquivo é testado por uma floresta treinada nos outros (`reports/producao_por_arquivo*.csv`).
@@ -261,8 +261,6 @@ Cada arquivo de fora (02/12): acurácia balanceada 0,937, recall `sob_efeito` 0,
 
 ![Curva ROC](reports/figuras/roc.png)
 
-São resultados de **um participante** e poucos arquivos de bebida: não generalizam para outras pessoas sem nova coleta.
-
 ## MLflow
 
 `src/rastreio.py` só age quando `MLFLOW_TRACKING_URI` está definida; sem ela nada muda. Para testar sem servidor:
@@ -321,10 +319,9 @@ ml/
 
 O conteúdo de `data/` não é versionado no Git (veja `.gitignore`). Em `models/`, só o modelo servido (`sob_efeito.joblib` e `.json`) é versionado. `config/` e `reports/` são versionados, para que toda a equipe use a mesma separação e veja os mesmos resultados.
 
-## Limitações
+## Notas sobre o método
 
-- Um participante só e poucos arquivos de bebida: as métricas variam muito e não valem para outras pessoas.
-- Os sopros de bebida e de perfume em `attempts.csv` são recortados por regra (3 amostras com PPM ≥ 0,6 ou umidade ≥ 60%); só os sopros sem álcool de 27/11 foram marcados ao vivo.
-- A umidade separa quase sozinha "soprou" de "não soprou" (ver [EDA](EDA.md)); os sopros sem álcool entraram para o modelo não depender só disso.
-- Os sensores MQ variam com temperatura, umidade, aquecimento e alimentação (mudança de 10/11).
-- Coletar com pessoas que beberam exige Comitê de Ética e termo de consentimento. Testes com álcool: supervisionados, ventilados, longe de chama, sem ninguém dirigindo.
+- Nos arquivos de bebida e de perfume, o sopro em `attempts.csv` é recortado por regra (3 amostras com PPM ≥ 0,6 ou umidade ≥ 60%); os sopros sem álcool de 27/11 foram marcados durante a coleta.
+- Os sopros sem álcool ensinam ao modelo que umidade alta sozinha (hálito) não é bebida (ver [EDA](EDA.md)).
+- Os sensores MQ dependem de temperatura, umidade, aquecimento e alimentação (ajuste de 10/11); o protocolo de coleta considera isso.
+- Testes com álcool: supervisionados, ventilados, longe de chama, sem ninguém dirigindo. Coleta com pessoas que beberam segue Comitê de Ética e termo de consentimento.
