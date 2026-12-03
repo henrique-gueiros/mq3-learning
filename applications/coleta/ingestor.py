@@ -14,7 +14,7 @@ import paho.mqtt.client as mqtt
 import psycopg
 
 from coleta import banco
-from coleta.config import Config
+from coleta.config import Config, aplicar_login_mqtt
 from coleta.mensagens import decodificar
 
 ASSINATURAS = ("mq3/+/rodada", "mq3/+/leituras", "mq3/+/eventos")
@@ -73,6 +73,7 @@ def main() -> int:
             tratar(estado["con"], mensagem.topic, mensagem.payload)
 
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="mq3-ingestor", clean_session=False)
+    aplicar_login_mqtt(cliente, config.mqtt_usuario, config.mqtt_senha)
     cliente.on_connect = ao_conectar
     cliente.on_message = ao_receber
     cliente.connect_async(config.mqtt_host, config.mqtt_port)

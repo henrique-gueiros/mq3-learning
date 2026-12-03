@@ -1,4 +1,5 @@
 .env
+deploy/passwd
 .impeccable/hook.cache.json
 .impeccable/config.local.json
 .superpowers/

@@ -11,12 +11,32 @@ export function urlDoBroker(): string {
   return `${protocolo}://${window.location.host}/mqtt`
 }
 
+export type CredenciaisMqtt = { usuario?: string; senha?: string }
+
+/** Opções do cliente. Sem usuário, a tela entra anônima (broker da rede local). */
+export function opcoesDoBroker(credenciais: CredenciaisMqtt = credenciaisDoAmbiente()): mqtt.IClientOptions {
+  const opcoes: mqtt.IClientOptions = { reconnectPeriod: 2000, connectTimeout: 5000, clean: true }
+  if (credenciais.usuario) {
+    opcoes.username = credenciais.usuario
+    opcoes.password = credenciais.senha ?? ''
+  }
+  return opcoes
+}
+
+function credenciaisDoAmbiente(): CredenciaisMqtt {
+  return {
+    usuario: import.meta.env.VITE_MQTT_USUARIO,
+    senha: import.meta.env.VITE_MQTT_SENHA,
+  }
+}
+
 function redutor(e: EstadoAoVivo, m: Mensagem) {
   return reduzir(e, m, Date.now())
 }
 
-/** Assina as leituras ao vivo no broker e reconecta sozinho quando ele cai. */
-/** `injetar` entrega uma mensagem sem passar pelo broker (a demonstração sem placa usa). */
+/** Assina as leituras ao vivo no broker e reconecta sozinho quando ele cai.
+ * `injetar` entrega uma mensagem sem passar pelo broker (a demonstração sem placa usa).
+ */
 export function useAoVivo(url: string = urlDoBroker()): {
   estado: EstadoAoVivo
   conexao: Conexao
@@ -29,7 +49,7 @@ export function useAoVivo(url: string = urlDoBroker()): {
   const clienteRef = useRef<mqtt.MqttClient | null>(null)
 
   useEffect(() => {
-    const cliente = mqtt.connect(url, { reconnectPeriod: 2000, connectTimeout: 5000, clean: true })
+    const cliente = mqtt.connect(url, opcoesDoBroker())
     clienteRef.current = cliente
     cliente.on('connect', () => {
       setConexao('conectado')

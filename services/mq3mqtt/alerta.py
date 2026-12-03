@@ -107,7 +107,7 @@ def main() -> None:
     """Conecta no broker e alerta a cada ``sob_efeito``."""
     import paho.mqtt.client as mqtt
 
-    from mq3mqtt.config import broker_recusou, load_settings
+    from mq3mqtt.config import aplicar_login_mqtt, broker_recusou, load_settings
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     settings = load_settings()
@@ -121,6 +121,7 @@ def main() -> None:
         log.info("assinando mq3/+/resultado")
 
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="mq3-alerta")
+    aplicar_login_mqtt(cliente, settings.mqtt_usuario, settings.mqtt_senha)
     cliente.on_connect = ao_conectar
     cliente.on_message = lambda _c, _u, mensagem: alertador.ao_receber(mensagem.topic, mensagem.payload)
     cliente.connect_async(settings.mqtt_host, settings.mqtt_port)

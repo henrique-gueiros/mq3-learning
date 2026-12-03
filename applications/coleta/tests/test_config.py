@@ -16,4 +16,17 @@ def test_pg_dsn_do_ambiente_tem_prioridade(tmp_path, monkeypatch):
 
 def test_sem_env(tmp_path, monkeypatch):
     monkeypatch.delenv("PG_DSN", raising=False)
-    assert Config.do_ambiente(tmp_path / "nao_existe").pg_dsn == Config().pg_dsn
+    monkeypatch.delenv("MQTT_USUARIO", raising=False)
+    monkeypatch.delenv("MQTT_SENHA", raising=False)
+    config = Config.do_ambiente(tmp_path / "nao_existe")
+    assert config.pg_dsn == Config().pg_dsn
+    assert config.mqtt_usuario == ""
+    assert config.mqtt_senha == ""
+
+
+def test_mqtt_usuario_e_senha_vem_do_ambiente(tmp_path, monkeypatch):
+    monkeypatch.setenv("MQTT_USUARIO", "servicos")
+    monkeypatch.setenv("MQTT_SENHA", "segredo")
+    config = Config.do_ambiente(tmp_path / "nao_existe")
+    assert config.mqtt_usuario == "servicos"
+    assert config.mqtt_senha == "segredo"

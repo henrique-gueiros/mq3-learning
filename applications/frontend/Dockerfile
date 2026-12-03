@@ -4,6 +4,11 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# Vazias no Compose local (broker anônimo). No de produção, usuário só de leitura.
+ARG VITE_MQTT_USUARIO=
+ARG VITE_MQTT_SENHA=
+ENV VITE_MQTT_USUARIO=$VITE_MQTT_USUARIO
+ENV VITE_MQTT_SENHA=$VITE_MQTT_SENHA
 RUN npm run build
 
 FROM nginx:1.27-alpine

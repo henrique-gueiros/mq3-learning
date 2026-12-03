@@ -197,7 +197,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 2
 
     config = Config.do_ambiente()
-    publicador = Publicador(config.mqtt_host, config.mqtt_port, args.placa or config.placa)
+    publicador = Publicador(
+        config.mqtt_host, config.mqtt_port, args.placa or config.placa, config.mqtt_usuario, config.mqtt_senha
+    )
     publicador.conectar()
     if not publicador.aguardar_conexao(ESPERA_BROKER_S):
         print(f"Broker {config.mqtt_host}:{config.mqtt_port} não respondeu; a rodada será gravada só no CSV.")

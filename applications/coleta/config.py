@@ -20,6 +20,8 @@ class Config:
     mqtt_port: int = 1883
     pg_dsn: str = "postgresql://mq3:mq3@localhost:5432/mq3"
     placa: str = "placa01"
+    mqtt_usuario: str = ""
+    mqtt_senha: str = ""
 
     @classmethod
     def do_ambiente(cls, arquivo_env: Optional[Path] = None) -> "Config":
@@ -29,7 +31,15 @@ class Config:
             mqtt_port=int(os.environ.get("MQTT_PORT", padrao.mqtt_port)),
             pg_dsn=os.environ.get("PG_DSN") or _dsn_do_env(arquivo_env or ENV_REPOSITORIO) or padrao.pg_dsn,
             placa=os.environ.get("PLACA", padrao.placa),
+            mqtt_usuario=os.environ.get("MQTT_USUARIO", ""),
+            mqtt_senha=os.environ.get("MQTT_SENHA", ""),
         )
+
+
+def aplicar_login_mqtt(cliente, usuario: str, senha: str) -> None:
+    """Envia usuário e senha ao broker. Vazio mantém o acesso anônimo da rede local."""
+    if usuario:
+        cliente.username_pw_set(usuario, senha)
 
 
 def _dsn_do_env(caminho: Path) -> Optional[str]:

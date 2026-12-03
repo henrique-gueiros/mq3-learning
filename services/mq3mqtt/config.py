@@ -16,8 +16,16 @@ class Settings:
 
     mqtt_host: str
     mqtt_port: int
+    mqtt_usuario: str
+    mqtt_senha: str
     database_url: str
     model_path: Path
+
+
+def aplicar_login_mqtt(cliente, usuario: str, senha: str) -> None:
+    """Envia usuário e senha ao broker. Vazio mantém o acesso anônimo da rede local."""
+    if usuario:
+        cliente.username_pw_set(usuario, senha)
 
 
 def broker_recusou(reason_code) -> bool:
@@ -28,10 +36,12 @@ def broker_recusou(reason_code) -> bool:
 
 
 def load_settings() -> Settings:
-    """Lê MQTT_HOST, MQTT_PORT, DATABASE_URL e MODEL_PATH."""
+    """Lê MQTT_HOST, MQTT_PORT, MQTT_USUARIO, MQTT_SENHA, DATABASE_URL e MODEL_PATH."""
     return Settings(
         mqtt_host=os.environ.get("MQTT_HOST", "localhost"),
         mqtt_port=int(os.environ.get("MQTT_PORT", "1883")),
+        mqtt_usuario=os.environ.get("MQTT_USUARIO", ""),
+        mqtt_senha=os.environ.get("MQTT_SENHA", ""),
         database_url=os.environ.get(
             "DATABASE_URL", "postgresql://mq3:mq3@localhost:5432/mq3"
         ),

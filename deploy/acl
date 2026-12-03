@@ -1,0 +1,11 @@
+# placa: só publica (firmware). servicos: lê e publica o resultado.
+# tela: só lê, a senha vai no JavaScript da página.
+
+user placa
+topic write mq3/#
+
+user servicos
+topic readwrite mq3/#
+
+user tela
+topic read mq3/#

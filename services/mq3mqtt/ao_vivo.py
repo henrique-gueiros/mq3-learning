@@ -289,11 +289,12 @@ def main() -> None:
     import paho.mqtt.client as mqtt
 
     from mq3mqtt.classificar_http import iniciar_em_fundo
-    from mq3mqtt.config import broker_recusou, connect_with_retry, load_settings
+    from mq3mqtt.config import aplicar_login_mqtt, broker_recusou, connect_with_retry, load_settings
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     settings = load_settings()
     cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="mq3-modelo")
+    aplicar_login_mqtt(cliente, settings.mqtt_usuario, settings.mqtt_senha)
 
     def agendar(atraso_s: float, funcao, *args) -> None:
         timer = threading.Timer(atraso_s, funcao, args)

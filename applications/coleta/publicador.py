@@ -14,7 +14,7 @@ from coleta.mensagens import codificar, payload_status, topico
 
 
 class Publicador:
-    def __init__(self, host: str, port: int, placa: str):
+    def __init__(self, host: str, port: int, placa: str, usuario: str = "", senha: str = ""):
         self.host = host
         self.port = port
         self.placa = placa
@@ -22,6 +22,8 @@ class Publicador:
         self._conexao = threading.Event()
         self._retidos: dict[str, bytes] = {}
         self._cliente = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+        if usuario:
+            self._cliente.username_pw_set(usuario, senha)
         self._cliente.will_set(topico(placa, "status"), codificar(payload_status(False)), qos=1, retain=True)
         self._cliente.on_connect = self._ao_conectar
         self._cliente.on_disconnect = self._ao_desconectar
