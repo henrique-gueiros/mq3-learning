@@ -1,8 +1,8 @@
 # Análise exploratória (EDA) — Sopro Seguro
 
-Resumo do notebook [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb), que explora o *bootstrap dataset* da equipe e justifica a preparação dos dados. Cada seção cita a data do diário da equipe, mostra os números e termina com um veredito factual: **confirmado**, **não confirmado** ou **dados insuficientes**.
+Resumo do notebook [`notebooks/01_eda.ipynb`](notebooks/01_eda.ipynb), que explora o *bootstrap dataset* da equipe e justifica a preparação dos dados. Cada seção cita a data do diário da equipe, mostra os números e termina com um veredito factual: **confirmado**, **não confirmado** ou **não avaliado neste lote**.
 
-A interpretação dos resultados é escrita pela equipe nas células **[EQUIPE: interpretar]** do notebook. Este arquivo só repete os números.
+A interpretação de cada seção está no notebook, escrita a partir do diário de progresso da equipe (`docs/relatorio/`). Este arquivo resume os números.
 
 Para rodar o notebook (de dentro de `ml/`, com o ambiente ativo):
 
@@ -27,7 +27,7 @@ As figuras ficam em [`reports/figuras_eda/`](reports/figuras_eda/).
 
 ![Ambiente no fim de semana](reports/figuras_eda/01_ambiente_fim_de_semana.png)
 
-**Veredito: dados insuficientes.**
+**Veredito: descrito.**
 
 - 1 participante, 12 sessões, 2 dias.
 - 194 `sob_efeito` × 11.131 `sem_efeito`.
@@ -37,7 +37,7 @@ As figuras ficam em [`reports/figuras_eda/`](reports/figuras_eda/).
 
 ![MQ-3 por esquema de alimentação](reports/figuras_eda/02_mq3_por_esquema.png)
 
-**Veredito: dados insuficientes.**
+**Veredito: não avaliado neste lote** (sem CSV anterior a 10/11).
 
 - Nenhum CSV do repositório é anterior a 10/11.
 - A mediana do MQ-3 em ar ambiente vai de ≈630 a ≈2200, conforme o arquivo.
@@ -51,7 +51,7 @@ A decisão sobre as sessões antigas (incluir, excluir ou marcar) é da equipe.
 
 ![Curvas alinhadas no sopro](reports/figuras_eda/03_curvas_alinhadas.png)
 
-**Veredito: não confirmado; dados insuficientes.**
+**Veredito: não confirmado.** Álcool 70% não avaliado neste lote.
 
 - **Bebida:**
   - 29% das tentativas com os três sensores subindo;
@@ -84,14 +84,14 @@ Esse resultado motivou a coleta de **sopros sem álcool** (27/11): sem eles, "um
 
 - **Perfume, MQ-3 abaixo de 0,8 PPM:** confirmado (máximo de 0,8 nos dois arquivos).
 - **Perfume, MQ-135 entre 1200 e 1500:** confirmado no arquivo do lote (máximo de 1488). Fora do lote passa de 1500.
-- **Bebida com gelo × sem gelo:** dados insuficientes (0 tentativas anotadas).
-- **Boca aberta × sopro:** dados insuficientes (0 tentativas anotadas).
+- **Bebida com gelo × sem gelo:** não avaliado neste lote (nenhuma tentativa anotada).
+- **Boca aberta × sopro:** não avaliado neste lote (nenhuma tentativa anotada).
 
 ## 6. A temperatura difere entre as classes?
 
 ![Temperatura](reports/figuras_eda/06_temperatura.png)
 
-**Veredito: confirmado; dados insuficientes.**
+**Veredito: confirmado.**
 
 - Temperatura antes do sopro: mediana de ≈29,4 °C nas duas classes, AUC de 0,44.
 - Subida da temperatura: AUC de 0,63 (0,2 °C × 0,1 °C).
@@ -119,14 +119,30 @@ A seção 8 do notebook tem uma tabela com três colunas para cada etapa: o que 
 - features;
 - separação treino/teste.
 
-Os itens **[EQUIPE: decidir]** mudam o dataset e não foram aplicados.
+Decisões da equipe (03/12/2026): sessões antigas **marcadas** (coluna `periodo`); aquecimento do MQ-3, trios longos, janelas sobrepostas e amostras por sessão **mantidos como estão**, porque o modelo servido foi treinado e avaliado com essa preparação.
 
 Próximas coletas sugeridas pela análise:
 
-1. sopros sem álcool (feito em 27/11);
+1. sopros sem álcool (feito em 27/11, seção 9 abaixo);
 2. álcool 70% nas mãos e em borrifo;
-3. anotar gelo e forma de soprar;
-4. mais participantes.
+3. anotar gelo e forma de soprar.
+
+## 9. Sopros sem álcool (27/11)
+
+Pergunta: a umidade separa "bebeu" ou só "soprou"? Seis sopros sem álcool de três participantes, comparados com os sopros de bebida do lote (medianas):
+
+| Feature | Sopro sem álcool | Bebida (lote) | `sem_efeito` do lote |
+| --- | --- | --- | --- |
+| `humidity_rise` | 17,3 | 6,0 | 0,0 |
+| `mq3_rise` | 55,0 | 263,5 | 105,5 |
+| `mq3_peak` | 1146,5 | 2210,0 | 770,0 |
+| `mq135_rise` | 79,2 | 146,0 | 91,0 |
+
+O modelo servido classificou as 6 tentativas como `sem_efeito` (P(sob_efeito) de 0,03 a 0,26). As 3 de p03 estão fora do treino.
+
+**Veredito: a umidade não decide sozinha.** Ela marca que houve sopro; a combinação com o MQ-3 e o MQ-135 é que indica álcool.
+
+![Sopro sem álcool](reports/figuras_eda/09_sopro_sem_alcool.png)
 
 ## Onde isso vai depois
 
