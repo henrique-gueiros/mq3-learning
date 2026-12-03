@@ -1,5 +1,7 @@
 # placa: só publica (firmware). servicos: lê e publica o resultado.
-# tela: só lê, a senha vai no JavaScript da página.
+# tela: só lê, a senha vai no JavaScript da página. A exceção é o resultado do
+# streaming de teste: a página publica mq3/demonstracao/resultado para o alerta.
+# A regra específica vem antes, porque o Mosquitto usa a primeira que casa.
 
 user placa
 topic write mq3/#
@@ -8,4 +10,5 @@ user servicos
 topic readwrite mq3/#
 
 user tela
+topic write mq3/demonstracao/resultado
 topic read mq3/#
