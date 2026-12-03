@@ -5,6 +5,7 @@ import { variacao } from '../../dominio/variacao'
 import { rotuloTempo } from '../../graficos/aoVivo'
 import { useTema } from '../../tema/TemaProvider'
 import type { EstadoAoVivo } from '../estado'
+import { classesNoGrafico, resultadoEmDestaque } from '../destaque'
 import { janelasMarcadas } from '../janelas'
 import { CartaoEstado } from './CartaoEstado'
 import { GraficoAoVivo } from './GraficoAoVivo'
@@ -37,11 +38,14 @@ export function PainelAoVivo({ estado }: { estado: EstadoAoVivo }) {
 
   const base = detector.base
   const segundosNoEstado = Math.max(0, (ultima.t_ms - detector.desdeMs) / 1000)
+  const resultados = rodada ? (estado.resultadosPorRodada[rodada.rodada_id] ?? []) : []
+  const destaque = resultadoEmDestaque(resultados, ultima.t_ms, detector.estado)
+  const classes = classesNoGrafico(resultados, marcadas)
   const corRodada = rodada?.caso ? corDoCaso(rodada.caso, tema) : undefined
 
   return (
     <div className="aovivo-grade">
-      <CartaoEstado estado={detector.estado} segundosNoEstado={segundosNoEstado} temDados />
+      <CartaoEstado estado={detector.estado} segundosNoEstado={segundosNoEstado} temDados modelo={destaque} />
       <div className="aovivo-numeros">
         <Stat rotulo="PPM" valor={ultima.ppm} casas={2} variacao={base ? variacao(ultima.ppm, base.ppm) : undefined} />
         <Stat rotulo="MQ-135" valor={ultima.mq135_raw} variacao={base ? variacao(ultima.mq135_raw, base.mq135) : undefined} />
@@ -53,7 +57,7 @@ export function PainelAoVivo({ estado }: { estado: EstadoAoVivo }) {
           variacao={base ? variacao(ultima.humidity_pct, base.umid) : undefined}
         />
       </div>
-      <ResultadoAoVivo resultados={rodada ? (estado.resultadosPorRodada[rodada.rodada_id] ?? []) : []} />
+      <ResultadoAoVivo resultados={resultados} />
       <dl className="aovivo-rodada">
         <div>
           <dt className="legenda">Caso</dt>
@@ -74,10 +78,10 @@ export function PainelAoVivo({ estado }: { estado: EstadoAoVivo }) {
           <dt className="legenda">Tempo de sessão</dt>
           <dd className="corpo-sm mono">{rotuloTempo(ultima.t_ms / 1000)}</dd>
         </div>
-        {rodada?.origem === 'simulador' && (
+        {(rodada?.origem === 'simulador' || rodada?.origem === 'demonstracao') && (
           <div>
             <dt className="legenda">Fonte</dt>
-            <dd className="corpo-sm">simulador</dd>
+            <dd className="corpo-sm">{rodada.origem === 'simulador' ? 'simulador' : 'streaming de teste'}</dd>
           </div>
         )}
       </dl>
@@ -87,14 +91,17 @@ export function PainelAoVivo({ estado }: { estado: EstadoAoVivo }) {
           base={base}
           trechos={estado.trechos}
           marcadas={marcadas}
+          classes={classes}
           corDaRodada={corRodada}
         />
         <ul className="aovivo-legenda legenda">
           <li><span className="aovivo-amostra linha" style={{ background: corRodada ?? 'var(--tinta)' }} />leitura</li>
           <li><span className="aovivo-amostra tracejada" />linha de base do ambiente</li>
-          <li><span className="aovivo-amostra faixa-sopro" />sopro detectado</li>
+          <li><span className="aovivo-amostra faixa-sopro" />sopro (estimativa da tela)</li>
           <li><span className="aovivo-amostra faixa-recuperando" />recuperando</li>
-          <li><span className="aovivo-amostra contorno" />sopro marcado na ponte</li>
+          <li><span className="aovivo-amostra contorno" />sopro marcado</li>
+          <li><span className="aovivo-amostra faixa-sob" />modelo: sob efeito</li>
+          <li><span className="aovivo-amostra faixa-sem" />modelo: sem efeito</li>
         </ul>
       </div>
     </div>

@@ -13,10 +13,9 @@ import {
 import * as echarts from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import ReactEChartsCore from 'echarts-for-react/lib/core'
-import { useEffect, useMemo, useState } from 'react'
-import { useTema } from '../tema/TemaProvider'
+import { useMemo } from 'react'
 import type { CoresGrafico } from './aoVivo'
-import { coresDoTema, semMovimento } from './temaEcharts'
+import { semMovimento, useCoresDoTema } from './temaEcharts'
 
 // Todos os módulos que os gráficos de análise usam ficam registrados aqui, num lugar só.
 echarts.use([
@@ -58,14 +57,7 @@ export function GraficoECharts({
   rotulo: string
   altura?: number
 }) {
-  const { tema } = useTema()
-  // os tokens são lidos do CSS depois que o tema foi aplicado no <html> (efeito roda após o commit)
-  const [cores, setCores] = useState(() => coresDoTema())
-  useEffect(() => {
-    const novas = coresDoTema()
-    // só troca se algo mudou: evita um segundo desenho logo na montagem
-    setCores((atuais) => (JSON.stringify(atuais) === JSON.stringify(novas) ? atuais : novas))
-  }, [tema])
+  const cores = useCoresDoTema()
   const option = useMemo(() => opcoes(cores, !semMovimento()), [opcoes, cores])
   return (
     <div role="img" aria-label={rotulo} style={{ height: altura, width: '100%' }}>

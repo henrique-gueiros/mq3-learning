@@ -7,6 +7,10 @@ Uso (de dentro de ``applications/``)::
 Os sopros vêm do ``attempts.csv`` (linhas com o mesmo ``session_file``). Um
 arquivo já importado (mesmo SHA-256) é recusado, assim como um arquivo que o
 ``attempts.csv`` associa a outra condição.
+
+``--caso clean_breath`` grava a rodada com um caso só da tela (sopro sem
+álcool), para os gráficos separarem esse sopro do ar parado; no
+``attempts.csv`` a condição continua ``clean`` ou ``sem_efeito``.
 """
 
 from __future__ import annotations
@@ -26,6 +30,10 @@ from coleta.casos import validar_caso
 from coleta.serial_proto import CABECALHO_CSV, CABECALHOS_ACEITOS, Leitura, ler_campos
 
 Sopros = List[Tuple[int, Optional[int]]]
+
+# Casos que só existem na tela: separam no gráfico um tipo de rodada que, para o
+# ML, continua com uma das condições da direita (o attempts.csv não muda).
+CASOS_DA_TELA = {"clean_breath": {"clean", "sem_efeito"}}  # sopro de quem não bebeu
 
 
 def ler_csv_sessao(caminho: Path) -> List[Leitura]:
@@ -62,10 +70,12 @@ def sopros_do_attempts(attempts: Path, arquivo: str) -> Tuple[Set[str], Sopros]:
 
 def importar(con, caminho: Path, caso: str, participante: str, placa: str, attempts: Path) -> str:
     """Grava a sessão como uma rodada de origem ``importador`` e devolve o id."""
-    validar_caso(caso)
+    aceitas = CASOS_DA_TELA.get(caso, {caso})
+    for condicao in aceitas:
+        validar_caso(condicao)
     leituras = ler_csv_sessao(caminho)
     condicoes, sopros = sopros_do_attempts(attempts, caminho.name)
-    if condicoes and condicoes != {caso}:
+    if condicoes and (len(condicoes) > 1 or not condicoes <= aceitas):
         raise ValueError(
             f"{caminho.name} aparece no attempts.csv com {sorted(condicoes)}, não só {caso!r}; "
             "uma rodada tem um único caso"

@@ -65,22 +65,55 @@ describe('ResultadoAoVivo', () => {
     detalhe: prediction ? '' : 'ainda não existe modelo treinado',
   })
 
-  it('antes do primeiro sopro_fim explica de onde vem a classe', () => {
+  it('antes do primeiro resultado explica onde a classe aparece', () => {
     render(<ResultadoAoVivo resultados={[]} />)
-    expect(screen.getByText(/aparece cerca de 35 s depois do fim de cada sopro/i)).toBeInTheDocument()
+    expect(screen.getByText(/Nenhum sopro classificado ainda/)).toBeInTheDocument()
   })
 
-  it('mostra a última classe com alerta e as probabilidades', () => {
+  it('resume o último resultado numa linha, sem repetir o alerta do card principal', () => {
     render(<ResultadoAoVivo resultados={[r('sem_efeito', 10000), r('sob_efeito')]} />)
+    expect(screen.getByText('Sob efeito')).toBeInTheDocument()
+    expect(screen.getByText(/80,0% sob efeito/)).toBeInTheDocument()
+    expect(screen.getByText(/sopro que terminou em 0:45/)).toBeInTheDocument()
+    expect(screen.queryByText('Alerta de detecção.')).toBeNull()
+  })
+
+  it('sem modelo não inventa classe', () => {
+    render(<ResultadoAoVivo resultados={[r(null)]} />)
+    expect(screen.getByText('Sem modelo')).toBeInTheDocument()
+    expect(screen.queryByText(/sob efeito/)).toBeNull()
+  })
+})
+
+describe('ControleDemo', () => {
+  it('parado oferece iniciar; rodando oferece parar e mostra o tempo', async () => {
+    const { ControleDemo } = await import('./ControleDemo')
+    const demo = { rodando: false, segundos: 0, duracaoS: 84, iniciar: vi.fn(), parar: vi.fn() }
+    const { rerender } = render(<ControleDemo demo={demo} />)
+    screen.getByRole('button', { name: 'Iniciar streaming' }).click()
+    expect(demo.iniciar).toHaveBeenCalled()
+    rerender(<ControleDemo demo={{ ...demo, rodando: true, segundos: 20 }} />)
+    screen.getByRole('button', { name: 'Parar' }).click()
+    expect(demo.parar).toHaveBeenCalled()
+    expect(screen.getByText(/Streaming de dados para teste/)).toBeInTheDocument()
+  })
+})
+
+describe('CartaoEstado com a classe do modelo', () => {
+  const resultado = (prediction: 'sob_efeito' | 'sem_efeito') => ({
+    rodada_id: 'r1', t_ms: 54_000, sessao: 's', attempt_id: null, status: 'classificado', prediction,
+    prob_sem_efeito: 0.2, prob_sob_efeito: 0.8, detalhe: '', origem: 'marcado' as const,
+  })
+  it('sob efeito mostra o alerta no lugar da estimativa', () => {
+    render(<CartaoEstado estado="recuperando" segundosNoEstado={3} temDados modelo={resultado('sob_efeito')} />)
     expect(screen.getByRole('heading', { name: 'Sob efeito.' })).toBeInTheDocument()
     expect(screen.getByText('Alerta de detecção.')).toBeInTheDocument()
-    expect(screen.getByText('80,0%')).toBeInTheDocument()
-    expect(screen.getByText(/sopro que terminou em 0:45/)).toBeInTheDocument()
+    expect(screen.queryByText(/estimativa da tela/i)).not.toBeInTheDocument()
+    expect(screen.getByText(/sob efeito 80,0% · sem efeito 20,0%/)).toBeInTheDocument()
   })
-
-  it('sem modelo não inventa classe nem alerta', () => {
-    render(<ResultadoAoVivo resultados={[r(null)]} />)
-    expect(screen.getByRole('heading', { name: 'Sem modelo.' })).toBeInTheDocument()
-    expect(screen.queryByText('Alerta de detecção.')).toBeNull()
+  it('sem efeito não mostra alerta', () => {
+    render(<CartaoEstado estado="ambiente" segundosNoEstado={3} temDados modelo={resultado('sem_efeito')} />)
+    expect(screen.getByRole('heading', { name: 'Sem efeito.' })).toBeInTheDocument()
+    expect(screen.queryByText('Alerta de detecção.')).not.toBeInTheDocument()
   })
 })

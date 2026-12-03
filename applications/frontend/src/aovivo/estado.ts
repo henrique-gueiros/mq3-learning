@@ -137,7 +137,7 @@ function comEvento(e: EstadoAoVivo, ev: Evento): EstadoAoVivo {
   }
   if (e.eventos.some((x) => x.tipo === ev.tipo && x.t_ms === ev.t_ms)) return e
   const eventos = [...e.eventos, ev]
-  if (ev.tipo === 'sopro_inicio') return { ...e, eventos, aviso: avisar(e, 'Sopro marcado na ponte', 'marcacao') }
+  if (ev.tipo === 'sopro_inicio') return { ...e, eventos, aviso: avisar(e, 'Sopro marcado', 'marcacao') }
   if (ev.tipo === 'rodada_fim') return { ...e, eventos, aviso: avisar(e, 'Rodada encerrada', 'rodada') }
   return { ...e, eventos }
 }
@@ -151,8 +151,8 @@ function comResultado(e: EstadoAoVivo, r: Resultado): EstadoAoVivo {
   if (r.origem === 'continuo' && !r.alerta) return { ...e, resultadosPorRodada }
   const aviso =
     r.prediction === 'sob_efeito'
-      ? avisar(e, 'Alerta: o modelo classificou o sopro como sob efeito', 'alerta')
-      : avisar(e, r.prediction === 'sem_efeito' ? 'Modelo: sem efeito' : 'Modelo: sem classificação', 'resultado')
+      ? avisar(e, 'Alerta: o modelo indica que a pessoa bebeu (sob efeito).', 'alerta')
+      : avisar(e, r.prediction === 'sem_efeito' ? 'Modelo: sem efeito, não indica bebida.' : 'Modelo: sem classificação.', 'resultado')
   return { ...e, resultadosPorRodada, aviso }
 }
 

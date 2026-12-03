@@ -18,6 +18,7 @@ from typing import Any, Callable
 
 log = logging.getLogger("mq3mqtt.alerta")
 
+PLACA_DEMO = "demonstracao"
 API = "https://api.telegram.org/bot{token}/sendMessage"
 
 
@@ -30,9 +31,14 @@ def _porcentagem(valor: Any) -> str:
 def texto_do_alerta(placa: str, resultado: dict[str, Any]) -> str:
     """Mensagem enviada ao Telegram para um resultado ``sob_efeito``."""
     segundos = int(resultado.get("t_ms", 0)) // 1000
+    # a tela publica o streaming de teste com esta placa (frontend/src/aovivo/demo.ts)
+    if placa == PLACA_DEMO:
+        cabecalho = "Sopro Seguro — alerta do streaming de teste (dados de teste, não é uma placa real)\n"
+    else:
+        cabecalho = f"Sopro Seguro — alerta da placa {placa}\n"
     return (
-        f"Sopro Seguro — alerta da placa {placa}\n"
-        f"O modelo classificou o sopro que terminou em {segundos // 60}:{segundos % 60:02d} "
+        cabecalho
+        + f"O modelo classificou o sopro que terminou em {segundos // 60}:{segundos % 60:02d} "
         f"como sob efeito (probabilidade {_porcentagem(resultado.get('prob_sob_efeito'))}).\n"
         "Significa que a pessoa bebeu, nas condições do experimento; não é medida de concentração."
     )

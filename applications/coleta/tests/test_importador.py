@@ -106,3 +106,32 @@ def test_le_csv_no_formato_de_11_colunas(tmp_path):
     )
     leituras = ler_csv_sessao(caminho)
     assert [(l.mq3_raw, l.humidity_pct) for l in leituras] == [(922, 48.1)]
+
+
+@pytest.mark.integracao
+def test_sopro_sem_alcool_tem_caso_proprio_na_tela(pg, tmp_path):
+    """No attempts.csv a condição continua clean (rótulo de ML); na tela o caso é clean_breath."""
+    attempts = _attempts(tmp_path, "a1,s.csv,p01,clean,20,,,")
+    importar(pg, _sessao(tmp_path), "clean_breath", "p01", "placa01", attempts)
+    assert pg.execute("select caso from rodadas").fetchone() == ("clean_breath",)
+
+
+@pytest.mark.integracao
+def test_sopro_sem_alcool_aceita_rotulo_sem_efeito(pg, tmp_path):
+    attempts = _attempts(tmp_path, "a1,s.csv,p01,sem_efeito,20,,,")
+    importar(pg, _sessao(tmp_path), "clean_breath", "p01", "placa01", attempts)
+    assert pg.execute("select caso from rodadas").fetchone() == ("clean_breath",)
+
+
+@pytest.mark.integracao
+def test_sopro_sem_alcool_recusa_bebida(pg, tmp_path):
+    attempts = _attempts(tmp_path, "a1,s.csv,p01,drink,20,,,")
+    with pytest.raises(ValueError):
+        importar(pg, _sessao(tmp_path), "clean_breath", "p01", "placa01", attempts)
+
+
+def test_caso_da_tela_nao_vale_fora_do_importador():
+    from coleta.casos import validar_caso
+
+    with pytest.raises(ValueError, match="caso desconhecido"):
+        validar_caso("clean_breath")

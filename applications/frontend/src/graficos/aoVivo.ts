@@ -3,11 +3,13 @@
  * gráficos empilhados (escalas diferentes não dividem eixo), com o mesmo tempo.
  *
  * Em cada um: a linha da leitura, a linha tracejada da base do ambiente, os trechos
- * em que o detector viu sopro (faixa cheia) ou recuperação (faixa clara) e os
- * sopros marcados à mão na ponte (contorno tracejado).
+ * em que a estimativa da tela viu sopro (rosa) ou recuperação (âmbar), que não
+ * dizem nada sobre álcool, os sopros marcados (contorno tracejado) e, quando o modelo
+ * responde, a classe dele sobre o sopro (vermelho sob efeito, verde sem efeito).
  */
 
 import type { Base, EstadoSopro } from '../aovivo/detector'
+import type { ClasseNoGrafico } from '../aovivo/destaque'
 import type { Trecho } from '../aovivo/estado'
 import type { Janela } from '../aovivo/janelas'
 import type { Leitura } from '../aovivo/mensagens'
@@ -26,6 +28,9 @@ export interface CoresGrafico {
   linhaSerie: string
   sopro: string
   recuperando: string
+  /** Classe do modelo sobre o sopro. */
+  sobEfeito?: string
+  semEfeito?: string
   fonte: string
   fonteMono: string
   /** Meio neutro das escalas divergentes (heatmap). */
@@ -79,7 +84,8 @@ function comAlfa(hex: string, alfa: number): string {
   return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, ${alfa})`
 }
 
-const ALFA_ESTADO: Partial<Record<EstadoSopro, number>> = { sopro: 0.16, recuperando: 0.07 }
+const ALFA_ESTADO: Partial<Record<EstadoSopro, number>> = { sopro: 0.16, recuperando: 0.12 }
+const ALFA_CLASSE = 0.22
 
 /** Monta as opções do ECharts do gráfico ao vivo a partir do estado da tela. */
 export function opcoesAoVivo({
@@ -87,6 +93,7 @@ export function opcoesAoVivo({
   base,
   trechos,
   marcadas,
+  classes = [],
   cores,
   animar = true,
 }: {
@@ -94,6 +101,8 @@ export function opcoesAoVivo({
   base: Base | null
   trechos: Trecho[]
   marcadas: Janela[]
+  /** Classe do modelo por sopro (`classesNoGrafico`). */
+  classes?: ClasseNoGrafico[]
   cores: CoresGrafico
   animar?: boolean
 }): OpcoesGrafico {
@@ -144,8 +153,8 @@ export function opcoesAoVivo({
     splitLine: { lineStyle: { color: cores.linha } },
   }))
 
-  const faixa = (inicio_ms: number, fim_ms: number, estilo: Marca): [Marca, Marca] => [
-    { xAxis: segundos(inicio_ms), itemStyle: estilo },
+  const faixa = (inicio_ms: number, fim_ms: number, estilo: Marca, rotulo?: Marca): [Marca, Marca] => [
+    { xAxis: segundos(inicio_ms), itemStyle: estilo, ...(rotulo ? { label: rotulo } : {}) },
     { xAxis: segundos(fim_ms) },
   ]
 
@@ -199,7 +208,33 @@ export function opcoesAoVivo({
         ),
       },
     }
-    return [linha, estados, marcadasSerie]
+    const classesSerie: Serie = {
+      id: `classes-${i}`,
+      type: 'line',
+      xAxisIndex: i,
+      yAxisIndex: i,
+      data: [],
+      silent: true,
+      markArea: {
+        silent: true,
+        data: classes.map((c) => {
+          const cor = (c.classe === 'sob_efeito' ? cores.sobEfeito : cores.semEfeito) ?? cores.corpo
+          return faixa(c.inicio_ms, c.fim_ms, {
+            color: comAlfa(cor, ALFA_CLASSE),
+            borderColor: cor,
+            borderWidth: 1,
+          }, i === 0 ? {
+            show: true,
+            position: 'insideTop',
+            color: cores.tinta,
+            fontFamily: cores.fonte,
+            fontSize: 11,
+            formatter: c.classe === 'sob_efeito' ? 'sob efeito' : 'sem efeito',
+          } : undefined)
+        }),
+      },
+    }
+    return [linha, estados, marcadasSerie, classesSerie]
   })
 
   return {

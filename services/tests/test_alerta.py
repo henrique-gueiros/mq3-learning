@@ -89,3 +89,10 @@ def test_depois_de_uma_falha_o_reenvio_alerta():
     alertador.ao_receber("mq3/placa01/resultado", _corpo())
     alertador.ao_receber("mq3/placa01/resultado", _corpo())
     assert len(enviados) == 1
+
+
+def test_texto_do_streaming_de_teste_avisa_que_nao_e_placa_real():
+    texto = texto_do_alerta("demonstracao", RESULTADO)
+    assert "streaming de teste" in texto
+    assert "não é uma placa real" in texto
+    assert "streaming" not in texto_do_alerta("placa01", RESULTADO)

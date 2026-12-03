@@ -1,10 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { useFiltrosDaUrl } from './analise/filtros'
 import { Aviso } from './aovivo/componentes/Aviso'
+import { ControleDemo } from './aovivo/componentes/ControleDemo'
 import { PainelAoVivo } from './aovivo/componentes/PainelAoVivo'
 import { SeloAoVivo } from './aovivo/componentes/SeloAoVivo'
 import { descricaoAoVivo } from './aovivo/descricao'
 import { useAoVivo } from './aovivo/useAoVivo'
+import { useDemonstracao } from './aovivo/useDemonstracao'
 import { Cabecalho } from './layout/Cabecalho'
 import { LimiteDeErro } from './layout/LimiteDeErro'
 import { Secao } from './layout/Secao'
@@ -15,7 +17,8 @@ const Analise = lazy(() => import('./analise/Analise'))
 const DesignSystem = lazy(() => import('./paginas/DesignSystem').then((m) => ({ default: m.DesignSystem })))
 
 function TelaPrincipal() {
-  const { estado, conexao } = useAoVivo()
+  const { estado, conexao, injetar, publicar } = useAoVivo()
+  const demo = useDemonstracao(injetar, publicar)
   const [filtros, mudarFiltros] = useFiltrosDaUrl()
   return (
     <>
@@ -27,6 +30,7 @@ function TelaPrincipal() {
           titulo="Ao vivo."
           descricao={descricaoAoVivo(conexao, estado.leituras.length > 0)}
         >
+          <ControleDemo demo={demo} />
           <PainelAoVivo estado={estado} />
         </Secao>
         <LimiteDeErro mensagem="A análise não carregou. O ao vivo continua funcionando.">

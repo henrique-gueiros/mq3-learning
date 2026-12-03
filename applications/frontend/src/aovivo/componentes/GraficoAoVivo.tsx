@@ -3,10 +3,10 @@ import { AxisPointerComponent, GridComponent, MarkAreaComponent, MarkLineCompone
 import * as echarts from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import ReactEChartsCore from 'echarts-for-react/lib/core'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { opcoesAoVivo } from '../../graficos/aoVivo'
-import { coresDoTema, semMovimento } from '../../graficos/temaEcharts'
-import { useTema } from '../../tema/TemaProvider'
+import { semMovimento, useCoresDoTema } from '../../graficos/temaEcharts'
+import type { ClasseNoGrafico } from '../destaque'
 import type { Base } from '../detector'
 import type { Trecho } from '../estado'
 import type { Janela } from '../janelas'
@@ -20,21 +20,20 @@ export function GraficoAoVivo({
   base,
   trechos,
   marcadas,
+  classes,
   corDaRodada,
 }: {
   leituras: Leitura[]
   base: Base | null
   trechos: Trecho[]
   marcadas: Janela[]
+  classes: ClasseNoGrafico[]
   corDaRodada?: string
 }) {
-  const { tema } = useTema()
-  // os tokens são lidos do CSS depois que o tema foi aplicado no <html> (efeito roda após o commit)
-  const [cores, setCores] = useState(() => coresDoTema(corDaRodada))
-  useEffect(() => setCores(coresDoTema(corDaRodada)), [tema, corDaRodada])
+  const cores = useCoresDoTema(corDaRodada)
   const opcoes = useMemo(
-    () => opcoesAoVivo({ leituras, base, trechos, marcadas, cores, animar: !semMovimento() }),
-    [leituras, base, trechos, marcadas, cores],
+    () => opcoesAoVivo({ leituras, base, trechos, marcadas, classes, cores, animar: !semMovimento() }),
+    [leituras, base, trechos, marcadas, classes, cores],
   )
   return (
     <div className="grafico-aovivo" role="img" aria-label="Gráfico ao vivo de PPM, MQ-135 e umidade nos últimos 3 minutos">

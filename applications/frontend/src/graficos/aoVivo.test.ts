@@ -5,6 +5,7 @@ import { JANELA_GRAFICO_S, opcoesAoVivo, type CoresGrafico } from './aoVivo'
 const cores: CoresGrafico = {
   tinta: '#eee', corpo: '#aaa', mudo: '#888', linha: '#222', cartao: '#0a0a0a',
   linhaSerie: '#3987e5', sopro: '#ff0080', recuperando: '#f5a623', fonte: 'Geist', fonteMono: 'Geist Mono',
+  sobEfeito: '#e5484d', semEfeito: '#45dec5',
 }
 
 const leituras = (n: number): Leitura[] =>
@@ -71,5 +72,18 @@ describe('opcoesAoVivo', () => {
     l[1] = { ...l[1], humidity_pct: null }
     const o = opcoesAoVivo({ leituras: l, base, trechos: [], marcadas: [], cores })
     expect(o.series.find((s) => s.name === 'Umidade')!.data[1]).toEqual([1, null])
+  })
+
+  it('pinta a classe do modelo sobre o sopro, com rótulo só no primeiro gráfico', () => {
+    const classes = [
+      { inicio_ms: 3000, fim_ms: 6000, classe: 'sem_efeito' as const },
+      { inicio_ms: 10000, fim_ms: 14000, classe: 'sob_efeito' as const },
+    ]
+    const o = opcoesAoVivo({ leituras: leituras(20), base, trechos: [], marcadas: [], classes, cores })
+    const [ppm, , umid] = ['classes-0', 'classes-1', 'classes-2'].map((id) => o.series.find((s) => s.id === id)!)
+    expect(ppm.markArea!.data).toHaveLength(2)
+    expect(ppm.markArea!.data[1][0]).toMatchObject({ xAxis: 10, itemStyle: { borderColor: '#e5484d' }, label: { formatter: 'sob efeito' } })
+    expect(ppm.markArea!.data[0][0]).toMatchObject({ itemStyle: { borderColor: '#45dec5' }, label: { formatter: 'sem efeito' } })
+    expect(umid.markArea!.data[0][0]).not.toHaveProperty('label')
   })
 })

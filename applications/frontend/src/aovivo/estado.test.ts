@@ -68,7 +68,7 @@ describe('estado ao vivo', () => {
     e = aplicar([leitura(30, { humidity_pct: 72, mq135_raw: 560 }), leitura(31, { humidity_pct: 72, mq135_raw: 560 })], e)
     expect(e.aviso?.texto).toBe('Sopro detectado')
     e = aplicar([{ placa: 'placa01', tipo: 'eventos', dados: { rodada_id: 'r1', tipo: 'sopro_inicio', t_ms: 31000 } }], e)
-    expect(e.aviso?.texto).toBe('Sopro marcado na ponte')
+    expect(e.aviso?.texto).toBe('Sopro marcado')
     e = aplicar([{ placa: 'placa01', tipo: 'eventos', dados: { rodada_id: 'r1', tipo: 'rodada_fim', t_ms: 40000 } }], e)
     expect(e.aviso?.texto).toBe('Rodada encerrada')
     expect(e.eventos).toHaveLength(2)
@@ -163,12 +163,12 @@ describe('estado ao vivo', () => {
     it('guarda o resultado da rodada e alerta quando é sob_efeito', () => {
       const e = aplicar([leitura(1), resultado('sob_efeito')])
       expect(e.resultadosPorRodada.r1).toHaveLength(1)
-      expect(e.aviso).toMatchObject({ tipo: 'alerta', texto: 'Alerta: o modelo classificou o sopro como sob efeito' })
+      expect(e.aviso).toMatchObject({ tipo: 'alerta', texto: 'Alerta: o modelo indica que a pessoa bebeu (sob efeito).' })
     })
 
     it('sem_efeito e sem_modelo só avisam, sem alerta', () => {
-      expect(aplicar([leitura(1), resultado('sem_efeito')]).aviso).toMatchObject({ tipo: 'resultado', texto: 'Modelo: sem efeito' })
-      expect(aplicar([leitura(1), resultado(null)]).aviso).toMatchObject({ tipo: 'resultado', texto: 'Modelo: sem classificação' })
+      expect(aplicar([leitura(1), resultado('sem_efeito')]).aviso).toMatchObject({ tipo: 'resultado', texto: 'Modelo: sem efeito, não indica bebida.' })
+      expect(aplicar([leitura(1), resultado(null)]).aviso).toMatchObject({ tipo: 'resultado', texto: 'Modelo: sem classificação.' })
     })
 
     it('resultado repetido não duplica nem avisa de novo', () => {

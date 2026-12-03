@@ -136,6 +136,14 @@
 .aovivo-amostra.faixa-recuperando {
   background: color-mix(in srgb, var(--ambar) 18%, transparent);
 }
+.aovivo-amostra.faixa-sob {
+  background: color-mix(in srgb, var(--vermelho) 30%, transparent);
+  border: 1px solid var(--vermelho);
+}
+.aovivo-amostra.faixa-sem {
+  background: color-mix(in srgb, var(--verde) 30%, transparent);
+  border: 1px solid var(--verde);
+}
 .aovivo-amostra.contorno {
   border: 1px dashed var(--corpo);
 }
@@ -162,7 +170,7 @@
 
 @media (max-width: 860px) {
   .aovivo-grade {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .aovivo-numeros {
     grid-template-rows: none;
@@ -225,40 +233,79 @@
   background: var(--verde);
 }
 
-/* Classe do modelo de ML para o último sopro (mq3/<placa>/resultado) */
+/* Último resultado do modelo de ML: linha curta; o destaque fica no CartaoEstado */
 .aovivo-modelo {
   grid-column: 1 / -1;
   display: flex;
-  flex-direction: column;
-  gap: var(--e-2);
-  padding: var(--e-6);
-  border-radius: var(--raio-xl);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--e-1) var(--e-4);
+  margin: 0;
+  padding: var(--e-3) var(--e-4);
+  border-radius: var(--raio-md);
   background: var(--cartao);
-  box-shadow: var(--sombra-2);
+  box-shadow: var(--anel);
 }
-.aovivo-modelo[data-classe='sob_efeito'] {
-  box-shadow: var(--sombra-2), inset 3px 0 0 var(--vermelho);
+.aovivo-modelo-ponto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--e-2);
+  border-radius: 50%;
+  background: var(--ambar);
 }
-.aovivo-modelo[data-classe='sem_efeito'] {
-  box-shadow: var(--sombra-2), inset 3px 0 0 var(--verde);
+.aovivo-modelo[data-classe='sob_efeito'] .aovivo-modelo-ponto {
+  background: var(--vermelho);
 }
-.aovivo-modelo[data-classe='atencao'] {
-  box-shadow: var(--sombra-2), inset 3px 0 0 var(--ambar);
+.aovivo-modelo[data-classe='sem_efeito'] .aovivo-modelo-ponto {
+  background: var(--verde);
 }
-.aovivo-modelo .corpo-sm {
-  max-width: 62ch;
+
+/* Demonstração sem placa */
+.aovivo-demo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-4);
+  margin-bottom: var(--e-6);
+  padding: var(--e-4);
+  border-radius: var(--raio-md);
+  box-shadow: var(--anel);
 }
-.aovivo-modelo-alerta {
-  font-size: 13px;
+.aovivo-demo .corpo-sm {
+  margin-top: var(--e-1);
+  font-variant-numeric: tabular-nums;
+}
+.aovivo-demo-botao {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 var(--e-4);
+  border: 0;
+  border-radius: var(--raio-pilula);
+  background: var(--primaria);
+  color: var(--sobre-primaria);
+  font-size: 14px;
   font-weight: 500;
+  cursor: pointer;
+  transition: opacity var(--rapido) var(--sair);
+}
+.aovivo-demo-botao:hover {
+  opacity: 0.86;
+}
+@media (max-width: 600px) {
+  .aovivo-demo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Classe do modelo no card principal */
+.estado-alerta {
+  font-size: 14px;
+  font-weight: 600;
   letter-spacing: -0.14px;
   color: var(--vermelho);
 }
-.aovivo-modelo-probs {
-  display: flex;
-  gap: var(--e-8);
-  margin: var(--e-2) 0 0;
-}
-.aovivo-modelo-probs dd {
-  margin: 0;
+.estado[data-estado='modelo-sob_efeito'] {
+  box-shadow: var(--sombra-4), 0 0 0 1px var(--vermelho);
 }

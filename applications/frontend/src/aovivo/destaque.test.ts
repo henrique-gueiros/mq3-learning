@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import { DESTAQUE_MS, classesNoGrafico, resultadoEmDestaque } from './destaque'
+import type { Resultado } from './mensagens'
+
+const r = (t_ms: number, extra: Partial<Resultado> = {}): Resultado => ({
+  rodada_id: 'r1', t_ms, sessao: 's', attempt_id: null, status: 'classificado', prediction: 'sob_efeito',
+  prob_sem_efeito: 0.2, prob_sob_efeito: 0.8, detalhe: '', origem: 'marcado', ...extra,
+})
+
+describe('resultadoEmDestaque', () => {
+  it('sem resultado fica a estimativa da tela', () => {
+    expect(resultadoEmDestaque([], 10_000, 'ambiente')).toBeNull()
+  })
+  it('mostra o último resultado enquanto é recente', () => {
+    const ultimo = r(54_000)
+    expect(resultadoEmDestaque([r(19_000), ultimo], 84_000, 'recuperando')).toBe(ultimo)
+  })
+  it('some depois do tempo de destaque', () => {
+    expect(resultadoEmDestaque([r(19_000)], 19_000 + DESTAQUE_MS + 1000, 'ambiente')).toBeNull()
+  })
+  it('um sopro novo tem prioridade', () => {
+    expect(resultadoEmDestaque([r(19_000)], 50_000, 'sopro')).toBeNull()
+  })
+  it('no modelo contínuo, só a janela com alerta', () => {
+    expect(resultadoEmDestaque([r(10_000, { origem: 'continuo', alerta: false })], 12_000, 'ambiente')).toBeNull()
+    const alerta = r(13_000, { origem: 'continuo', alerta: true })
+    expect(resultadoEmDestaque([alerta, r(16_000, { origem: 'continuo', alerta: false })], 17_000, 'ambiente')).toBe(alerta)
+  })
+})
+
+describe('classesNoGrafico', () => {
+  it('pinta a janela marcada com a classe do modelo', () => {
+    const marcadas = [{ inicio_ms: 15_000, fim_ms: 19_000 }, { inicio_ms: 50_000, fim_ms: 54_000 }]
+    expect(classesNoGrafico([r(19_000, { prediction: 'sem_efeito' }), r(54_000)], marcadas)).toEqual([
+      { inicio_ms: 15_000, fim_ms: 19_000, classe: 'sem_efeito' },
+      { inicio_ms: 50_000, fim_ms: 54_000, classe: 'sob_efeito' },
+    ])
+  })
+  it('sem classe (sem modelo) não marca', () => {
+    expect(classesNoGrafico([r(19_000, { status: 'sem_modelo', prediction: null })], [])).toEqual([])
+  })
+  it('no contínuo, só a janela do alerta', () => {
+    expect(classesNoGrafico([r(9_000, { origem: 'continuo', alerta: false }), r(12_000, { origem: 'continuo', alerta: true })], [])).toEqual([
+      { inicio_ms: 10_000, fim_ms: 12_000, classe: 'sob_efeito' },
+    ])
+  })
+})
