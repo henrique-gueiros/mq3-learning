@@ -5,3 +5,14 @@
 .DS_Store
 __pycache__/
 node_modules/
+.venv/
+.pytest_cache/
+.pio/
+# Cópias do Finder
+* 2
+* 2.*
+# Saídas de compilação do LaTeX
+*.aux
+*.log
+*.blg
+*.dvi

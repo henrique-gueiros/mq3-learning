@@ -33,3 +33,6 @@ models/*
 .DS_Store
 .vscode/
 .idea/
+
+# Backups locais dos dados (não versionados)
+data/backups/

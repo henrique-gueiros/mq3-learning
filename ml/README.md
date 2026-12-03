@@ -212,7 +212,7 @@ Teste único nos quatro arquivos que o treino não viu (`clean_6`, `drink_4`, `p
 
 A média 0,975 da floresta sem peso com limiar em `reports/variacoes_sem_logistica.md` é outra medida: cada arquivo é testado por um modelo treinado nos outros onze. Quando o perfume fica de fora, o treino ainda vê `clean_6` e os outros drinks. O arquivo servido não vê nenhum desses quatro. O limiar escolhido nesse treino ficou em 0,51, e o perfume do teste continua acima dele.
 
-Na repetição ao vivo de `esp32-esp8266/leituras.csv` sem sopro marcado (26/11, placa `so-placa`), as janelas de 15 s a 33 s saíram `sem_efeito`. Da janela de 36,8 s em diante, inclusive o trecho com `alcool=1` a partir de 152 s, a classe foi `sob_efeito` (probabilidade 0,98–1,00 no álcool no ar). O alerta disparou na terceira janela seguida.
+Na repetição ao vivo de `ml/data/placa/leituras.csv` sem sopro marcado (26/11, placa `so-placa`), as janelas de 15 s a 33 s saíram `sem_efeito`. Da janela de 36,8 s em diante, inclusive o trecho com `alcool=1` a partir de 152 s, a classe foi `sob_efeito` (probabilidade 0,98–1,00 no álcool no ar). O alerta disparou na terceira janela seguida.
 
 ### MLflow
 

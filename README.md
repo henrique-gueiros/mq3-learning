@@ -77,11 +77,11 @@ Com o ambiente do ML ativo (`source ml/.venv/bin/activate`) e, quando pedido, o 
 | Testes do front | `cd applications/frontend && npm test` |
 | Firmware (compilar) | `cd esp32-esp8266 && pio run` |
 | Firmware (testes de PC) | `cd esp32-esp8266 && pio test -e native` |
-| Simulador → resultado | Com Compose no ar: de `applications/`, `python -m coleta.simulador ../esp32-esp8266/leituras.csv --caso clean --participante p00 --sopros 30 --intervalo 0.2`; em outro terminal `mosquitto_sub -h ::1 -t 'mq3/+/resultado' -v` |
+| Simulador → resultado | Com Compose no ar: de `applications/`, `python -m coleta.simulador ../ml/data/placa/leituras.csv --caso clean --participante p00 --sopros 30 --intervalo 0.2`; em outro terminal `mosquitto_sub -h ::1 -t 'mq3/+/resultado' -v` |
 | Tela | http://localhost:8080 |
 | Alerta | `docker compose logs alerta` (Telegram só com `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID` no `.env`) |
 | DAG e MLflow | Airflow em http://localhost:8088 (senha: `docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt`); dispare `dataset_para_treino`. Runs em http://localhost:5050. Sem rodada no banco: copie o lote para `ml/data/raw/sessions/` (como em `applications/dados/lote-2026-11.csv`) e rode `cd ml && MLFLOW_TRACKING_URI=http://localhost:5050 python -m src.cli all --group-by session_file` |
-| Modelo contínuo (sem placa) | De `applications/`, `python -m coleta.simulador ../esp32-esp8266/leituras.csv --caso clean --participante p00 --intervalo 0.2 --placa so-placa` (**sem** `--sopros`); `mosquitto_sub -h ::1 -t 'mq3/so-placa/resultado' -v` mostra uma janela a cada 3 s com `"origem": "continuo"` |
+| Modelo contínuo (sem placa) | De `applications/`, `python -m coleta.simulador ../ml/data/placa/leituras.csv --caso clean --participante p00 --intervalo 0.2 --placa so-placa` (**sem** `--sopros`); `mosquitto_sub -h ::1 -t 'mq3/so-placa/resultado' -v` mostra uma janela a cada 3 s com `"origem": "continuo"` |
 | IPv6 | `mosquitto_sub -h ::1 -t 'mq3/+/leituras' -v` (broker escuta em `[::]:1883`) |
 | Placa | Copie `esp32-esp8266/include/segredos.exemplo.h` → `segredos.h`, grave Wi-Fi/broker/`PLACA`, `pio run -t upload`. A placa publica `rodada` e `leituras`; não grava CSV nem envia `eventos`. O modelo contínuo classifica as janelas; `docker compose logs model` mostra cada resultado. |
 
@@ -200,7 +200,7 @@ Sem a placa, o simulador republica um CSV que ela já gravou. `--sopros` são os
 
 ```bash
 source ../ml/.venv/bin/activate
-python -m coleta.simulador ../esp32-esp8266/leituras.csv --caso clean --participante p00 --sopros 30 --intervalo 0.2
+python -m coleta.simulador ../ml/data/placa/leituras.csv --caso clean --participante p00 --sopros 30 --intervalo 0.2
 ```
 
 Troque o CSV e os segundos pelos do teste de vocês. Os tópicos estão em `ARCHITECTURE.md`.
@@ -210,10 +210,11 @@ Troque o CSV e os segundos pelos do teste de vocês. Os tópicos estão em `ARCH
 | Pasta | Função |
 | --- | --- |
 | `esp32-esp8266/` | ESP32 (FreeRTOS): Wi-Fi/MQTT ao vivo, sem CSV e sem botão. |
-| `ml/` | Validação, recorte, treino, EDA e previsão nos arquivos. |
+| `ml/` | Validação, recorte, treino, EDA e previsão nos arquivos. Os CSVs da placa ficam em `ml/data/placa/`. |
 | `services/` | Servidor do modelo (ao vivo + HTTP) e alerta Telegram. |
 | `applications/` | Ponte serial, ingestor, simulador, API e tela React. |
-| `docs/` | Requisitos das disciplinas e o PDF de decisões. |
+| `docs/` | Requisitos das disciplinas, PDF de decisões, relatório SBC (`relatorio/`), entregas (`entregas/`), apresentação e site. |
+| `schematics/` | Esquemático e foto da montagem. |
 | `AGENTS.md` | Regras para quem continua o projeto. |
 
 O PDF em `docs/decisoes_projeto_ml.pdf` está velho nas classes. Vale a tabela do começo deste arquivo.

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" font-family="Inter, Helvetica, Arial, sans-serif">
+<rect width="1600" height="560" fill="#000"/>
+<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#007cf0"/><stop offset="1" stop-color="#00dfd8"/></linearGradient>
+<marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#3291ff"/></marker></defs>
+<text x="80" y="80" fill="#ededed" font-size="40" font-weight="600">Sopro Seguro — da placa ao alerta</text>
+<rect x="80" y="100" width="300" height="4" fill="url(#g)"/>
+<g font-size="22">
+<rect x="80" y="170" width="300" height="250" rx="16" fill="#0a0a0a" stroke="#3d3d3d"/>
+<text x="110" y="220" fill="#ededed" font-size="30" font-weight="600">1 · Placa</text>
+<text x="110" y="265" fill="#a1a1a1">ESP32 (FreeRTOS)</text><text x="110" y="300" fill="#a1a1a1">MQ-3 · álcool</text><text x="110" y="335" fill="#a1a1a1">MQ-135 · gases</text><text x="110" y="370" fill="#a1a1a1">DHT11 · umidade</text><text x="110" y="400" fill="#8f8f8f" font-size="18">~1 leitura por segundo</text>
+<rect x="460" y="170" width="300" height="250" rx="16" fill="#0a0a0a" stroke="#3d3d3d"/>
+<text x="490" y="220" fill="#ededed" font-size="30" font-weight="600">2 · MQTT</text>
+<text x="490" y="265" fill="#a1a1a1">Wi-Fi → Mosquitto</text><text x="490" y="300" fill="#a1a1a1">ingestor → PostgreSQL</text><text x="490" y="335" fill="#a1a1a1">Airflow prepara</text><text x="490" y="370" fill="#a1a1a1">o dataset</text>
+<rect x="840" y="170" width="300" height="250" rx="16" fill="#0a0a0a" stroke="#3d3d3d"/>
+<text x="870" y="220" fill="#ededed" font-size="30" font-weight="600">3 · Modelo</text>
+<text x="870" y="265" fill="#a1a1a1">curva do sopro nos</text><text x="870" y="300" fill="#a1a1a1">3 sensores</text><text x="870" y="335" fill="#a1a1a1">Random Forest</text><text x="870" y="370" fill="#a1a1a1">MLflow registra treinos</text>
+<rect x="1220" y="170" width="300" height="250" rx="16" fill="#0a0a0a" stroke="#3d3d3d"/>
+<text x="1250" y="220" fill="#ededed" font-size="30" font-weight="600">4 · Tela</text>
+<text x="1250" y="265" fill="#a1a1a1">React, ao vivo</text><text x="1250" y="300" fill="#a1a1a1">PPM · MQ-135 · umidade</text>
+<rect x="1250" y="325" width="150" height="34" rx="17" fill="#3c0d0e"/><text x="1265" y="349" fill="#ff5c5c" font-size="19">sob_efeito</text>
+<rect x="1250" y="368" width="150" height="34" rx="17" fill="#0a2a4d"/><text x="1265" y="392" fill="#45dec5" font-size="19">sem_efeito</text>
+</g>
+<g stroke="#3291ff" stroke-width="4" marker-end="url(#a)"><line x1="385" y1="295" x2="452" y2="295"/><line x1="765" y1="295" x2="832" y2="295"/><line x1="1145" y1="295" x2="1212" y2="295"/></g>
+<text x="80" y="500" fill="#8f8f8f" font-size="20">Protótipo acadêmico · não mede mg/L · não é etilômetro · Grupo 15 · CESAR School</text>
+</svg>

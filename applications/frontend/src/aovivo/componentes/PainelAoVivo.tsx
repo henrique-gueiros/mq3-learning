@@ -28,7 +28,7 @@ export function PainelAoVivo({ estado }: { estado: EstadoAoVivo }) {
             <code className="mono">applications/</code>:
           </p>
           <pre className="mono codigo">
-            python -m coleta.simulador ../esp32-esp8266/leituras.csv --caso clean --participante p00 --sopros 20
+            python -m coleta.simulador ../ml/data/placa/leituras.csv --caso clean --participante p00 --sopros 20
           </pre>
         </div>
       </div>

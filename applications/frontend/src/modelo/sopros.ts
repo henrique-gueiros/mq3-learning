@@ -1,7 +1,7 @@
 /**
  * Três sopros de exemplo para a aba Modelo.
  *
- * Os números vêm dos CSVs da equipe em `esp32-esp8266/` (perfume, bebida e
+ * Os números vêm dos CSVs da equipe em `ml/data/placa/` (perfume, bebida e
  * ambiente). Cada recorte cobre os 15 s antes do sopro, o sopro e os 30 s
  * seguintes: a mesma janela de features do treino. Não entra em treino nem em teste.
  */

@@ -1,0 +1,79 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000;color:#ededed;font-family:Geist,Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding:0 0 64px}
+.w{max-width:1080px;margin:0 auto;padding:0 32px}
+.eyebrow{font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#8f8f8f;display:flex;align-items:center;gap:10px}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:#3291ff}
+h1{font-size:clamp(40px,6vw,72px);line-height:1.02;letter-spacing:-.045em;font-weight:700;margin:20px 0 22px}
+h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.035em;line-height:1.1;font-weight:650;margin:14px 0 16px}
+h3{font-size:18px;letter-spacing:-.01em;font-weight:600;margin-bottom:8px}
+p{color:#a1a1a1;font-size:16px;line-height:1.65}
+.lead{font-size:19px;color:#b5b5b5;max-width:680px}
+.g{color:#3291ff}
+.g2{color:#f5a623}
+.g3{color:#ff4d94}
+section{padding:72px 0;border-top:1px solid #1a1a1a}
+section:first-child{border-top:0}
+.hero{padding:88px 0 72px;position:relative;overflow:hidden}
+
+.grid{display:grid;gap:16px}
+.c2{grid-template-columns:repeat(2,1fr)}.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:760px){.c2,.c3,.c4{grid-template-columns:1fr}.split{grid-template-columns:1fr!important}}
+.card{background:#0a0a0a;border:1px solid #242424;border-radius:16px;padding:24px;box-shadow:0 1px 1px #00000040,0 8px 16px -4px #00000080}
+.card p{font-size:15px}
+.num{font-size:56px;font-weight:700;letter-spacing:-.05em;line-height:1}
+.mono{font-family:'Geist Mono',monospace}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:100px;padding:6px 12px;font-size:13px;font-family:'Geist Mono',monospace;border:1px solid #242424;background:#111;color:#ededed}
+.pill.r{background:#3c0d0e;color:#ff5c5c;border-color:#5a1517}.pill.v{background:#06302b;color:#45dec5;border-color:#0d4a42}.pill.a{background:#3a2604;color:#f5a623;border-color:#5a3c08}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:10px;font-weight:600;font-size:15px;text-decoration:none}
+.btn.p{background:#ededed;color:#0a0a0a}.btn.s{border:1px solid #3d3d3d;color:#ededed}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.photo{border-radius:20px;overflow:hidden;border:1px solid #242424;box-shadow:0 24px 48px -12px #000,0 0 0 1px #242424;background:#0a0a0a}
+.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.note{border:1px solid #5a3c08;background:#1a1203;border-radius:14px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start}
+.note p{color:#d9b56a;font-size:14px}
+.ico{width:20px;height:20px;stroke:#3291ff;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h3.t{display:flex;align-items:center;gap:10px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative}
+.flow .step{position:relative;padding:24px;border:1px solid #242424;background:#0a0a0a}
+.flow .step:first-child{border-radius:16px 0 0 16px}.flow .step:last-child{border-radius:0 16px 16px 0}
+.flow .step+.step{border-left:0}
+.flow .k{font-family:'Geist Mono',monospace;font-size:12px;color:#8f8f8f}
+@media(max-width:760px){.flow{grid-template-columns:1fr}.flow .step{border-radius:0!important;border-left:1px solid #242424!important}.flow .step+.step{border-top:0}}
+.bar{height:8px;border-radius:8px;background:#1a1a1a;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#007cf0,#00dfd8)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(max-width:760px){table{font-size:12px}th,td{padding:10px 8px!important}.w{padding:0 20px}h1{font-size:40px!important}}
+table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #242424;border-radius:16px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid #1a1a1a;color:#a1a1a1;vertical-align:top}
+th{color:#ededed;font-weight:600;background:#0a0a0a}
+tr:last-child td{border-bottom:0}
+td.us,th.us{background:#071a2b;color:#cfe6ff}
+.tl{position:relative;padding-left:28px}.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(#007cf0,#00dfd8)}
+.tl .it{position:relative;margin-bottom:20px}.tl .it:before{content:"";position:absolute;left:-26px;top:5px;width:12px;height:12px;border-radius:50%;background:#000;border:2px solid #00dfd8}
+.quote{font-size:24px;line-height:1.4;letter-spacing:-.02em;color:#ededed;border-left:3px solid #ff0080;padding-left:22px}
+.av{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;color:#000}
+.foot{margin-top:56px;padding-top:24px;border-top:1px solid #1a1a1a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.foot p{font-size:13px;color:#8f8f8f}
+</style></head><body><div class="w">
+<section class="hero"><h1>Beber e dirigir.<br><span class="g2">E o sensor que acusa perfume.</span></h1>
+<p class="lead">Dirigir depois de beber é um dos riscos mais graves no trânsito. Mas um detector que reage a qualquer álcool no ar acusaria quem só passou álcool em gel nas mãos.</p></section>
+<section><div class="eyebrow">O que a pesquisa da equipe mostrou</div><h2>O risco é comum, e quem está no carro sente.</h2>
+<div class="grid c3" style="margin-top:32px">
+<div class="card"><div class="num g2">82%</div><p style="margin-top:10px">já estiveram no carro com um motorista que tinha bebido</p></div>
+<div class="card"><div class="num g2">73%</div><p style="margin-top:10px">apontam o excesso de confiança do motorista como causa principal</p></div>
+<div class="card"><div class="num g2">4,8<span style="font-size:24px;color:#8f8f8f">/5</span></div><p style="margin-top:10px">nota média para a gravidade do problema</p></div>
+<div class="card"><div class="num">45%</div><p style="margin-top:10px">presenciam a situação com frequência ou muita frequência</p></div>
+<div class="card"><div class="num">82%</div><p style="margin-top:10px">acham que até pouco álcool já prejudica a direção</p></div>
+<div class="card"><div class="num">55%</div><p style="margin-top:10px">aceitariam um sistema no carro "dependendo de quais dados forem coletados"</p></div>
+</div><p style="margin-top:16px;font-size:13px;color:#8f8f8f">Fonte: pesquisa da equipe com usuários (22 respostas, 68% entre 18 e 22 anos), base da protopersona.</p></section>
+<section><div class="split"><div><div class="eyebrow">Por que um sensor não basta</div><h2>Álcool em gel dispara o MQ-3. <span style="color:#8f8f8f">A umidade não se mexe.</span></h2>
+<p>Nos primeiros testes (20/10), um copo com papel embebido em álcool em gel perto do MQ-3 fez as partes por milhão subirem de forma acentuada, enquanto umidade e temperatura ficaram praticamente paradas. O sopro, ao contrário, faz a umidade subir de repente.</p></div>
+<div class="card" style="padding:28px"><h3>Leitura de cada situação</h3>
+<div style="display:grid;gap:14px;margin-top:16px">
+<div><div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:13px">Álcool em gel perto do sensor</span><span class="pill v">sem_efeito</span></div><p style="font-size:14px">álcool ↑ · umidade —</p></div>
+<div><div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:13px">Perfume borrifado</span><span class="pill v">sem_efeito</span></div><p style="font-size:14px">gases ↑ · umidade —</p></div>
+<div><div style="display:flex;justify-content:space-between"><span class="mono" style="font-size:13px">Sopro de quem bebeu</span><span class="pill r">sob_efeito</span></div><p style="font-size:14px">álcool ↑ · gases ↑ · umidade ↑</p></div>
+</div></div></div></section>
+<section><div class="card" style="padding:40px;background:linear-gradient(135deg,#0a0a0a,#0b1622);border-color:#123"><div class="eyebrow">O problema que escolhemos</div><h2 style="margin-bottom:0">Decidir se a variação é compatível com o <span class="g">hálito de quem bebeu</span>, e não apenas detectar álcool no ar.</h2></div></section><div class="foot"><p>Sopro Seguro · CESAR School · 2026.2 · Grupo 15 em Projetos de Sistemas Embarcados · Grupo 1 em Projetos 6</p><p>Protótipo acadêmico · não mede mg/L · não é etilômetro</p></div></div></body></html>

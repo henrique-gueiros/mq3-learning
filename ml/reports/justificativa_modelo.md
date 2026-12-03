@@ -44,7 +44,7 @@ Regressão logística não entrou, porque não foi conteúdo da disciplina.
 
 ## 5. Análise de sensibilidade: dados de 05/11 (voltagem antiga)
 
-Avaliação só nos 12 arquivos de depois do ajuste, que representam a placa da demonstração (`meio_termo.csv`).
+Avaliação só nos 12 arquivos de depois do ajuste, que representam a placa da demonstração (`historico/meio_termo.csv`).
 
 | Treino | Recall bebida | Precisão bebida | Acurácia balanceada | Sessões com alerta | Alertas falsos em 4,3 h |
 | --- | ---: | ---: | ---: | ---: | ---: |

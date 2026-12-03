@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "docs/site/paginas"
+        ],
+        "createdAt": "2026-11-26T00:29:27.107Z",
+        "reason": "Claude: gradiente da marca é o elemento decorativo previsto em applications/frontend/src/styles/tokens.css (--grad-*), usado só em escala grande"
+      }
+    ]
+  }
+}

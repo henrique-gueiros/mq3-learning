@@ -39,7 +39,7 @@ Legenda:
 | Firmware testado na placa | 👥 compila e passa nos testes de PC; **nunca rodou no hardware** com a versão FreeRTOS | |
 | Repositório: README, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/` | ✅ estrutura e README com "Como testar cada coisa" | `README.md` |
 | GitHub: commits colaborativos | ⚠️ `1601b0b` e `8866871` têm `Co-authored-by: Cursor`, que o `AGENTS.md` proíbe; há cópias do Finder fora do Git na máquina local | |
-| `schematics/` | ⚠️ esquemático e foto existem; o arquivo `schematics/Relatorio de progresso` não tem extensão | |
+| `schematics/` | ✅ esquemático e foto; o diário de progresso foi para `docs/relatorio/diario-progresso.md` e o checkpoint para `docs/entregas/` | |
 | Relatório CSBC/ABNT2 em PDF (`Projeto_Embarcados_GrupoX.pdf`), até 03/12 | ❌ 👥 não está no repositório; IA só na revisão do texto, com declaração de uso | `docs/` |
 | Apresentação na Mostra (12/12) | 👥 | |
 
@@ -76,9 +76,9 @@ Legenda:
 
 | Arquivo | Usa as cópias? | Pode ir para o relatório? |
 | --- | --- | --- |
-| `grid_search_cinco_testes.*` | não | sim; é o mais sólido |
-| `grid_search_tres_sensores.*`, `grid_search_dados_novos.*` | só no "teste" | a validação cruzada sim; as seções "Teste nas 1.195 tentativas novas" não |
-| `grid_search_balanceado.pdf` | sim, em 86% da classe `sob_efeito` | não |
+| `historico/grid_search_cinco_testes.*` | não | sim; é o mais sólido |
+| `historico/grid_search_tres_sensores.*`, `historico/grid_search_dados_novos.*` | só no "teste" | a validação cruzada sim; as seções "Teste nas 1.195 tentativas novas" não |
+| `historico/grid_search_balanceado.pdf` | sim, em 86% da classe `sob_efeito` | não |
 | `experiment.csv`, `final.json`, `folds.csv`, `figuras/` | não | defasados; regerar com os três sensores |
 | `figuras_eda/` | não | sim |
 
