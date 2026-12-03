@@ -1,5 +1,5 @@
-/** Identificador dos três exemplos da aba. */
-export type IdSopro = 'perfume' | 'bebida' | 'ambiente'
+/** Identificador dos quatro exemplos da aba. */
+export type IdSopro = 'perfume' | 'bebida' | 'sopro_sem_alcool' | 'ambiente'
 
 /** Uma linha do CSV da coleta, só com o que o modelo lê e o que a tela mostra. */
 export interface LeituraDemo {

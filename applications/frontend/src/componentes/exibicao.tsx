@@ -57,8 +57,19 @@ export function Stat({
         {formatarNumero(mostrado, casas)}
         {unidade && valor != null && <span className="stat-unidade">{unidade}</span>}
       </span>
-      {variacao !== undefined && <span className="stat-variacao mono">{formatarVariacao(variacao)}</span>}
+      {variacao !== undefined && <Variacao valor={variacao} />}
     </div>
+  )
+}
+
+/** Variação em %: verde com ▲ quando sobe, vermelho com ▼ quando desce, neutra perto de zero. */
+function Variacao({ valor }: { valor: number | null }) {
+  const sentido = valor == null || Math.abs(valor) < 0.05 ? undefined : valor > 0 ? 'sobe' : 'desce'
+  return (
+    <span className="stat-variacao mono" data-sentido={sentido}>
+      {sentido && <span aria-hidden>{sentido === 'sobe' ? '▲ ' : '▼ '}</span>}
+      {formatarVariacao(valor)}
+    </span>
   )
 }
 

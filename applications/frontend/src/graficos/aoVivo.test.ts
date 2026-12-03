@@ -6,6 +6,7 @@ const cores: CoresGrafico = {
   tinta: '#eee', corpo: '#aaa', mudo: '#888', linha: '#222', cartao: '#0a0a0a',
   linhaSerie: '#3987e5', sopro: '#ff0080', recuperando: '#f5a623', fonte: 'Geist', fonteMono: 'Geist Mono',
   sobEfeito: '#e5484d', semEfeito: '#45dec5',
+  medidas: { ppm: '#a970ff', mq135: '#e8e8e8', umid: '#3291ff' },
 }
 
 const leituras = (n: number): Leitura[] =>
@@ -32,6 +33,12 @@ describe('opcoesAoVivo', () => {
     const curta = opcoesAoVivo({ leituras: leituras(10), base, trechos: [], marcadas: [], cores })
     expect(curta.xAxis[0].min).toBe(0)
     expect(curta.xAxis[0].max).toBe(JANELA_GRAFICO_S)
+  })
+
+  it('cada gráfico tem a sua cor de linha', () => {
+    const o = opcoesAoVivo({ leituras: leituras(5), base, trechos: [], marcadas: [], cores })
+    const linhas = o.series.filter((s) => s.type === 'line' && s.name)
+    expect(linhas.map((s) => (s.lineStyle as { color: string }).color)).toEqual(['#a970ff', '#e8e8e8', '#3291ff'])
   })
 
   it('linha tracejada da base em cada gráfico', () => {

@@ -49,10 +49,18 @@ Ainda não existe:
 - [x] Registro no MLflow (`ml/src/rastreio.py`), métricas por fold, F1 treino × validação, ROC/AUC e figuras (`ml/src/figuras.py`).
 - [x] Firmware com FreeRTOS (sensores + rede), Wi-Fi e MQTT no contrato da coleta — sem CSV e sem botão; **falta testar na placa**.
 
+## Decisão de 03/12/2026: enxaguante fora da coleta
+
+A equipe decidiu não coletar mais enxaguante (Listerine). Motivos:
+- o álcool que fica na boca depois do enxaguante é muito menor que o de quem bebeu;
+- um alarme falso por enxaguante se resolve com um novo sopro alguns minutos depois, quando o álcool da boca já saiu.
+
+O arquivo que já existe (`leituras_listerine.csv`) continua nos dados como `sem_efeito`, sem edição. O erro do modelo nesse caso (0% de acerto em um arquivo) fica registrado como limitação conhecida, não como prioridade. O passo 5 do `docs/coleta/protocolo-sopro-sem-alcool-e-enxaguante.md` foi cancelado.
+
 ## Próximas tarefas, em ordem
 
 1. Rodar o Lighthouse de acessibilidade da tela (meta ≥ 95) antes da mostra.
 2. Coleta com a ponte (`applications/README.md`, "Dia de coleta"), com sopros marcados, e conferência com `python -m src.cli validate`.
-3. Equipe: ler o `01_eda.ipynb`, interpretar e decidir as pendências marcadas. A EDA aponta o que coletar: sopros sem álcool (`clean` e `mouthwash` com sopro), `alcohol70_hands`/`alcohol70_spray`, mais de um participante e anotar gelo e boca aberta em `notes`.
+3. Equipe: ler o `01_eda.ipynb`, interpretar e decidir as pendências marcadas. A EDA aponta o que coletar: sopros sem álcool (`clean` com sopro; `mouthwash` saiu, veja abaixo), `alcohol70_hands`/`alcohol70_spray`, mais de um participante e anotar gelo e boca aberta em `notes`.
 4. Rodar o experimento com dados reais pelo DAG; o registro no MLflow, o desvio entre folds e a comparação treino × validação já existem.
 5. Testar o firmware na placa (Wi-Fi, MQTT, IPv6) com quem mantém o firmware.

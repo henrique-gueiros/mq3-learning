@@ -3,8 +3,8 @@ import { corpoDoSopro, resumoDoSopro, SOPROS } from './sopros'
 import { formatarProbabilidade, textoDaClassificacao } from './textos'
 
 describe('sopros de exemplo', () => {
-  it('traz perfume, bebida e ambiente, cada um com antes e durante o sopro', () => {
-    expect(SOPROS.map((s) => s.id)).toEqual(['perfume', 'bebida', 'ambiente'])
+  it('traz perfume, bebida, sopro sem álcool e ambiente, cada um com antes e durante o sopro', () => {
+    expect(SOPROS.map((s) => s.id)).toEqual(['perfume', 'bebida', 'sopro_sem_alcool', 'ambiente'])
     for (const sopro of SOPROS) {
       const inicio = sopro.blow_start_s * 1000
       const fim = sopro.blow_end_s * 1000
@@ -39,4 +39,12 @@ describe('texto da classificação', () => {
     expect(formatarProbabilidade(0.6635)).toBe('66,4%')
     expect(formatarProbabilidade(null)).toBe('—')
   })
+
+  it('o sopro sem álcool é real: tentativa s1 do p03 (grupo de teste), marcada ao vivo', () => {
+    const s = SOPROS.find((x) => x.id === 'sopro_sem_alcool')!
+    expect(s.origem).toBe('2026-11-27_p03_sopro_sem_alcool_1.csv')
+    expect([s.blow_start_s, s.blow_end_s]).toEqual([25.755, 35.11])
+    expect(resumoDoSopro(s).umidade).toBeGreaterThan(75)
+  })
 })
+

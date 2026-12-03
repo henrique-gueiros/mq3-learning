@@ -43,3 +43,21 @@ export function classesNoGrafico(resultados: Resultado[], marcadas: { inicio_ms:
     return [{ ...janela, classe: r.prediction }]
   })
 }
+
+/** Se o modelo não responder neste tempo depois do fim do sopro, a tela para de esperar. */
+export const ESPERA_MAX_MS = 60_000
+
+/**
+ * Sopro marcado que já terminou e ainda espera a classe do modelo, ou `null`.
+ * Uma resposta com o mesmo `t_ms` do fim (classe ou erro) encerra a espera.
+ * Não é estimativa de álcool: só diz que o modelo ainda vai responder.
+ */
+export function soproAguardandoModelo(
+  marcadas: { inicio_ms: number; fim_ms: number }[],
+  resultados: Resultado[],
+  ultimaLeituraMs: number,
+): { inicio_ms: number; fim_ms: number } | null {
+  const j = marcadas[marcadas.length - 1]
+  if (!j || j.fim_ms > ultimaLeituraMs || ultimaLeituraMs - j.fim_ms > ESPERA_MAX_MS) return null
+  return resultados.some((r) => r.origem !== 'continuo' && r.t_ms === j.fim_ms) ? null : j
+}

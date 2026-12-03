@@ -12,7 +12,7 @@ export function TelaModelo() {
         <Secao
           id="modelo"
           titulo="Modelo."
-          descricao="Três sopros da coleta da equipe, para classificar sem a placa. O botão envia o recorte ao modelo; a classe aparece em seguida."
+          descricao="Quatro sopros da coleta da equipe, para classificar sem a placa. O botão envia o recorte ao modelo; a classe aparece em seguida."
         >
           <PainelModelo />
         </Secao>

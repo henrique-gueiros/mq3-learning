@@ -35,6 +35,8 @@ export interface CoresGrafico {
   fonteMono: string
   /** Meio neutro das escalas divergentes (heatmap). */
   neutro?: string
+  /** Uma cor por gráfico ao vivo; sem ela, todos usam `linhaSerie`. */
+  medidas?: { ppm: string; mq135: string; umid: string }
 }
 
 type Marca = Record<string, unknown>
@@ -59,6 +61,7 @@ export interface OpcoesGrafico {
 
 interface Medida {
   nome: string
+  chave: 'ppm' | 'mq135' | 'umid'
   casas: number
   unidade: string
   valor: (l: Leitura) => number | null
@@ -66,9 +69,9 @@ interface Medida {
 }
 
 const MEDIDAS: Medida[] = [
-  { nome: 'PPM', casas: 2, unidade: '', valor: (l) => l.ppm, base: (b) => b.ppm },
-  { nome: 'MQ-135', casas: 0, unidade: '', valor: (l) => l.mq135_raw, base: (b) => b.mq135 },
-  { nome: 'Umidade', casas: 1, unidade: '%', valor: (l) => l.humidity_pct, base: (b) => b.umid },
+  { nome: 'PPM', chave: 'ppm', casas: 2, unidade: '', valor: (l) => l.ppm, base: (b) => b.ppm },
+  { nome: 'MQ-135', chave: 'mq135', casas: 0, unidade: '', valor: (l) => l.mq135_raw, base: (b) => b.mq135 },
+  { nome: 'Umidade', chave: 'umid', casas: 1, unidade: '%', valor: (l) => l.humidity_pct, base: (b) => b.umid },
 ]
 
 const segundos = (ms: number) => Math.round(ms / 100) / 10
@@ -167,8 +170,8 @@ export function opcoesAoVivo({
       yAxisIndex: i,
       showSymbol: false,
       connectNulls: false,
-      lineStyle: { width: 2, color: cores.linhaSerie },
-      itemStyle: { color: cores.linhaSerie },
+      lineStyle: { width: 2, color: cores.medidas?.[m.chave] ?? cores.linhaSerie },
+      itemStyle: { color: cores.medidas?.[m.chave] ?? cores.linhaSerie },
       emphasis: { disabled: true },
       data: leituras.map((l) => [segundos(l.t_ms), m.valor(l)]),
     }

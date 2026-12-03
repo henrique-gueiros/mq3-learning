@@ -12,6 +12,8 @@ const TEXTOS: Record<EstadoSopro, { titulo: string; detalhe: string }> = {
   recuperando: { titulo: 'Recuperando.', detalhe: 'Os sensores estão voltando à linha de base.' },
 }
 
+const TEXTO_ESPERA = { titulo: 'Sopro detectado.', detalhe: 'O modelo de ML está classificando este sopro.' }
+
 // o gradiente da marca "respira" no sopro: é o único destaque da tela
 const BRILHO: Record<EstadoSopro, number> = { calibrando: 0, ambiente: 0, sopro: 1, recuperando: 0.35 }
 
@@ -24,16 +26,20 @@ export function CartaoEstado({
   segundosNoEstado,
   temDados,
   modelo = null,
+  aguardando = null,
 }: {
   estado: EstadoSopro
   segundosNoEstado: number
   temDados: boolean
   modelo?: Resultado | null
+  /** Sopro marcado que terminou e ainda espera a classe do modelo. */
+  aguardando?: { inicio_ms: number; fim_ms: number } | null
 }) {
   const reduzir = useReducedMotion()
   const classe = modelo ? textoDaClassificacao(modelo) : null
-  const texto = classe ?? (temDados ? TEXTOS[estado] : { titulo: 'Aguardando a placa.', detalhe: 'Nenhuma leitura chegou ainda.' })
-  const chave = classe && modelo ? `modelo-${classe.classe}-${modelo.t_ms}` : temDados ? estado : 'sem-dados'
+  const espera = !classe && aguardando && estado !== 'sopro' ? aguardando : null
+  const texto = classe ?? (espera ? TEXTO_ESPERA : temDados ? TEXTOS[estado] : { titulo: 'Aguardando a placa.', detalhe: 'Nenhuma leitura chegou ainda.' })
+  const chave = classe && modelo ? `modelo-${classe.classe}-${modelo.t_ms}` : espera ? `espera-${espera.fim_ms}` : temDados ? estado : 'sem-dados'
   const alerta = classe?.classe === 'sob_efeito'
 
   return (
@@ -75,6 +81,8 @@ export function CartaoEstado({
                 Classe do modelo de ML para o sopro que terminou em {rotuloTempo(modelo.t_ms / 1000)}.
               </span>
             </>
+          ) : espera ? (
+            <span className="legenda">Sopro marcado que terminou em {rotuloTempo(espera.fim_ms / 1000)}; a classe aparece aqui quando o modelo terminar.</span>
           ) : (
             <>
               {temDados && <span className="mono legenda">há {rotuloTempo(segundosNoEstado)}</span>}

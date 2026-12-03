@@ -171,6 +171,12 @@
   font-size: 13px;
   color: var(--mudo);
 }
+.stat-variacao[data-sentido='sobe'] {
+  color: var(--verde);
+}
+.stat-variacao[data-sentido='desce'] {
+  color: var(--vermelho);
+}
 
 /* Selo da placa */
 .selo-placa {

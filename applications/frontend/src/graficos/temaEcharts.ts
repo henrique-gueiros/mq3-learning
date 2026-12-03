@@ -22,6 +22,8 @@ export function coresDoTema(linhaSerie?: string): CoresGrafico {
     fonte: lerToken('fonte'),
     fonteMono: lerToken('fonte-mono'),
     neutro: lerToken('neutro-grafico'),
+    // validadas contra rosa, âmbar, vermelho e verde (faixas do sopro e do modelo)
+    medidas: { ppm: lerToken('violeta'), mq135: lerToken('tinta'), umid: lerToken('azul') },
   }
 }
 

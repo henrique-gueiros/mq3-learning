@@ -85,7 +85,9 @@ Depois de rodar o comando:
 
 Próxima pessoa: rode o mesmo comando com `--participante p02`, e assim por diante.
 
-## Passo 5: rodada de enxaguante (`mouthwash`)
+## Passo 5: rodada de enxaguante (`mouthwash`) — cancelado em 03/12/2026
+
+> **Cancelado.** A equipe decidiu não coletar enxaguante: o álcool que fica na boca é muito menor que o de quem bebeu, e um alarme falso se resolve com um novo sopro depois de alguns minutos. Detalhes em `docs/roadmap.md` ("Decisão de 03/12/2026"). O texto abaixo fica só como registro.
 
 **Quem:** de 3 a 5 pessoas, sempre com o **mesmo enxaguante com álcool**. Anote a marca e o teor alcoólico.
 

@@ -117,3 +117,11 @@ describe('CartaoEstado com a classe do modelo', () => {
     expect(screen.queryByText('Alerta de detecção.')).not.toBeInTheDocument()
   })
 })
+
+describe('CartaoEstado aguardando o modelo', () => {
+  it('diz que o sopro foi detectado e que o modelo está classificando', () => {
+    render(<CartaoEstado estado="recuperando" segundosNoEstado={3} temDados aguardando={{ inicio_ms: 15_000, fim_ms: 19_000 }} />)
+    expect(screen.getByText('Sopro detectado.')).toBeInTheDocument()
+    expect(screen.getByText(/modelo de ML está classificando/)).toBeInTheDocument()
+  })
+})

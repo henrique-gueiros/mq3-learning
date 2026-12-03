@@ -15,7 +15,7 @@ type Fase =
   | { tipo: 'pronto'; id: IdSopro; resultado: ResultadoModelo }
   | { tipo: 'falha'; id: IdSopro; mensagem: string }
 
-/** Três sopros de exemplo e a classe que o modelo devolveu para o último envio. */
+/** Quatro sopros de exemplo e a classe que o modelo devolveu para o último envio. */
 export function PainelModelo() {
   const { tema } = useTema()
   const reduzir = useReducedMotion()
@@ -171,7 +171,7 @@ function montarApresentacao(fase: Fase, sopro: SoproDemo | undefined) {
   return {
     chave: 'ocioso',
     titulo: 'Aguardando um sopro.',
-    detalhe: 'Escolha perfume, bebida ou sem bebida. A classe do modelo aparece aqui.',
+    detalhe: 'Escolha perfume, bebida, sopro sem álcool ou sem bebida. A classe do modelo aparece aqui.',
     classe: undefined,
     alerta: false,
     resultado: undefined,

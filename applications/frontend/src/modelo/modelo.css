@@ -77,7 +77,7 @@
 
 .modelo-casos {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--e-4);
   margin: 0;
   padding: 0;
@@ -149,6 +149,12 @@
 .modelo-enviar:disabled {
   cursor: progress;
   opacity: 0.45;
+}
+
+@media (max-width: 1100px) {
+  .modelo-casos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 900px) {

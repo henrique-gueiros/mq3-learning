@@ -1,8 +1,9 @@
 /**
- * Três sopros de exemplo para a aba Modelo.
+ * Quatro sopros de exemplo para a aba Modelo.
  *
  * Os números vêm dos CSVs da equipe em `ml/data/placa/` (perfume, bebida e
- * ambiente). Cada recorte cobre os 15 s antes do sopro, o sopro e os 30 s
+ * ambiente) e, o sopro sem álcool, da tentativa s1 do p03 em 27/11 (grupo de
+ * teste do `ml/config/split.json`, o mesmo trecho do streaming da aba Ao vivo). Cada recorte cobre os 15 s antes do sopro, o sopro e os 30 s
  * seguintes: a mesma janela de features do treino. Não entra em treino nem em teste.
  */
 import bruto from './sopros.json'
@@ -16,6 +17,10 @@ const TEXTOS: Record<IdSopro, { rotulo: string; detalhe: string }> = {
   bebida: {
     rotulo: 'Bebida',
     detalhe: 'Sopro de quem bebeu, nas condições do experimento.',
+  },
+  sopro_sem_alcool: {
+    rotulo: 'Sopro sem álcool',
+    detalhe: 'Sopro de quem não bebeu: a umidade sobe, o gás sobe pouco.',
   },
   ambiente: {
     rotulo: 'Sem bebida',
@@ -38,7 +43,7 @@ function montar(item: (typeof bruto)[number]): SoproDemo {
   }
 }
 
-/** Os três exemplos, na ordem em que a aba mostra. */
+/** Os quatro exemplos, na ordem em que a aba mostra. */
 export const SOPROS: SoproDemo[] = bruto.map(montar)
 
 /** Pico de PPM, MQ-135 e umidade no sopro e nos 30 s seguintes. */

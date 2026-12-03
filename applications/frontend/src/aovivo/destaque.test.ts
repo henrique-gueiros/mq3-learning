@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DESTAQUE_MS, classesNoGrafico, resultadoEmDestaque } from './destaque'
+import { DESTAQUE_MS, ESPERA_MAX_MS, classesNoGrafico, resultadoEmDestaque, soproAguardandoModelo } from './destaque'
 import type { Resultado } from './mensagens'
 
 const r = (t_ms: number, extra: Partial<Resultado> = {}): Resultado => ({
@@ -43,5 +43,22 @@ describe('classesNoGrafico', () => {
     expect(classesNoGrafico([r(9_000, { origem: 'continuo', alerta: false }), r(12_000, { origem: 'continuo', alerta: true })], [])).toEqual([
       { inicio_ms: 10_000, fim_ms: 12_000, classe: 'sob_efeito' },
     ])
+  })
+})
+
+describe('soproAguardandoModelo', () => {
+  const marcadas = [{ inicio_ms: 15_000, fim_ms: 19_000 }]
+  it('depois do fim do sopro marcado, enquanto a classe não chega', () => {
+    expect(soproAguardandoModelo(marcadas, [], 25_000)).toEqual(marcadas[0])
+  })
+  it('durante o sopro ainda não espera nada', () => {
+    expect(soproAguardandoModelo([{ inicio_ms: 15_000, fim_ms: 19_000 }], [], 17_000)).toBeNull()
+  })
+  it('para de esperar quando chega a classe (ou o erro) daquele sopro', () => {
+    expect(soproAguardandoModelo(marcadas, [r(19_000)], 50_000)).toBeNull()
+    expect(soproAguardandoModelo(marcadas, [r(19_000, { status: 'erro', prediction: null })], 50_000)).toBeNull()
+  })
+  it('desiste se o modelo nunca responde', () => {
+    expect(soproAguardandoModelo(marcadas, [], 19_000 + ESPERA_MAX_MS + 1000)).toBeNull()
   })
 })

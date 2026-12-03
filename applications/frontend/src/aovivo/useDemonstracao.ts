@@ -12,7 +12,7 @@ export interface Demonstracao {
 }
 
 /**
- * Toca o roteiro sintético de `demo.ts`, uma leitura por segundo, entregando as
+ * Toca os trechos reais de `demo.ts` no ritmo em que foram lidos, entregando as
  * mensagens ao mesmo estado da tela. Quando a janela de um trecho fecha, pede a
  * classe ao serviço real do modelo; se ele não responder, a tela diz isso e
  * nenhuma classe é inventada. A classe também é publicada no broker, para o

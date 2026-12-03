@@ -626,6 +626,295 @@
     ]
   },
   {
+    "id": "sopro_sem_alcool",
+    "caso": "clean_breath",
+    "origem": "2026-11-27_p03_sopro_sem_alcool_1.csv",
+    "blow_start_s": 25.755,
+    "blow_end_s": 35.11,
+    "leituras": [
+      {
+        "t_ms": 12165,
+        "mq3_raw": 1083,
+        "mq135_raw": 447,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 14082,
+        "mq3_raw": 1088,
+        "mq135_raw": 407,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 15478,
+        "mq3_raw": 1059,
+        "mq135_raw": 400,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 16876,
+        "mq3_raw": 1089,
+        "mq135_raw": 479,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 18320,
+        "mq3_raw": 1094,
+        "mq135_raw": 498,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 19841,
+        "mq3_raw": 1029,
+        "mq135_raw": 401,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 21313,
+        "mq3_raw": 1110,
+        "mq135_raw": 476,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 22776,
+        "mq3_raw": 1104,
+        "mq135_raw": 471,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.1,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 24268,
+        "mq3_raw": 1122,
+        "mq135_raw": 509,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.1,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 25751,
+        "mq3_raw": 1098,
+        "mq135_raw": 483,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.0,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 27395,
+        "mq3_raw": 1081,
+        "mq135_raw": 471,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.0,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 28921,
+        "mq3_raw": 1052,
+        "mq135_raw": 527,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 30489,
+        "mq3_raw": 1102,
+        "mq135_raw": 433,
+        "temperature_c": 31.4,
+        "humidity_pct": 47.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 32035,
+        "mq3_raw": 1111,
+        "mq135_raw": 420,
+        "temperature_c": 31.8,
+        "humidity_pct": 70.3,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 33623,
+        "mq3_raw": 1071,
+        "mq135_raw": 449,
+        "temperature_c": 31.8,
+        "humidity_pct": 70.3,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 35734,
+        "mq3_raw": 1079,
+        "mq135_raw": 447,
+        "temperature_c": 31.9,
+        "humidity_pct": 77.8,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 37147,
+        "mq3_raw": 1099,
+        "mq135_raw": 430,
+        "temperature_c": 31.9,
+        "humidity_pct": 77.8,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 38551,
+        "mq3_raw": 1007,
+        "mq135_raw": 345,
+        "temperature_c": 32.0,
+        "humidity_pct": 80.1,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 39993,
+        "mq3_raw": 1037,
+        "mq135_raw": 304,
+        "temperature_c": 32.0,
+        "humidity_pct": 80.1,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 41430,
+        "mq3_raw": 1016,
+        "mq135_raw": 269,
+        "temperature_c": 32.0,
+        "humidity_pct": 79.9,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 43000,
+        "mq3_raw": 974,
+        "mq135_raw": 236,
+        "temperature_c": 32.0,
+        "humidity_pct": 79.9,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 44468,
+        "mq3_raw": 1008,
+        "mq135_raw": 266,
+        "temperature_c": 32.0,
+        "humidity_pct": 78.9,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 45979,
+        "mq3_raw": 999,
+        "mq135_raw": 338,
+        "temperature_c": 32.0,
+        "humidity_pct": 78.9,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 47468,
+        "mq3_raw": 1014,
+        "mq135_raw": 320,
+        "temperature_c": 31.9,
+        "humidity_pct": 77.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 48999,
+        "mq3_raw": 1040,
+        "mq135_raw": 304,
+        "temperature_c": 31.9,
+        "humidity_pct": 77.2,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 50634,
+        "mq3_raw": 992,
+        "mq135_raw": 253,
+        "temperature_c": 31.9,
+        "humidity_pct": 75.0,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 52199,
+        "mq3_raw": 981,
+        "mq135_raw": 306,
+        "temperature_c": 31.9,
+        "humidity_pct": 75.0,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 53764,
+        "mq3_raw": 1034,
+        "mq135_raw": 257,
+        "temperature_c": 31.9,
+        "humidity_pct": 72.8,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 55367,
+        "mq3_raw": 1023,
+        "mq135_raw": 176,
+        "temperature_c": 31.9,
+        "humidity_pct": 72.8,
+        "ppm": 0.3
+      },
+      {
+        "t_ms": 57429,
+        "mq3_raw": 998,
+        "mq135_raw": 240,
+        "temperature_c": 31.7,
+        "humidity_pct": 70.5,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 58929,
+        "mq3_raw": 970,
+        "mq135_raw": 243,
+        "temperature_c": 31.7,
+        "humidity_pct": 70.5,
+        "ppm": 0.3
+      },
+      {
+        "t_ms": 60338,
+        "mq3_raw": 944,
+        "mq135_raw": 218,
+        "temperature_c": 31.6,
+        "humidity_pct": 72.7,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 61789,
+        "mq3_raw": 1016,
+        "mq135_raw": 207,
+        "temperature_c": 31.6,
+        "humidity_pct": 72.7,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 63229,
+        "mq3_raw": 1013,
+        "mq135_raw": 216,
+        "temperature_c": 31.4,
+        "humidity_pct": 73.7,
+        "ppm": 0.4
+      },
+      {
+        "t_ms": 64712,
+        "mq3_raw": 998,
+        "mq135_raw": 193,
+        "temperature_c": 31.4,
+        "humidity_pct": 73.7,
+        "ppm": 0.4
+      }
+    ]
+  },
+  {
     "id": "ambiente",
     "caso": "clean",
     "origem": "leituras_1_ambiente.csv",
