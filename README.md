@@ -6,6 +6,8 @@ Projeto acadêmico da CESAR School, 6º período (2026.2), para as disciplinas *
 
 **Demo no ar:** [soproseguro.com.br](https://soproseguro.com.br) (streaming de teste e aba Modelo, sem precisar da placa).
 
+> **Se o link não abrir** (a VM do laboratório pode estar desligada) **ou algum gráfico não aparecer**, rode o sistema localmente: o passo a passo está em [Como rodar](#como-rodar) e leva uns 10 minutos. Localmente, todas as abas e gráficos aparecem.
+
 > **Não é um etilômetro.** O sistema não mede concentração (mg/L). `sob_efeito` quer dizer "bebeu, nas condições do experimento", não laudo. Bloquear o carro não faz parte do protótipo.
 
 ![Da placa ao alerta](docs/site/arquitetura.png)
@@ -110,14 +112,41 @@ Firmware, tarefas FreeRTOS, MQTT, IPv6 e alertas: [`docs/embarcados.md`](docs/em
 
 ## Como rodar
 
-**Pré-requisitos:** Docker com Compose e uns 4 GB de memória livres para o Docker (o Airflow é o mais pesado). Para a placa, VS Code com PlatformIO.
+Use este caminho quando o [deploy](https://soproseguro.com.br) não estiver no ar.
 
-```bash
-git clone https://github.com/henrique-gueiros/mq3-learning.git
-cd mq3-learning
-cp .env.example .env   # troque as senhas; o Telegram é opcional
-docker compose up -d --build
-```
+**Pré-requisitos:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (com Compose) e uns 4 GB de memória livres para o Docker (o Airflow é o mais pesado). Não precisa da placa nem de Python. Para gravar o firmware na placa, VS Code com PlatformIO.
+
+**Passo a passo:**
+
+1. Baixe o repositório e crie o arquivo de ambiente:
+
+   ```bash
+   git clone https://github.com/henrique-gueiros/mq3-learning.git
+   cd mq3-learning
+   cp .env.example .env   # troque as senhas; o Telegram é opcional
+   ```
+
+2. Suba tudo (a primeira vez demora alguns minutos, por causa do build):
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+3. Importe as sessões da coleta, para a aba Análise ter gráficos (é seguro repetir):
+
+   ```bash
+   sh deploy/importar-lote.sh
+   ```
+
+4. Confira que o modelo carregou (deve responder `{"ok": true, "modelo": true}`):
+
+   ```bash
+   curl -s localhost:8010/modelo/saude
+   ```
+
+5. Abra http://localhost:8080. Na aba **Ao vivo**, clique em "Iniciar streaming"; na aba **Modelo**, mande um sopro de exemplo; na aba **Análise**, veja os gráficos da coleta.
+
+Para parar: `docker compose down` (os dados ficam no volume; `docker compose down -v` apaga tudo).
 
 | Serviço | Endereço |
 | --- | --- |
@@ -135,13 +164,7 @@ O usuário do Airflow é `admin`. A senha é gerada na primeira subida:
 docker compose exec airflow cat /opt/airflow/standalone_admin_password.txt
 ```
 
-**Dados para a aba Análise.** O banco começa vazio. Para importar o lote de sessões da equipe (os CSVs de `ml/data/placa/` listados em `applications/dados/lote-2026-11.csv`), com o Compose de pé:
-
-```bash
-sh deploy/importar-lote.sh
-```
-
-Ou, pelo ambiente Python:
+**Dados para a aba Análise.** O banco começa vazio; o passo 3 importa o lote de sessões da equipe (os CSVs de `ml/data/placa/` listados em `applications/dados/lote-2026-11.csv`). O mesmo pelo ambiente Python:
 
 ```bash
 python3 -m venv ml/.venv && source ml/.venv/bin/activate

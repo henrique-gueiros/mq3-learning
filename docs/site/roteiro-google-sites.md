@@ -72,11 +72,10 @@ Bloco 4 — aviso (caixa de texto com borda âmbar `#f5a623`):
 > O sistema não mede mg/L, não substitui etilômetro oficial e não bloqueia o carro.
 
 Bloco extra (topo da Início) — **botão "Abrir a aplicação"**, pedido pelo orientador
-(prof. Eric Simões). Leva o avaliador ao frontend publicado. Enquanto não há deploy, o botão
-aparece desativado com o selo "em breve: aguardando o deploy", ao lado de "Ver o código no
-GitHub". **Quando houver deploy:** preencha `APP_URL` no topo de `docs/site/paginas/gen.py`,
-rode `python3 docs/site/paginas/gen.py` e cole o novo `inicio.html` no embed da página Início
-(editar embed → Embed code → colar → Next → Save).
+(prof. Eric Simões). Leva o avaliador ao frontend publicado. **Já aponta para
+https://soproseguro.com.br** (`APP_URL` em `docs/site/paginas/gen.py`). Para o site mostrar o
+botão ativo, cole o `inicio.html` atual no embed da página Início (editar embed → Embed code →
+colar → Next → Save) e publique o site.
 
 ## 3. Página "Problema"
 
