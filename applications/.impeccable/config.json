@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-11-18T02:18:45.136Z",
+        "reason": "frontend design system is Vercel/Geist, documented in ARCHITECTURE.md and applications/frontend/README.md (team choice, not a default)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "geist mono",
+        "createdAt": "2026-11-18T02:18:45.154Z",
+        "reason": "monospace pair of the documented Vercel/Geist design system in ARCHITECTURE.md"
+      }
+    ]
+  }
+}

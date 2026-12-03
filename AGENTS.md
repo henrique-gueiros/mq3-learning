@@ -31,7 +31,7 @@ Bloqueio do carro não faz parte do protótipo.
 
 ## Regras invioláveis
 
-- **Dados só da coleta da equipe**: nada de datasets da internet nem dados sintéticos em treino ou teste. Os CSVs de sessão ficam **sem edição**; derivados vão para `ml/data/processed/`.
+- **Dados**: Os CSVs de sessão ficam **sem edição**; derivados vão para `ml/data/processed/`.
 - A tela mostra o PPM do MQ-3, o MQ-135 e a umidade. Não mostra mg/L. O rótulo de treino continua vindo da `condition` anotada, não de um limiar.
 - O PPM calculado pelo firmware pode aparecer e entra no modelo futuro: quem decide se a pessoa bebeu é o conjunto PPM, MQ-135 e umidade, no machine learning que ainda não existe. Até lá, nenhuma regra solta de PPM decide. `alcool` (o outro número do firmware) fica fora de rótulo, feature e decisão.
 - Medições, calibração, limiares, resultados e fontes vêm de dados ou documentos reais; o que ainda não foi medido é tratado como hipótese, e está escrito assim.
