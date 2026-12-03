@@ -130,6 +130,10 @@ O serviço `alerta` (`services/mq3mqtt/alerta.py`) assina `mq3/+/resultado` e ma
 
 Sem token, o serviço só registra o alerta no log.
 
+**Evidência (03/12/2026):** alertas do streaming de teste recebidos no grupo "Sopro Seguro - testes". Cada mensagem diz o instante do sopro, a classe `sob efeito`, a probabilidade do modelo e que não é medida de concentração.
+
+<img src="evidencias/alerta-telegram.png" alt="Alertas do Sopro Seguro no grupo do Telegram" width="320">
+
 ## Como gravar e testar a placa
 
 ```bash
@@ -163,4 +167,4 @@ pio test -e native
 | Wi-Fi, MQTT, last will e reconexão com o firmware FreeRTOS | precisa de teste na placa |
 | IPv6 na placa | hipótese, não testado |
 | Broker, ingestor, modelo e dashboard pela ponte e pelo simulador | testado |
-| Alerta pelo Telegram | testado (03/12/2026) |
+| Alerta pelo Telegram | testado (03/12/2026), [print](evidencias/alerta-telegram.png) |

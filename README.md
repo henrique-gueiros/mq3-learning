@@ -206,7 +206,7 @@ Os números são de um protótipo: poucos participantes, poucos dias de coleta e
 | Aplicação web e banco | API FastAPI, PostgreSQL e tela React | `applications/` |
 | Dashboard em tempo real | aba Ao vivo por WebSocket, com a classe do modelo | `applications/frontend/` |
 | **Bônus:** IPv6 | rede do Compose com IPv6; Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()` | `docker-compose.yml` |
-| **Bônus:** alerta por mensageiro | Telegram quando o modelo indica `sob_efeito` | `services/mq3mqtt/alerta.py` |
+| **Bônus:** alerta por mensageiro | Telegram quando o modelo indica `sob_efeito`; [print do grupo](docs/evidencias/alerta-telegram.png) | `services/mq3mqtt/alerta.py` |
 | Esquemáticos | esquemático e foto da montagem | `schematics/` |
 | Relatório CSBC/ABNT2 | escrito pela equipe | `docs/` |
 
