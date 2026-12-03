@@ -24,7 +24,7 @@ export function opcoesSubida({ dados, cores, tema, animar = true }: EntradaGrafi
     ...animacao(animar),
     textStyle: { fontFamily: cores.fonte },
     legend: legenda(cores),
-    grid: { left: 8, right: 16, top: 36, bottom: 28, containLabel: true },
+    grid: { left: 32, right: 16, top: 36, bottom: 28, containLabel: true },
     xAxis: eixoValor(cores, { name: 'subida do MQ-3', nameLocation: 'middle', nameGap: 28 }),
     yAxis: eixoValor(cores, { name: 'subida do MQ-135', nameLocation: 'middle', nameGap: 48 }),
     tooltip: dica(cores, {
