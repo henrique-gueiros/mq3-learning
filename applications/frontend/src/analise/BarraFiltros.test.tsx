@@ -53,10 +53,9 @@ describe('BarraFiltros', () => {
     expect(aoMudar).toHaveBeenCalledWith({ janela: 'sopro' })
   })
 
-  it('o interruptor inclui o simulador', async () => {
-    const aoMudar = montar()
-    await userEvent.click(screen.getByRole('switch', { name: 'Incluir simulador' }))
-    expect(aoMudar).toHaveBeenCalledWith({ simulador: true })
+  it('não oferece incluir o simulador na análise', () => {
+    montar()
+    expect(screen.queryByRole('switch', { name: 'Incluir simulador' })).not.toBeInTheDocument()
   })
 
   it('sem /api/filtros avisa que os casos não vieram e tenta de novo', async () => {

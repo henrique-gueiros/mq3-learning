@@ -1,5 +1,5 @@
 import { useFiltros } from '../api/consultas'
-import { Chip, Interruptor, Segmentado } from '../componentes/controles'
+import { Chip, Segmentado } from '../componentes/controles'
 import { corDoCaso, nomeDoCaso, ordenarCasos } from '../dominio/casos'
 import { useTema } from '../tema/TemaProvider'
 import type { Filtros } from './filtros'
@@ -7,7 +7,8 @@ import './analise.css'
 
 /**
  * Filtros da análise, fixos logo abaixo do cabeçalho. Nenhum caso marcado = todos
- * (os chips aparecem todos ativos). Participante não aparece, como no Grafana.
+ * (os chips aparecem todos ativos). Rodadas do simulador
+ * ficam sempre fora: repetem CSVs reais e duplicariam pontos. Participante não aparece, como no Grafana.
  */
 export function BarraFiltros({ filtros, aoMudar }: { filtros: Filtros; aoMudar: (mudanca: Partial<Filtros>) => void }) {
   const { tema } = useTema()
@@ -47,7 +48,6 @@ export function BarraFiltros({ filtros, aoMudar }: { filtros: Filtros; aoMudar: 
             { valor: 'sopro', rotulo: 'Só o sopro' },
           ]}
         />
-        <Interruptor rotulo="Incluir simulador" ligado={filtros.simulador} aoMudar={(simulador) => aoMudar({ simulador })} />
       </div>
     </div>
   )
