@@ -4,6 +4,8 @@
 
 Projeto acadêmico da CESAR School, 6º período (2026.2), para as disciplinas **Projetos de Sistemas Embarcados** (Grupo 15) e **Machine Learning**.
 
+**Demo no ar:** [soproseguro.com.br](http://soproseguro.com.br) (streaming de teste e aba Modelo, sem precisar da placa).
+
 > **Não é um etilômetro.** O sistema não mede concentração (mg/L). `sob_efeito` quer dizer "bebeu, nas condições do experimento", não laudo. Bloquear o carro não faz parte do protótipo.
 
 ![Da placa ao alerta](docs/site/arquitetura.png)
@@ -15,6 +17,7 @@ Projeto acadêmico da CESAR School, 6º período (2026.2), para as disciplinas *
 - [Arquitetura](#arquitetura)
 - [Hardware](#hardware)
 - [Como rodar](#como-rodar)
+- [Deploy na nuvem](#deploy-na-nuvem)
 - [Como testar sem a placa](#como-testar-sem-a-placa)
 - [Resultados do modelo](#resultados-do-modelo)
 - [Requisitos das disciplinas](#requisitos-das-disciplinas)
@@ -131,6 +134,25 @@ cd applications && python -m coleta.lote
 
 **Com a placa.** Grave Wi-Fi, broker e nome da placa em `esp32-esp8266/include/segredos.h` (copie de `segredos.exemplo.h`) e rode `pio run -t upload`. Passo a passo em [`docs/embarcados.md`](docs/embarcados.md).
 
+## Deploy na nuvem
+
+A demo pública roda numa VM com `docker-compose.prod.yml`: broker, banco, ingestor, API, tela, servidor do modelo e alerta. Airflow e MLflow ficam fora da VM (rodam no notebook da equipe), e o modelo servido vem do repositório (`ml/models/sob_efeito.joblib`).
+
+Diferenças em relação ao Compose local:
+
+- **MQTT com usuário e senha** (`allow_anonymous false`) e permissões por usuário em `deploy/acl`: a placa publica, os serviços leem e escrevem, a tela só lê. A senha da placa vai em `MQTT_USUARIO`/`MQTT_SENHA` do `segredos.h`.
+- **Só a porta 80 (tela) e a 1883 (MQTT)** ficam abertas; API e modelo são acessados pela tela (`/api`, `/modelo/`, `/mqtt`).
+- **Sem IPv6:** o bônus de IPv6 está no Compose local.
+
+Na VM, na raiz do repositório:
+
+```bash
+sh deploy/preparar.sh   # cria o .env, gera as senhas do MQTT e o deploy/passwd
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+`deploy/passwd` e o `.env` nunca vão para o Git.
+
 ## Como testar sem a placa
 
 Para quem vai testar o sistema, o guia completo está em [`docs/guia-de-teste.md`](docs/guia-de-teste.md). O resumo:
@@ -198,7 +220,7 @@ Os números são de um protótipo: poucos participantes, poucos dias de coleta e
 | Baseline justificado no MLflow | `DummyClassifier` como referência | `ml/src/train.py` |
 | Três ou mais modelos comparados | KNN, árvore de decisão e floresta, com matriz de confusão, ROC e F1 | `ml/reports/figuras/` |
 | Otimização de hiperparâmetros | `GridSearchCV` aninhado no pipeline, registrado no MLflow | [`ml/README.md`](ml/README.md#busca-de-hiperparâmetros) |
-| Validação cruzada e generalização | `GroupKFold` por arquivo; um arquivo de fora por vez; treino × validação | `ml/reports/` |
+| Validação cruzada e generalização | `StratifiedGroupKFold` por arquivo (as duas classes em cada fold); um arquivo de fora por vez; treino × validação | `ml/reports/` |
 | Modelo integrado ao embarcado | servidor do modelo classifica as leituras que chegam pelo MQTT | `services/mq3mqtt/ao_vivo.py` |
 | Docker Compose com um comando | broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow | `docker-compose.yml` |
 | Dashboard com inferências | classe do modelo e alerta na aba Ao vivo; aba Modelo | `applications/frontend/` |
@@ -209,7 +231,9 @@ Os números são de um protótipo: poucos participantes, poucos dias de coleta e
 mq3-learning/
 ├── README.md               este arquivo
 ├── ARCHITECTURE.md         mapa do sistema: peças, contratos MQTT, banco, portas
-├── docker-compose.yml      sobe tudo com um comando
+├── docker-compose.yml      sobe tudo com um comando (local)
+├── docker-compose.prod.yml demo na VM (soproseguro.com.br)
+├── deploy/                 broker com senha, ACL e script de preparação da VM
 ├── esp32-esp8266/          firmware da ESP32 (PlatformIO, FreeRTOS)
 ├── schematics/             esquemático e foto da montagem
 ├── applications/
@@ -251,7 +275,7 @@ mq3-learning/
 
 - Testes com álcool: supervisionados, em local ventilado, longe de chama e sem ninguém dirigindo.
 - Coletar com pessoas que beberam exige Comitê de Ética e termo de consentimento. Participantes aparecem só como código anônimo (`p01`).
-- Senhas e o token do Telegram ficam no `.env`, que não vai para o Git. O Mosquitto aceita conexão sem senha: use só na rede local da coleta.
+- Senhas e o token do Telegram ficam no `.env`, que não vai para o Git. No Compose local o Mosquitto aceita conexão sem senha (só na rede local da coleta); na VM, exige usuário e senha.
 
 ## Equipe
 

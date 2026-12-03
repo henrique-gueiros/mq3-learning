@@ -8,7 +8,7 @@ próprias). Uso em `applications/README.md`. Vale junto com o `AGENTS.md` da rai
 - A API é só leitura e recebe filtros como parâmetros do psycopg, nunca texto colado no SQL.
 - O formato das mensagens MQTT é o de `coleta/mensagens.py`; mudar o formato exige mudar ponte, simulador, ingestor e `frontend/src/aovivo/mensagens.ts` juntos.
 - Simulador e testes gravam rodadas com `origem = 'simulador'`, que a análise exclui por padrão.
-- O Mosquitto aceita conexões sem senha: só na rede local da coleta.
+- No Compose local o Mosquitto aceita conexões sem senha (só na rede local da coleta); na VM (`docker-compose.prod.yml`) exige usuário e senha, com ACL em `deploy/acl`.
 - Testes: `python -m pytest` (de `applications/`). Os de banco precisam de um Postgres descartável:
   `docker run --rm -d --name pg-teste -e POSTGRES_PASSWORD=t -p 55432:5432 postgres:16` e
   `PG_DSN=postgresql://postgres:t@localhost:55432/postgres python -m pytest`.

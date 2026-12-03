@@ -5,9 +5,13 @@ com perfume ou álcool em gel). Para cada conjunto de sensores
 e cada modelo, o desempenho é estimado com **validação cruzada aninhada por
 grupo**, usando só o treino:
 
-- o laço externo (``GroupKFold``) separa participantes/sessões para avaliar;
-- o laço interno (``GridSearchCV`` com ``GroupKFold``) escolhe os hiperparâmetros
-  usando apenas os grupos de treino daquela rodada.
+- o laço externo (``StratifiedGroupKFold``) separa participantes/sessões para avaliar;
+- o laço interno (``GridSearchCV`` com ``StratifiedGroupKFold``) escolhe os
+  hiperparâmetros usando apenas os grupos de treino daquela rodada.
+
+Estratificado porque cada arquivo de sessão tem uma classe só: com ``GroupKFold``
+um fold podia validar só com ``sem_efeito`` e o F1 macro ficava em 0,5 mesmo
+acertando tudo (comparação de 02/12/2026).
 
 Assim nenhuma pessoa avaliada participa da escolha dos hiperparâmetros. O
 conjunto de teste só é usado uma vez, para o melhor modelo.
@@ -34,7 +38,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from sklearn.model_selection import GridSearchCV, GroupKFold
+from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -135,14 +139,45 @@ def compute_metrics(y_true: pd.Series, y_pred: pd.Series, labels: list[str]) -> 
     return {key: float(value) for key, value in metrics.items()}
 
 
+def divisor_por_grupo(n_splits: int, seed: int = 42) -> StratifiedGroupKFold:
+    """Folds com cada grupo inteiro de um lado e as duas classes em cada validação."""
+    return StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+
+
+def n_folds_possivel(n_desejado: int, y: pd.Series, groups: pd.Series) -> int:
+    """Quantos folds cabem com as duas classes em cada um: no máximo, os grupos da classe mais rara."""
+    grupos_por_classe = pd.DataFrame({"y": y.astype(str), "g": groups.astype(str)}).groupby("y")["g"].nunique()
+    return int(min(n_desejado, groups.nunique(), grupos_por_classe.min()))
+
+
+def grade_que_cabe(grid: dict, menor_treino: int) -> dict:
+    """Tira da grade os ``n_neighbors`` maiores que o menor treino interno.
+
+    Com poucos arquivos, um fold de treino pode ter menos tentativas que o
+    número de vizinhos, e o KNN não consegue prever. Se nenhum valor cabe,
+    fica o próprio tamanho do menor treino.
+    """
+    chave = "clf__n_neighbors"
+    if chave not in grid:
+        return grid
+    cabem = [k for k in grid[chave] if k <= menor_treino]
+    return {**grid, chave: cabem or [max(1, menor_treino)]}
+
+
 def fit_with_search(
     spec: ModelSpec, X: pd.DataFrame, y: pd.Series, groups: pd.Series, n_inner: int, scoring: str
 ) -> tuple[Pipeline, dict]:
     """Ajusta o modelo escolhendo hiperparâmetros por validação cruzada por grupo."""
-    n_inner = min(n_inner, groups.nunique())
+    n_inner = n_folds_possivel(n_inner, y, groups)
     if not spec.grid or n_inner < 2:
-        return clone(spec.pipeline).fit(X, y), {}
-    search = GridSearchCV(clone(spec.pipeline), spec.grid, scoring=scoring, cv=GroupKFold(n_splits=n_inner))
+        modelo = clone(spec.pipeline)
+        vizinhos = modelo.get_params().get("clf__n_neighbors")
+        if vizinhos is not None and vizinhos > len(X):
+            modelo.set_params(clf__n_neighbors=len(X))
+        return modelo.fit(X, y), {}
+    cv = list(divisor_por_grupo(n_inner).split(X, y, groups))
+    grid = grade_que_cabe(spec.grid, min(len(treino) for treino, _ in cv))
+    search = GridSearchCV(clone(spec.pipeline), grid, scoring=scoring, cv=cv)
     search.fit(X, y, groups=groups)
     return search.best_estimator_, search.best_params_
 
@@ -194,7 +229,7 @@ def checar_sessoes_nos_grupos(train: pd.DataFrame, group_by: str) -> None:
     """Falha se uma sessão aparece em mais de um grupo.
 
     O prepare já tira a tentativa cuja janela de features pega o sopro
-    anterior. Se a mesma sessão caísse em dois grupos, o ``GroupKFold`` ainda
+    anterior. Se a mesma sessão caísse em dois grupos, a validação por grupo ainda
     poderia pôr uma amostra no treino e a vizinha na validação.
     """
     if "session_file" not in train.columns or group_by == "session_file":
@@ -224,11 +259,11 @@ def nested_cv_predict(
     """
     y = y.astype(str)
     labels = sorted(y.unique())
-    n_outer = min(n_outer, groups.nunique())
+    n_outer = max(2, n_folds_possivel(n_outer, y, groups))
     predictions = pd.Series(index=y.index, dtype=object)
     scores = pd.Series(np.nan, index=y.index, dtype=float)
     resultado = ResultadoCV(predictions, scores)
-    for fold, (train_idx, test_idx) in enumerate(GroupKFold(n_splits=n_outer).split(X, y, groups)):
+    for fold, (train_idx, test_idx) in enumerate(divisor_por_grupo(n_outer).split(X, y, groups)):
         X_train, y_train = X.iloc[train_idx], y.iloc[train_idx]
         model, params = fit_with_search(spec, X_train, y_train, groups.iloc[train_idx], n_inner, scoring)
         fold_pred = pd.Series(model.predict(X.iloc[test_idx]), index=y.index[test_idx]).astype(str)
@@ -243,6 +278,7 @@ def nested_cv_predict(
                 "fold": fold,
                 "n_treino": len(train_idx),
                 "n_validacao": len(test_idx),
+                **{f"n_{c}_validacao": int((y.iloc[test_idx] == c).sum()) for c in labels},
                 **compute_metrics(y.iloc[test_idx], fold_pred, labels),
                 "roc_auc": roc_auc(y.iloc[test_idx], fold_scores),
                 "f1_macro_treino": float(

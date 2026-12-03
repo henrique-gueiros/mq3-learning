@@ -177,21 +177,20 @@ Escolhido para a floresta servida: `max_depth=3`, `min_samples_leaf=1`, `class_w
 ## Validação cruzada e generalização
 
 - **Separação por grupo.** Com um participante só, o grupo é o arquivo de sessão: cada CSV fica inteiro de um lado (`config/split.json`). `checar_sessoes_nos_grupos` recusa o treino se uma sessão aparece em dois grupos. Um k-fold comum misturaria sopros do mesmo arquivo e inflaria as métricas.
-- **Validação cruzada aninhada.** O laço externo (`GroupKFold`) avalia em arquivos que o modelo não viu; o laço interno escolhe os hiperparâmetros só com os demais. Métricas por fold em `reports/folds.csv`; média e desvio (`*_std`) em `reports/experiment.csv`.
+- **Validação cruzada aninhada e estratificada.** O laço externo (`StratifiedGroupKFold`) avalia em arquivos que o modelo não viu; o laço interno escolhe os hiperparâmetros só com os demais. Cada arquivo tem uma classe só, então a estratificação é o que garante `sob_efeito` e `sem_efeito` em toda validação. O número de folds fica limitado ao número de arquivos da classe mais rara (`n_folds_possivel`). Métricas por fold, com quantas tentativas de cada classe havia na validação, em `reports/folds.csv`; média e desvio (`*_std`) em `reports/experiment.csv`.
 - **Teste final** usado uma única vez, no modelo escolhido, com a proporção real das classes.
 - **Cada arquivo de fora** (leave-one-file-out): cada arquivo é testado por uma floresta treinada nos outros (`reports/producao_por_arquivo*.csv`).
 - **Over/underfitting:** `f1_macro_treino` × `f1_macro` por fold, nas figuras `treino_vs_validacao.png` e `curva_aprendizado.png`.
 
-Comparação da validação cruzada da última rodada (`reports/experiment.csv`):
+### Por que a validação era `GroupKFold` e deixou de ser (03/12/2026)
 
-| Modelo | F1 macro (validação) | desvio | F1 macro (treino) |
-| --- | ---: | ---: | ---: |
-| baseline | 0,497 | 0,191 | 0,494 |
-| KNN | 0,493 | 0,240 | 0,895 |
-| Árvore | 0,493 | 0,240 | 0,893 |
-| Floresta | 0,493 | 0,240 | 0,899 |
+A comparação de 02/12 usava `GroupKFold`. Como cada arquivo tem uma classe só, os 5 folds de validação saíram com uma classe cada (`reports/folds.csv` daquela rodada): três só com `sem_efeito` (F1 macro 0,5 mesmo acertando tudo) e dois só com `sob_efeito`. A média ficou em ≈0,49 para baseline, KNN, árvore e floresta, e a tabela não comparava nada. A troca para `StratifiedGroupKFold` corrige isso sem mexer no modelo servido nem no teste final.
 
-Na validação cruzada externa dessa rodada, os três modelos ficaram no nível do baseline (recall de `sob_efeito` 0 na média dos folds), com desvio alto e treino perto de 0,9. Com poucos arquivos de bebida, folds sem sopro de bebida na validação são uma explicação possível, ainda não verificada: é hipótese. O teste final e o "cada arquivo de fora" abaixo medem o modelo servido.
+Para refazer só a comparação, de dentro de `ml/` (não usa o teste e não regrava `models/sob_efeito.joblib` nem `final.json`):
+
+```bash
+MLFLOW_TRACKING_URI=http://localhost:5050 python -m src.cli train --so-comparacao
+```
 
 ![F1 por modelo](reports/figuras/f1_por_modelo.png)
 

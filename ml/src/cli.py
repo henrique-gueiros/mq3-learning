@@ -94,13 +94,20 @@ def run_pipeline(
     )
 
 
-def run_train(paths: ProjectPaths, select_by: str, seed: int) -> None:
-    """Compara os modelos e salva o melhor (mesmo fluxo do Airflow: ``pipeline``)."""
+def run_train(paths: ProjectPaths, select_by: str, seed: int, so_comparacao: bool = False) -> None:
+    """Compara os modelos e salva o melhor (mesmo fluxo do Airflow: ``pipeline``).
+
+    Com ``so_comparacao``, para depois da validação cruzada: não usa o teste e
+    não regrava ``models/sob_efeito.joblib`` nem ``reports/final.json``.
+    """
     print("\n== Comparação: sob_efeito ou sem_efeito ==")
     escolha = treinar_modelos(paths, select_by=select_by, seed=seed)
     resultados = read_dataset_csv(paths.reports_dir / "experiment.csv")
     _print_results(resultados)
     print(f"Resultados da validação cruzada: {escolha['relatorio']}")
+    if so_comparacao:
+        print("Só a comparação: o teste e o modelo servido ficaram como estavam.")
+        return
 
     resultado = avaliar_teste(paths, escolha, seed=seed)
     print(f"Escolhido por {select_by}: {resultado['modelo']} com {resultado['sensor_set']}")
@@ -195,14 +202,14 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "prepare":
             run_prepare(paths, args.group_by, args.test_size, args.seed, args.por_classe)
         elif args.command == "train":
-            run_train(paths, args.select_by, args.seed)
+            run_train(paths, args.select_by, args.seed, args.so_comparacao)
         elif args.command == "predict":
             model = args.model or paths.models_dir / "sob_efeito.joblib"
             run_predict(paths, args.session, args.blow_start_s, args.blow_end_s, model, args.output)
         elif args.command == "all":
             print("== Preparação ==")
             run_prepare(paths, args.group_by, args.test_size, args.seed, args.por_classe)
-            run_train(paths, args.select_by, args.seed)
+            run_train(paths, args.select_by, args.seed, args.so_comparacao)
         elif args.command == "pipeline":
             run_pipeline(
                 paths,
@@ -238,6 +245,10 @@ def _add_train_args(parser: argparse.ArgumentParser, with_seed: bool = True) -> 
     parser.add_argument(
         "--select-by", default="f1_macro",
         help="métrica da validação cruzada para escolher o modelo final (ex.: f1_macro, recall_sob_efeito)",
+    )
+    parser.add_argument(
+        "--so-comparacao", action="store_true",
+        help="só a validação cruzada (experiment.csv, folds.csv, figuras); não toca no teste nem no modelo servido",
     )
     if with_seed:
         parser.add_argument("--seed", type=int, default=42, help="semente (padrão: 42)")

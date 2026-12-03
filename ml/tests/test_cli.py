@@ -92,3 +92,14 @@ def test_train_imprime_traco_quando_nao_ha_auc(tmp_path, capsys, monkeypatch):
     cli.run_train(paths, "f1_macro", 42)
 
     assert "f1_macro=0.50, roc_auc=—" in capsys.readouterr().out
+
+
+def test_train_so_comparacao_nao_troca_o_modelo_servido(tmp_path):
+    paths = ProjectPaths(tmp_path)
+    _write_raw(paths)
+    assert main(["--root", str(tmp_path), "prepare", "--por-classe", "6"]) == 0
+
+    assert main(["--root", str(tmp_path), "train", "--so-comparacao"]) == 0
+    assert (paths.reports_dir / "experiment.csv").exists()
+    assert not (paths.reports_dir / "final.json").exists()
+    assert not list(paths.root.glob("models/*.joblib"))

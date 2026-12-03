@@ -25,7 +25,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from sklearn.base import clone  # noqa: E402
 from sklearn.metrics import roc_auc_score, roc_curve  # noqa: E402
-from sklearn.model_selection import GroupKFold, learning_curve  # noqa: E402
+from sklearn.model_selection import learning_curve  # noqa: E402
 
 POSITIVO = "sob_efeito"
 
@@ -120,13 +120,17 @@ def curva_aprendizado(
 
     Fold em que a fração sorteada não tem as duas classes vira NaN e fica fora da média.
     """
-    n_splits = min(n_splits, pd.Series(grupos).nunique())
+    from src.train import divisor_por_grupo, n_folds_possivel
+
+    y = pd.Series(y).astype(str)
+    grupos = pd.Series(grupos).astype(str)
+    n_splits = max(2, n_folds_possivel(n_splits, y, grupos))
     tamanhos, treino, validacao = learning_curve(
         clone(estimador),
         X,
-        pd.Series(y).astype(str),
-        groups=pd.Series(grupos).astype(str),
-        cv=GroupKFold(n_splits=n_splits),
+        y,
+        groups=grupos,
+        cv=divisor_por_grupo(n_splits),
         train_sizes=np.linspace(0.2, 1.0, 5),
         scoring="f1_macro",
         error_score=np.nan,

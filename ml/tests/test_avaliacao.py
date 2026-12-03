@@ -88,3 +88,40 @@ def test_modelo_final_tem_auc_no_teste_quando_ha_probabilidade():
     assert 0.0 <= metadata["test_metrics"]["roc_auc"] <= 1.0
     scores = scores_sob_efeito(model, test[feature_columns("mq3")])
     assert scores is not None and len(scores) == len(test)
+
+
+def _grupos_de_uma_classe(n_sob: int = 4, n_sem: int = 8) -> pd.DataFrame:
+    """Como os dados reais: cada arquivo (grupo) tem uma classe só, e há menos arquivos de bebida."""
+    train = _treino().reset_index(drop=True)
+    sob = train["target"] == "sob_efeito"
+    ordem = train.groupby("target").cumcount()
+    train["grupo"] = np.where(sob, "sob_" + (ordem % n_sob).astype(str), "sem_" + (ordem % n_sem).astype(str))
+    return train
+
+
+def test_cada_fold_externo_valida_com_as_duas_classes():
+    """Com GroupKFold, um fold só de sem_efeito dá F1 macro 0,5 mesmo acertando tudo."""
+    train = _grupos_de_uma_classe()
+    spec = model_specs(n_estimators=5)["knn"]
+    resultado = nested_cv_predict(spec, train[feature_columns("mq3")], train["target"], train["grupo"], n_outer=4)
+
+    for fold in resultado.folds:
+        assert fold["n_sob_efeito_validacao"] > 0, fold
+        assert fold["n_sem_efeito_validacao"] > 0, fold
+
+
+def test_folds_mantem_cada_grupo_inteiro_de_um_lado():
+    from src.train import divisor_por_grupo
+
+    train = _grupos_de_uma_classe()
+    for idx_treino, idx_validacao in divisor_por_grupo(4).split(train, train["target"], train["grupo"]):
+        assert not set(train["grupo"].iloc[idx_treino]) & set(train["grupo"].iloc[idx_validacao])
+
+
+def test_grade_do_knn_cabe_no_menor_treino():
+    from src.train import grade_que_cabe
+
+    grade = {"clf__n_neighbors": [5, 15, 31], "clf__weights": ["uniform"]}
+    assert grade_que_cabe(grade, 20)["clf__n_neighbors"] == [5, 15]
+    assert grade_que_cabe(grade, 4)["clf__n_neighbors"] == [4]
+    assert grade_que_cabe({"clf__max_depth": [3]}, 2) == {"clf__max_depth": [3]}
