@@ -4,7 +4,7 @@
 
 Projeto acadêmico da CESAR School, 6º período (2026.2), para as disciplinas **Projetos de Sistemas Embarcados** (Grupo 15) e **Machine Learning**.
 
-**Demo no ar:** [soproseguro.com.br](http://soproseguro.com.br) (streaming de teste e aba Modelo, sem precisar da placa).
+**Demo no ar:** [soproseguro.com.br](https://soproseguro.com.br) (streaming de teste e aba Modelo, sem precisar da placa).
 
 > **Não é um etilômetro.** O sistema não mede concentração (mg/L). `sob_efeito` quer dizer "bebeu, nas condições do experimento", não laudo. Bloquear o carro não faz parte do protótipo.
 
@@ -152,7 +152,7 @@ A demo pública roda numa VM com `docker-compose.prod.yml`: broker, banco, inges
 Diferenças em relação ao Compose local:
 
 - **MQTT com usuário e senha** (`allow_anonymous false`) e permissões por usuário em `deploy/acl`: a placa publica, os serviços leem e escrevem, a tela só lê. A senha da placa vai em `MQTT_USUARIO`/`MQTT_SENHA` do `segredos.h`.
-- **Só a porta 80 (tela) e a 1883 (MQTT)** ficam abertas; API e modelo são acessados pela tela (`/api`, `/modelo/`, `/mqtt`).
+- **HTTPS com Let's Encrypt** (`deploy/https.sh`): a porta 80 redireciona para a 443. Ficam abertas só a 80, a 443 (tela) e a 1883 (MQTT); API e modelo são acessados pela tela (`/api`, `/modelo/`, `/mqtt`).
 - **Sem IPv6:** o bônus de IPv6 está no Compose local.
 
 Na VM, na raiz do repositório:
@@ -160,9 +160,10 @@ Na VM, na raiz do repositório:
 ```bash
 sh deploy/preparar.sh   # cria o .env, gera as senhas do MQTT e o deploy/passwd
 docker compose -f docker-compose.prod.yml up -d --build
+sudo sh deploy/https.sh   # certificado do domínio; vale 90 dias (renovar: sudo sh deploy/https.sh renovar)
 ```
 
-`deploy/passwd` e o `.env` nunca vão para o Git.
+`deploy/passwd`, `deploy/letsencrypt/` e o `.env` nunca vão para o Git.
 
 ## Como testar sem a placa
 

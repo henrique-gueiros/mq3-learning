@@ -30,7 +30,7 @@ Este guia é para quem vai testar o sistema **sem a placa**. A ideia é simples:
 
    Mande para o grupo o endereço `http://<ip>:8080`.
 
-> A demo pública já está em http://soproseguro.com.br. Este passo a passo é para subir uma cópia local: ali a tela e o broker não têm senha, então use só numa rede local de confiança e não exponha a porta 8080 na internet.
+> A demo pública já está em https://soproseguro.com.br. Este passo a passo é para subir uma cópia local: ali a tela e o broker não têm senha, então use só numa rede local de confiança e não exponha a porta 8080 na internet.
 
 ## 2. Quem testa (só o navegador)
 
