@@ -1,5 +1,6 @@
 .env
 deploy/passwd
+deploy/letsencrypt/
 .impeccable/hook.cache.json
 .impeccable/config.local.json
 .superpowers/
