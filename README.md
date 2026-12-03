@@ -16,12 +16,14 @@ Projeto acadêmico da CESAR School, 6º período (2026.2), para as disciplinas *
 
 - [O problema e a proposta](#o-problema-e-a-proposta)
 - [O que o modelo prevê](#o-que-o-modelo-prevê)
+- [Linha do tempo do projeto](#linha-do-tempo-do-projeto)
 - [Arquitetura](#arquitetura)
 - [Hardware](#hardware)
 - [A tela](#a-tela)
 - [Como rodar](#como-rodar)
 - [Deploy na nuvem](#deploy-na-nuvem)
 - [Como testar sem a placa](#como-testar-sem-a-placa)
+- [O que os dados mostraram](#o-que-os-dados-mostraram)
 - [Resultados do modelo](#resultados-do-modelo)
 - [Requisitos das disciplinas](#requisitos-das-disciplinas)
 - [Estrutura do repositório](#estrutura-do-repositório)
@@ -55,6 +57,29 @@ Cada tentativa de sopro recebe uma de duas classes:
 
 O rótulo de treino vem do que a equipe anotou na coleta (`condition` no `ml/data/raw/attempts.csv`), nunca de um limiar de sensor. A tela mostra o PPM calculado pelo firmware, o MQ-135 e a umidade, mas quem decide é o modelo.
 
+## Linha do tempo do projeto
+
+Resumo do [diário de progresso](docs/relatorio/diario-progresso.md) que a equipe escreveu dia a dia (versão de 25/11 em [`docs/relatorio/relatorio-progressao-versao-final.docx`](docs/relatorio/relatorio-progressao-versao-final.docx)). Cada decisão do modelo vem de um desses dias.
+
+| Data | O que aconteceu | O que mudou no projeto |
+| --- | --- | --- |
+| 15/10 | Montagem do primeiro circuito (ESP32, MQ-3, DHT11) | Disposição dos sensores para um sopro atingir todos |
+| 20/10 | Testes com um copo com papel e álcool em gel | O álcool sobe no MQ-3 sem mexer na umidade; o sopro mexe na umidade. Nasce a ideia de cruzar os sensores |
+| 22/10 | Janela padrão de 60 s, uma leitura por segundo | Origem do recorte de cada sopro (15 s antes e 30 s depois) |
+| 27/10 | Compra do MQ-135 | A decisão deixa de depender só da umidade |
+| 29/10 | Ambiente aberto × fechado | Só a temperatura muda; vira a régua dos três padrões (só MQ-3, MQ-3 + MQ-135, os três) |
+| 03/11 | Primeiros CSVs rotulados | Um arquivo, um tipo de situação |
+| 05/11 | Teste prático à noite, com MQTT | A umidade aparece como o primeiro sinal de hálito |
+| 10/11 | Multímetro mostra ≈3,8 V no sensor por mau contato; corrigido para ≈4,8 V | A escala do MQ-3 muda; o dataset é refeito a partir de 12/11 |
+| 12/11 | Coleta com bebida, perfume e forma de soprar | Perfume não passa de 0,8 PPM; boca aberta separa mais; temperatura sai das features |
+| 13–14/11 | Circuito lendo o ambiente no fim de semana | Base de ar ambiente com volume |
+| 17/11 | Checkpoint de Embarcados ([PDF](docs/entregas/checkpoint-embarcados-grupo15.pdf)) | Dashboard e MQTT funcionando |
+| 18/11 | Orientação com o prof. Diego Bezerra | Prioridade na esteira: preparar, disponibilizar, treinar, testar |
+| 17–24/11 | Airflow, aba Modelo e caso básico de demonstração | Esteira automática; teste sem hardware na tela |
+| 24/11 | Resultado alto num recorte favorável cai na seleção difícil | Mais coleta de bebida; treino e teste separados por arquivo inteiro |
+| 27/11 | Sopros sem álcool de três participantes | Mostra que a umidade sozinha não decide ([seção 9 da EDA](ml/EDA.md#9-sopros-sem-álcool-2711)) |
+| 03/12 | Deploy em https://soproseguro.com.br, alerta no Telegram e coleta por IPv6 verificada | Entrega |
+
 ## Arquitetura
 
 ```mermaid
@@ -82,6 +107,29 @@ flowchart LR
 - O **servidor do modelo** recorta cada sopro como no treino e publica a classe em `mq3/<placa>/resultado`.
 - A **tela React** mostra as leituras ao vivo (WebSocket), a classe do modelo e as análises (API). O serviço de **alerta** manda a detecção pelo Telegram.
 - O **Airflow** prepara o dataset a partir do banco, e o **MLflow** registra cada treino.
+
+Um sopro, do sensor ao alerta:
+
+```mermaid
+sequenceDiagram
+    participant E as ESP32
+    participant B as Mosquitto
+    participant I as ingestor
+    participant D as PostgreSQL
+    participant M as servidor do modelo
+    participant T as tela React
+    participant A as alerta (Telegram)
+    E->>B: mq3/placa/leituras (1 por segundo)
+    B->>I: leitura
+    I->>D: grava (sem duplicar)
+    B-->>T: leitura ao vivo (WebSocket)
+    B->>M: leituras da janela
+    M->>M: recorta 15 s antes e 30 s depois e classifica
+    M->>B: mq3/placa/resultado
+    B-->>T: classe e probabilidades
+    B->>A: sob_efeito
+    A-->>A: mensagem no grupo
+```
 
 Tudo sobe com um comando (Docker Compose). Contratos MQTT, banco, portas e decisões de projeto estão em [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
@@ -218,6 +266,17 @@ Testes automatizados:
 | Tela | `cd applications/frontend && npm test` e `npm run e2e` |
 | Firmware (no PC) | `cd esp32-esp8266 && pio test -e native` |
 
+## O que os dados mostraram
+
+A análise exploratória ([`ml/EDA.md`](ml/EDA.md), notebook em [`ml/notebooks/01_eda.ipynb`](ml/notebooks/01_eda.ipynb)) testa as hipóteses do diário, uma por seção. Dois resultados explicam o modelo:
+
+- **No lote de treino, a umidade separa as classes quase sozinha** (AUC 0,998), como a equipe esperava em 20/10 e 05/11.
+- **Mas soprar sem ter bebido também sobe a umidade** (27/11): a subida mediana foi 17,3 contra 6,0 na bebida, enquanto o MQ-3 subiu 55 contra 263,5. Por isso o modelo usa os três sensores, e ele classificou os seis sopros sem álcool como `sem_efeito`.
+
+| Umidade por classe (lote) | Sopro sem álcool × bebida (27/11) |
+| --- | --- |
+| <img src="ml/reports/figuras_eda/04_umidade_por_classe.png" alt="Umidade por classe" width="420"> | <img src="ml/reports/figuras_eda/09_sopro_sem_alcool.png" alt="Sopro sem álcool comparado com bebida" width="420"> |
+
 ## Resultados do modelo
 
 Modelo em produção: **floresta aleatória** (scikit-learn 1.6.1) com 17 features dos três sensores, profundidade 3, sem peso de classe, decisão no 0,5. Treinado em 9.457 tentativas e avaliado **uma vez** num teste com arquivos inteiros que o treino não viu, na proporção real das classes (retreino de 02/12/2026, `ml/reports/final.json`):
@@ -231,7 +290,18 @@ Modelo em produção: **floresta aleatória** (scikit-learn 1.6.1) com 17 featur
 | F1 macro | 0,917 |
 | ROC AUC | 0,977 |
 
-Na validação cruzada por arquivo (4 folds, as duas classes em cada um), o F1 macro foi: baseline 0,497, KNN 0,878, árvore 0,874 e **floresta 0,914**.
+Na validação cruzada por arquivo (4 folds, as duas classes em cada um):
+
+| Modelo | F1 macro (média ± desvio) |
+| --- | ---: |
+| Baseline (`DummyClassifier`) | 0,497 ± 0,029 |
+| KNN | 0,878 ± 0,091 |
+| Árvore de decisão | 0,874 ± 0,156 |
+| **Floresta aleatória** | **0,914 ± 0,077** |
+
+| Matriz de confusão (teste) | F1 por modelo (validação cruzada) |
+| --- | --- |
+| <img src="ml/reports/figuras/matriz_confusao.png" alt="Matriz de confusão" width="420"> | <img src="ml/reports/figuras/f1_por_modelo.png" alt="F1 por modelo" width="420"> |
 
 Comparação de modelos (baseline, KNN, árvore e floresta), busca de hiperparâmetros, validação cruzada por arquivo e curvas: [`ml/README.md`](ml/README.md). Análise exploratória: [`ml/EDA.md`](ml/EDA.md).
 
