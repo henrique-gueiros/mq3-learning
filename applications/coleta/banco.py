@@ -76,6 +76,16 @@ def rodada_por_sha(con: psycopg.Connection, sha256: str) -> Optional[str]:
     return None if linha is None else str(linha[0])
 
 
+def trocar_sopros(con: psycopg.Connection, rodada_id: str, sopros: List[Tuple[int, Optional[int]]]) -> None:
+    """Troca os eventos de sopro de uma rodada já gravada; leituras e ``rodada_fim`` ficam."""
+    with con.transaction():
+        con.execute("DELETE FROM eventos WHERE rodada_id = %s AND tipo IN ('sopro_inicio', 'sopro_fim')", (rodada_id,))
+        for inicio_ms, fim_ms in sopros:
+            gravar_evento(con, {"rodada_id": rodada_id, "tipo": "sopro_inicio", "t_ms": inicio_ms})
+            if fim_ms is not None:
+                gravar_evento(con, {"rodada_id": rodada_id, "tipo": "sopro_fim", "t_ms": fim_ms})
+
+
 def importar_rodada(
     con: psycopg.Connection,
     rodada: dict,

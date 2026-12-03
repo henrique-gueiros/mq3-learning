@@ -52,15 +52,30 @@ def ler_csv_sessao(caminho: Path) -> List[Leitura]:
     return leituras
 
 
-def sopros_do_attempts(attempts: Path, arquivo: str) -> Tuple[Set[str], Sopros]:
-    """Condições e sopros (em ms) que o ``attempts.csv`` registra para um arquivo de sessão."""
+# Linhas que o ``prepare`` escreve e que não são sopro: cada amostra avulsa de um arquivo
+# sem álcool e os trios marcados só pela umidade (hipótese, em arquivo de ambiente).
+NOTAS_QUE_NAO_SAO_SOPRO = ("uma amostra;", "3 amostras seguidas com umidade")
+
+
+def sopros_do_attempts(
+    attempts: Path, arquivo: str, outros_nomes: Tuple[str, ...] = ()
+) -> Tuple[Set[str], Sopros]:
+    """Condições e sopros (em ms) que o ``attempts.csv`` registra para um arquivo de sessão.
+
+    Vale o sopro marcado por alguém e o trio de bebida do ``prepare``; amostras avulsas e
+    trios de umidade ficam de fora. ``outros_nomes`` são nomes antigos do mesmo arquivo
+    (o da placa, como ``leituras_11_alcool.csv``), que o ``prepare`` usa nas bebidas.
+    """
     if not attempts.exists():
         return set(), []
+    nomes = {arquivo, *outros_nomes}
     condicoes: Set[str] = set()
     sopros: Sopros = []
     with attempts.open(encoding="utf-8", newline="") as entrada:
         for linha in csv.DictReader(entrada):
-            if linha["session_file"] != arquivo:
+            if linha["session_file"] not in nomes:
+                continue
+            if (linha.get("notes") or "").strip().startswith(NOTAS_QUE_NAO_SAO_SOPRO):
                 continue
             condicoes.add(linha["condition"])
             fim = linha.get("blow_end_s") or ""
@@ -68,7 +83,9 @@ def sopros_do_attempts(attempts: Path, arquivo: str) -> Tuple[Set[str], Sopros]:
     return condicoes, sopros
 
 
-def importar(con, caminho: Path, caso: str, participante: str, placa: str, attempts: Path) -> str:
+def importar(
+    con, caminho: Path, caso: str, participante: str, placa: str, attempts: Path, outros_nomes: Tuple[str, ...] = ()
+) -> str:
     """Grava a sessão como uma rodada de origem ``importador`` e devolve o id."""
     aceitas = CASOS_DA_TELA.get(caso, {caso})
     for condicao in aceitas:
@@ -76,7 +93,7 @@ def importar(con, caminho: Path, caso: str, participante: str, placa: str, attem
     # Depois do ``prepare`` o attempts.csv guarda a classe (sem_efeito/sob_efeito), não o caso.
     aceitas = aceitas | {CLASSE_DO_CASO[condicao] for condicao in aceitas}
     leituras = ler_csv_sessao(caminho)
-    condicoes, sopros = sopros_do_attempts(attempts, caminho.name)
+    condicoes, sopros = sopros_do_attempts(attempts, caminho.name, outros_nomes)
     if condicoes and (len(condicoes) > 1 or not condicoes <= aceitas):
         raise ValueError(
             f"{caminho.name} aparece no attempts.csv com {sorted(condicoes)}, não só {caso!r}; "
@@ -85,7 +102,9 @@ def importar(con, caminho: Path, caso: str, participante: str, placa: str, attem
     sha = hashlib.sha256(caminho.read_bytes()).hexdigest()
     existente = banco.rodada_por_sha(con, sha)
     if existente:
-        raise ValueError(f"{caminho.name} já importado como rodada {existente}")
+        # Repetir a importação corrige os sopros de um banco gravado com uma regra antiga.
+        banco.trocar_sopros(con, existente, sopros)
+        raise ValueError(f"{caminho.name} já importado como rodada {existente}; sopros conferidos")
     rodada = {
         "rodada_id": str(uuid.uuid4()),
         "placa": placa,

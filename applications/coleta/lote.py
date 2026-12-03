@@ -108,13 +108,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     config = Config.do_ambiente()
     try:
         entradas = ler_manifesto(args.manifesto)
+        # o prepare grava os trios de bebida com o nome da placa, não o da sessão
+        origem_da_sessao = {e.sessao: e.origem for e in entradas}
         with psycopg.connect(config.pg_dsn) as con:
             resumo = executar(
                 entradas,
                 args.origem,
                 args.sessoes,
                 lambda caminho, caso, participante: importar(
-                    con, caminho, caso, participante, config.placa, ARQUIVO_ATTEMPTS
+                    con, caminho, caso, participante, config.placa, ARQUIVO_ATTEMPTS, (origem_da_sessao[caminho.name],)
                 ),
             )
     except (ValueError, OSError, psycopg.OperationalError) as erro:

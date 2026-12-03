@@ -150,3 +150,40 @@ def test_classe_que_nao_bate_com_o_caso_recusa(pg, tmp_path):
     attempts = _attempts(tmp_path, "a1,s.csv,p01,sob_efeito,20,,,")
     with pytest.raises(ValueError):
         importar(pg, _sessao(tmp_path), "perfume", "p01", "placa01", attempts)
+
+
+def test_amostras_avulsas_e_trios_de_umidade_nao_viram_sopro(tmp_path):
+    """O prepare põe no attempts.csv cada amostra de ambiente; isso não é sopro."""
+    attempts = _attempts(
+        tmp_path,
+        "a1,s.csv,equipe,sem_efeito,0.9,0.91,,uma amostra; umidade abaixo de 60% ou vazia; arquivo sem alcool",
+        "a2,s.csv,equipe,sem_efeito,5,8,,3 amostras seguidas com umidade >= 60%; hipotese para marcar sopro em arquivo sem alcool",
+        "a3,s.csv,p01,sem_efeito,24,31,,sopro sem alcool; marcado depois da coleta",
+    )
+    assert sopros_do_attempts(attempts, "s.csv") == ({"sem_efeito"}, [(24000, 31000)])
+
+
+def test_sopros_de_bebida_pelo_nome_original_do_arquivo(tmp_path):
+    """Os trios de bebida ficam no attempts.csv com o nome da placa (leituras_11_alcool.csv)."""
+    attempts = _attempts(
+        tmp_path,
+        'b1,leituras_11_alcool.csv,equipe,sob_efeito,74.345,76.665,,"3 amostras seguidas; trio de fora se algum ppm < 0,6"',
+    )
+    assert sopros_do_attempts(attempts, "2026-11-12_equipe_drink_1.csv") == (set(), [])
+    assert sopros_do_attempts(attempts, "2026-11-12_equipe_drink_1.csv", outros_nomes=("leituras_11_alcool.csv",)) == (
+        {"sob_efeito"},
+        [(74345, 76665)],
+    )
+
+
+@pytest.mark.integracao
+def test_reimportar_atualiza_os_sopros_sem_duplicar_leituras(pg, tmp_path):
+    """Um banco importado com a regra antiga (amostras de ambiente como sopro) se corrige ao repetir."""
+    sessao = _sessao(tmp_path)
+    antigo = _attempts(tmp_path, "a1,s.csv,p01,clean,1,,,", "a2,s.csv,p01,clean,2,,,")
+    importar(pg, sessao, "clean", "p01", "placa01", antigo)
+    novo = _attempts(tmp_path, "a1,s.csv,p01,sem_efeito,0.9,0.91,,uma amostra; arquivo sem alcool")
+    with pytest.raises(ValueError, match="já importado"):
+        importar(pg, sessao, "clean", "p01", "placa01", novo)
+    assert pg.execute("select count(*) from eventos where tipo like 'sopro%'").fetchone() == (0,)
+    assert pg.execute("select count(*) from leituras").fetchone() == (2,)
