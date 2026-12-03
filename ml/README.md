@@ -30,9 +30,9 @@ Entregáveis da disciplina (planilha em `docs/`) e onde conferir cada um.
 | Pipeline no Airflow | DAG `dataset_para_treino`: ingerir → preparar → disponibilizar → treinar → testar; a lógica fica em `src/pipeline.py` | `tests/test_pipeline.py`; DAG rodado em 02/12/2026 para o modelo servido | `dags/dataset_para_treino.py`, http://localhost:8088 |
 | EDA e preparação dos dados | notebook com 9 seções e veredito factual em cada uma; preparação justificada (recorte de sopro, cópias, janelas, features) | figuras geradas do lote real | [EDA.md](EDA.md), `notebooks/01_eda.ipynb` |
 | Baseline justificado e registrado no MLflow | `DummyClassifier` (classe mais comum): todo modelo útil precisa passar dele | run de referência no experimento `sopro-seguro` | [Modelos comparados](#modelos-comparados), http://localhost:5050 |
-| Três ou mais modelos comparados, com visualizações | KNN, árvore de decisão e floresta aleatória, no mesmo `Pipeline` e com as mesmas 17 features; F1 por modelo, treino × validação, matriz de confusão, ROC e curva de aprendizado | `tests/test_train.py`, `tests/test_figuras.py` | [figuras](#validação-cruzada-e-generalização), `reports/figuras/` |
+| Três ou mais modelos comparados, com visualizações | KNN (F1 0,878), árvore (0,874) e floresta (0,914) contra o baseline (0,497) na validação cruzada, no mesmo `Pipeline` e com as mesmas 17 features; F1 por modelo, treino × validação, matriz de confusão, ROC e curva de aprendizado | `tests/test_train.py`, `tests/test_figuras.py` | [tabela](#comparação-dos-modelos-validação-cruzada-03122026), `reports/figuras/` |
 | Otimização de hiperparâmetros | `GridSearchCV` dentro de cada fold de treino; grades de vizinhos, profundidade, folha mínima e peso da classe | hiperparâmetros escolhidos por fold em `experiment.csv` (`chosen_params`) | [Busca de hiperparâmetros](#busca-de-hiperparâmetros) |
-| Validação cruzada e generalização | `StratifiedGroupKFold` por arquivo, aninhada; teste usado uma única vez; cada arquivo de fora; treino × validação para over/underfitting | `tests/test_avaliacao.py` (folds com as duas classes e grupos inteiros); `reports/folds.csv` | [Validação cruzada](#validação-cruzada-e-generalização) |
+| Validação cruzada e generalização | por arquivo, aninhada, com as duas classes em todo fold (`divisor_por_grupo`); teste usado uma única vez; cada arquivo de fora; treino × validação para over/underfitting | `tests/test_avaliacao.py` (folds com as duas classes e grupos inteiros); `reports/folds.csv` | [Validação cruzada](#validação-cruzada-e-generalização) |
 | Integração do modelo ao sistema embarcado | servidor do modelo lê as leituras do MQTT, classifica cada sopro e publica em `mq3/<placa>/resultado`; `POST /modelo/classificar` para a tela | streaming de teste com trechos reais: sem álcool 0,07, perfume 0,20, com álcool 0,79 | [Integração](#integração-com-o-sistema) |
 | Docker Compose com um comando | `docker compose up -d --build` sobe broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow | subida local; demo na VM com `docker-compose.prod.yml` | `../docker-compose.yml` |
 | Dashboard com as inferências | aba Ao vivo mostra a classe do modelo para cada sopro e o alerta; aba Modelo classifica sopros de exemplo | Vitest e Playwright; alerta no Telegram | `../applications/frontend/`, [print do alerta](../docs/evidencias/alerta-telegram.png) |
@@ -195,14 +195,33 @@ Escolhido para a floresta servida: `max_depth=3`, `min_samples_leaf=1`, `class_w
 ## Validação cruzada e generalização
 
 - **Separação por grupo.** Com um participante só, o grupo é o arquivo de sessão: cada CSV fica inteiro de um lado (`config/split.json`). `checar_sessoes_nos_grupos` recusa o treino se uma sessão aparece em dois grupos. Um k-fold comum misturaria sopros do mesmo arquivo e inflaria as métricas.
-- **Validação cruzada aninhada e estratificada.** O laço externo (`StratifiedGroupKFold`) avalia em arquivos que o modelo não viu; o laço interno escolhe os hiperparâmetros só com os demais. Cada arquivo tem uma classe só, então a estratificação é o que garante `sob_efeito` e `sem_efeito` em toda validação. O número de folds fica limitado ao número de arquivos da classe mais rara (`n_folds_possivel`). Métricas por fold, com quantas tentativas de cada classe havia na validação, em `reports/folds.csv`; média e desvio (`*_std`) em `reports/experiment.csv`.
+- **Validação cruzada aninhada, por arquivo, com as duas classes em todo fold.** O laço externo avalia em arquivos que o modelo não viu; o laço interno escolhe os hiperparâmetros só com os demais. Cada arquivo tem uma classe só, então o divisor (`divisor_por_grupo` em `src/train.py`) reparte os arquivos de cada classe entre os folds, um por fold e depois sempre no fold mais leve. Assim toda validação tem `sob_efeito` e `sem_efeito`. O número de folds é o número de arquivos da classe mais rara (`n_folds_possivel`): hoje, 4 arquivos de bebida no treino, 4 folds. Métricas por fold, com quantas tentativas de cada classe havia na validação, em `reports/folds.csv`; média e desvio (`*_std`) em `reports/experiment.csv`.
 - **Teste final** usado uma única vez, no modelo escolhido, com a proporção real das classes.
 - **Cada arquivo de fora** (leave-one-file-out): cada arquivo é testado por uma floresta treinada nos outros (`reports/producao_por_arquivo*.csv`).
 - **Over/underfitting:** `f1_macro_treino` × `f1_macro` por fold, nas figuras `treino_vs_validacao.png` e `curva_aprendizado.png`.
 
+### Comparação dos modelos (validação cruzada, 03/12/2026)
+
+Treino: 9.457 tentativas em 12 arquivos (128 `sob_efeito` em 4 arquivos de bebida). Quatro folds externos; cada validação teve as duas classes (`reports/folds.csv`). Valores = previsões de todos os folds juntas; ± = desvio entre folds.
+
+| Modelo | F1 macro | Acurácia balanceada | Recall `sob_efeito` | Precisão `sob_efeito` | Acerto `sem_efeito` | ROC AUC | F1 macro no treino |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline (classe mais comum) | 0,497 ± 0,029 | 0,500 | 0,000 | — | 1,000 | 0,500 | 0,494 |
+| KNN | 0,878 ± 0,091 | 0,965 ± 0,060 | 0,938 | 0,638 | 0,993 | 0,996 | 0,968 |
+| Árvore de decisão | 0,874 ± 0,156 | 0,973 ± 0,093 | 0,953 | 0,622 | 0,992 | 0,953 | 0,994 |
+| **Floresta aleatória** | **0,914 ± 0,077** | **0,986 ± 0,049** | **0,977** | **0,723** | **0,995** | **0,999** | 0,990 |
+
+Leitura dos números (fatos, não interpretação):
+
+- Os três modelos passam do baseline em todas as métricas; o baseline nunca detecta bebida.
+- A floresta tem o maior F1 macro e o menor desvio entre folds; é o modelo servido.
+- A árvore tem o maior desvio (0,156): no fold de `leituras_bebida1.csv` a precisão de `sob_efeito` caiu para 0,358.
+- Treino ≈0,99 contra validação ≈0,87–0,91: há diferença entre treino e validação, maior na árvore (`treino_vs_validacao.png`).
+- A precisão de `sob_efeito` (0,62–0,72) reflete a proporção: há 73 tentativas `sem_efeito` para cada `sob_efeito` no treino.
+
 ### Por que a validação era `GroupKFold` e deixou de ser (03/12/2026)
 
-A comparação de 02/12 usava `GroupKFold`. Como cada arquivo tem uma classe só, os 5 folds de validação saíram com uma classe cada (`reports/folds.csv` daquela rodada): três só com `sem_efeito` (F1 macro 0,5 mesmo acertando tudo) e dois só com `sob_efeito`. A média ficou em ≈0,49 para baseline, KNN, árvore e floresta, e a tabela não comparava nada. A troca para `StratifiedGroupKFold` corrige isso sem mexer no modelo servido nem no teste final.
+A comparação de 02/12 usava `GroupKFold`. Como cada arquivo tem uma classe só, os 5 folds de validação saíram com uma classe cada: três só com `sem_efeito` (F1 macro 0,5 mesmo acertando tudo) e dois só com `sob_efeito`. A média ficou em ≈0,49 para baseline, KNN, árvore e floresta, e a tabela não comparava nada. O `StratifiedGroupKFold`, tentado em seguida, ainda deixou um fold sem nenhum arquivo de bebida. O divisor próprio garante as duas classes, e um teste (`tests/test_avaliacao.py`) usa os tamanhos reais dos arquivos para conferir isso. O modelo servido e o teste final não mudaram.
 
 Para refazer só a comparação, de dentro de `ml/` (não usa o teste e não regrava `models/sob_efeito.joblib` nem `final.json`):
 

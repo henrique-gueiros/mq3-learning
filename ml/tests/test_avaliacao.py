@@ -125,3 +125,23 @@ def test_grade_do_knn_cabe_no_menor_treino():
     assert grade_que_cabe(grade, 20)["clf__n_neighbors"] == [5, 15]
     assert grade_que_cabe(grade, 4)["clf__n_neighbors"] == [4]
     assert grade_que_cabe({"clf__max_depth": [3]}, 2) == {"clf__max_depth": [3]}
+
+
+def test_toda_validacao_tem_as_duas_classes_com_arquivos_de_tamanhos_reais():
+    """Tamanhos como os do treino real (02/12): StratifiedGroupKFold deixou um fold sem bebida."""
+    from src.train import divisor_por_grupo
+
+    tamanhos = {
+        "sob_a": 5, "sob_b": 34, "sob_c": 45, "sob_d": 44,
+        "sem_a": 1, "sem_b": 2, "sem_c": 7724, "sem_d": 108, "sem_e": 31, "sem_f": 1330, "sem_g": 31, "sem_h": 102,
+    }
+    grupos = pd.Series([g for g, n in tamanhos.items() for _ in range(n)])
+    y = grupos.map(lambda g: "sob_efeito" if g.startswith("sob") else "sem_efeito")
+    X = pd.DataFrame({"x": range(len(y))})
+
+    folds = list(divisor_por_grupo(4).split(X, y, grupos))
+    assert len(folds) == 4
+    for idx_treino, idx_validacao in folds:
+        assert set(y.iloc[idx_validacao]) == {"sob_efeito", "sem_efeito"}
+        assert not set(grupos.iloc[idx_treino]) & set(grupos.iloc[idx_validacao])
+    assert sorted(i for _, v in folds for i in v) == list(range(len(y)))

@@ -189,6 +189,8 @@ Modelo em produção: **floresta aleatória** (scikit-learn 1.6.1) com 17 featur
 | F1 macro | 0,917 |
 | ROC AUC | 0,977 |
 
+Na validação cruzada por arquivo (4 folds, as duas classes em cada um), o F1 macro foi: baseline 0,497, KNN 0,878, árvore 0,874 e **floresta 0,914**.
+
 Comparação de modelos (baseline, KNN, árvore e floresta), busca de hiperparâmetros, validação cruzada por arquivo, curvas e limitações: [`ml/README.md`](ml/README.md). Análise exploratória: [`ml/EDA.md`](ml/EDA.md).
 
 Os números são de um protótipo: poucos participantes, poucos dias de coleta e um único arquivo de alguns casos. Leia as [limitações](#limitações).
@@ -224,7 +226,7 @@ A tabela completa, com como cada item foi verificado, está em [`ml/README.md`](
 | Baseline justificado no MLflow | `DummyClassifier` como referência | `ml/src/train.py` |
 | Três ou mais modelos comparados | KNN, árvore de decisão e floresta, com matriz de confusão, ROC e F1 | `ml/reports/figuras/` |
 | Otimização de hiperparâmetros | `GridSearchCV` aninhado no pipeline, registrado no MLflow | [`ml/README.md`](ml/README.md#busca-de-hiperparâmetros) |
-| Validação cruzada e generalização | `StratifiedGroupKFold` por arquivo (as duas classes em cada fold); um arquivo de fora por vez; treino × validação | `ml/reports/` |
+| Validação cruzada e generalização | por arquivo, com as duas classes em todo fold; um arquivo de fora por vez; treino × validação | `ml/reports/` |
 | Modelo integrado ao embarcado | servidor do modelo classifica as leituras que chegam pelo MQTT | `services/mq3mqtt/ao_vivo.py` |
 | Docker Compose com um comando | broker, banco, ingestor, API, tela, modelo, alerta, Airflow e MLflow | `docker-compose.yml` |
 | Dashboard com inferências | classe do modelo e alerta na aba Ao vivo; aba Modelo | `applications/frontend/` |

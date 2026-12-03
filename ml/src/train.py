@@ -5,13 +5,14 @@ com perfume ou álcool em gel). Para cada conjunto de sensores
 e cada modelo, o desempenho é estimado com **validação cruzada aninhada por
 grupo**, usando só o treino:
 
-- o laço externo (``StratifiedGroupKFold``) separa participantes/sessões para avaliar;
-- o laço interno (``GridSearchCV`` com ``StratifiedGroupKFold``) escolhe os
+- o laço externo (``divisor_por_grupo``) separa participantes/sessões para avaliar;
+- o laço interno (``GridSearchCV`` com o mesmo divisor) escolhe os
   hiperparâmetros usando apenas os grupos de treino daquela rodada.
 
-Estratificado porque cada arquivo de sessão tem uma classe só: com ``GroupKFold``
-um fold podia validar só com ``sem_efeito`` e o F1 macro ficava em 0,5 mesmo
-acertando tudo (comparação de 02/12/2026).
+Cada arquivo de sessão tem uma classe só. Com ``GroupKFold`` (e até com
+``StratifiedGroupKFold``) um fold podia validar só com ``sem_efeito``, e o F1
+macro ficava em 0,5 mesmo acertando tudo. O divisor reparte os arquivos de cada
+classe entre os folds para toda validação ter as duas.
 
 Assim nenhuma pessoa avaliada participa da escolha dos hiperparâmetros. O
 conjunto de teste só é usado uma vez, para o melhor modelo.
@@ -38,7 +39,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold
+from sklearn.model_selection import GridSearchCV
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
@@ -139,9 +140,56 @@ def compute_metrics(y_true: pd.Series, y_pred: pd.Series, labels: list[str]) -> 
     return {key: float(value) for key, value in metrics.items()}
 
 
-def divisor_por_grupo(n_splits: int, seed: int = 42) -> StratifiedGroupKFold:
+class DivisorPorGrupoComAsDuasClasses:
+    """Folds por grupo em que toda validação tem as duas classes.
+
+    Cada grupo (arquivo de sessão) fica inteiro de um lado. Os grupos de cada
+    classe são repartidos entre os folds, do maior para o menor, sempre no fold
+    com menos tentativas daquela classe: com ``n_splits`` no máximo igual ao
+    número de grupos da classe mais rara, cada fold recebe pelo menos um grupo
+    de cada classe. O ``StratifiedGroupKFold`` só aproxima as proporções e, em
+    02/12/2026, deixou um fold sem nenhum arquivo de bebida.
+
+    Um grupo com as duas classes (separação por participante) conta na classe
+    que mais aparece nele.
+    """
+
+    def __init__(self, n_splits: int):
+        self.n_splits = n_splits
+
+    def get_n_splits(self, X=None, y=None, groups=None) -> int:
+        return self.n_splits
+
+    def split(self, X, y, groups):
+        y = pd.Series(np.asarray(y)).astype(str)
+        grupos = pd.Series(np.asarray(groups)).astype(str)
+        por_grupo = pd.DataFrame({"y": y, "g": grupos}).groupby("g")["y"]
+        classe = por_grupo.agg(lambda s: s.value_counts().idxmax())
+        tamanho = por_grupo.size()
+        fold_do_grupo: dict[str, int] = {}
+        for deslocamento, (_, membros) in enumerate(classe.groupby(classe)):
+            carga = [0] * self.n_splits
+            ordem = sorted(membros.index, key=lambda g: (-tamanho[g], g))
+            for posicao, g in enumerate(ordem):
+                # primeiro um grupo por fold, depois sempre no fold mais leve
+                # (cada classe começa num fold diferente, para nenhum ficar vazio
+                # quando uma classe tem menos grupos que folds)
+                if posicao < self.n_splits:
+                    fold = (posicao + deslocamento) % self.n_splits
+                else:
+                    fold = carga.index(min(carga))
+                fold_do_grupo[g] = fold
+                carga[fold] += int(tamanho[g])
+        fold_de_cada_linha = grupos.map(fold_do_grupo).to_numpy()
+        for fold in range(self.n_splits):
+            if not (fold_de_cada_linha == fold).any():
+                continue
+            yield np.flatnonzero(fold_de_cada_linha != fold), np.flatnonzero(fold_de_cada_linha == fold)
+
+
+def divisor_por_grupo(n_splits: int) -> DivisorPorGrupoComAsDuasClasses:
     """Folds com cada grupo inteiro de um lado e as duas classes em cada validação."""
-    return StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
+    return DivisorPorGrupoComAsDuasClasses(n_splits)
 
 
 def n_folds_possivel(n_desejado: int, y: pd.Series, groups: pd.Series) -> int:
