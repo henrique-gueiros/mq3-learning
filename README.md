@@ -74,7 +74,7 @@ Cada tentativa de sopro recebe uma de duas classes:
 
 O rótulo de treino vem do que a equipe anotou na coleta (`condition` no `ml/data/raw/attempts.csv`), nunca de um limiar de sensor. A tela mostra o PPM calculado pelo firmware, o MQ-135 e a umidade, mas quem decide é o modelo.
 
-**Enxaguante bucal fica fora do que o modelo promete separar.** Logo depois de um enxaguante o sensor vê álcool de verdade na boca; a orientação é soprar de novo alguns minutos depois. Motivo e números em [Escopo](#escopo-e-próximos-passos).
+**Enxaguante bucal fica fora do que o modelo promete separar.** É um caso muito específico e difícil de acontecer: logo depois de um enxaguante o sensor vê álcool de verdade na boca; a orientação é soprar de novo alguns minutos depois. Motivo e números em [Escopo](#escopo-e-próximos-passos).
 
 ## Linha do tempo do projeto
 
@@ -411,7 +411,7 @@ mq3-learning/
 
 ## Escopo e próximos passos
 
-- **Enxaguante bucal (Listerine): fora do escopo da classificação.** O álcool que fica na boca é bem menor que o de quem bebeu e some em poucos minutos, então um alarme logo depois do enxaguante se resolve com **uma nova tentativa alguns minutos depois**. O único arquivo de enxaguante (coletado antes da decisão) segue no treino como `sem_efeito`, sem edição, e fora do teste. Testado sozinho, o modelo acerta 0 das 31 tentativas: limitação conhecida e medida. Detalhes em [`ml/README.md`](ml/README.md#enxaguante-bucal-listerine-fora-do-escopo-da-classificação) ([decisão de 03/12](docs/roadmap.md)).
+- **Enxaguante bucal (Listerine): fora do escopo da classificação.** É um caso muito específico e difícil de acontecer: só aparece se a pessoa soprar logo depois de usar enxaguante com álcool. O álcool que fica na boca é bem menor que o de quem bebeu e some em poucos minutos, então um alarme logo depois do enxaguante se resolve com **uma nova tentativa alguns minutos depois**. O único arquivo de enxaguante (coletado antes da decisão) segue no treino como `sem_efeito`, sem edição, e fora do teste. Testado sozinho, o modelo acerta 0 das 31 tentativas: limitação conhecida e medida. Detalhes em [`ml/README.md`](ml/README.md#enxaguante-bucal-listerine-fora-do-escopo-da-classificação) ([decisão de 03/12](docs/roadmap.md)).
 - **Recorte dos sopros.** Nos arquivos de bebida, o sopro é recortado por regra (PPM ≥ 0,6 ou umidade ≥ 60%); nos sopros sem álcool de 27/11, foi marcado durante a coleta.
 - **Firmware.** Compila, passa nos testes de PC e foi testado na placa (Wi-Fi e MQTT). O IPv6 na placa depende de a rede anunciar um prefixo IPv6 (veja [`esp32-esp8266/README.md`](esp32-esp8266/README.md)).
 - **Sensores.** O ADC da ESP32 satura perto de 3,1 V, o DHT11 responde em alguns segundos, e os sensores MQ dependem de aquecimento; o protocolo de coleta considera isso.

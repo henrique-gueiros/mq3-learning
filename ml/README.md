@@ -56,6 +56,7 @@ Enxaguante bucal fica fora do que o modelo promete separar: veja [Enxaguante buc
 
 **Decisão da equipe (03/12/2026, [`docs/roadmap.md`](../docs/roadmap.md)):** o sistema não promete distinguir enxaguante de bebida.
 
+- **Um caso muito específico.** Só acontece se a pessoa usar enxaguante com álcool e soprar logo em seguida, nos primeiros minutos. Fora dessa janela curta, o enxaguante não deixa álcool na boca para o sensor ver. No uso do dia a dia (entrar no carro e soprar), é difícil de acontecer.
 - **Por quê.** O álcool que fica na boca depois do enxaguante é bem menor que o de quem bebeu e some em poucos minutos. Um alarme por enxaguante se resolve com **uma nova tentativa alguns minutos depois**, quando a boca já não tem álcool.
 - **Como o sistema cobre isso.** Com a placa sozinha (modo contínuo), o alerta só dispara na **3ª janela `sob_efeito` seguida**, cerca de 9 s (`ALERTA_JANELAS_SEGUIDAS` em `services/mq3mqtt/ao_vivo.py`): uma subida curta não basta. Com sopro marcado, cada sopro é uma decisão. Nos dois casos, se o alerta vier logo depois de um enxaguante, a orientação é esperar alguns minutos e soprar de novo: a nova tentativa é o que vale.
 - **O que existe nos dados.** Um arquivo, `leituras_listerine.csv` (32 tentativas no `attempts.csv`), coletado antes da decisão. Ele continua no **treino** como `sem_efeito`, sem edição, porque é dado real da equipe. Não está no teste, então não entra nas métricas do teste.
