@@ -296,6 +296,8 @@ A análise exploratória ([`ml/EDA.md`](ml/EDA.md), notebook em [`ml/notebooks/0
 | --- | --- |
 | <img src="ml/reports/figuras_eda/04_umidade_por_classe.png" alt="Umidade por classe" width="420"> | <img src="ml/reports/figuras_eda/09_sopro_sem_alcool.png" alt="Sopro sem álcool comparado com bebida" width="420"> |
 
+No gráfico da direita, "sem_efeito do lote" inclui o perfume (tem álcool e sobe o MQ-3) e amostras avulsas de ambiente; por isso o MQ-3 desse grupo vai longe. O ponto da figura é o sopro sem álcool: umidade alta como na bebida, MQ-3 e MQ-135 quase parados.
+
 ## Resultados do modelo
 
 Evidência no MLflow e no Airflow: [runs](docs/evidencias/mlflow-runs.jpg), [modelo final](docs/evidencias/mlflow-modelo-final.jpg), [DAG](docs/evidencias/airflow-dag.jpg).

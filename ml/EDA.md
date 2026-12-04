@@ -138,11 +138,13 @@ Pergunta: a umidade separa "bebeu" ou só "soprou"? Seis sopros sem álcool de t
 | `mq3_peak` | 1146,5 | 2210,0 | 770,0 |
 | `mq135_rise` | 79,2 | 146,0 | 91,0 |
 
-O modelo servido classificou as 6 tentativas como `sem_efeito` (P(sob_efeito) de 0,03 a 0,26). As 3 de p03 estão fora do treino.
+O modelo servido classificou as 6 tentativas como `sem_efeito`: P(sob_efeito) de 0,03 a 0,26 no modelo de 02/12, quando o notebook foi rodado, e de 0,04 a 0,29 no modelo retreinado em 03/12. As 3 de p03 estão fora do treino.
 
 **Veredito: a umidade não decide sozinha.** Ela marca que houve sopro; a combinação com o MQ-3 e o MQ-135 é que indica álcool.
 
 ![Sopro sem álcool](reports/figuras_eda/09_sopro_sem_alcool.png)
+
+Como ler: o grupo "sem_efeito do lote" inclui o **perfume**, que tem álcool e sobe o MQ-3, e as **amostras avulsas de ambiente**, que variam muito ao longo das horas. Por isso a subida do MQ-3 desse grupo chega a +2.400. O que a figura compara é o sopro sem álcool: umidade alta como na bebida, mas MQ-3 e MQ-135 quase parados.
 
 ## Onde isso vai depois
 
