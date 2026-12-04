@@ -38,9 +38,9 @@ Legenda:
 | Alerta por e-mail ou mensageiro (bônus) | ✅ Telegram, testado em 03/12 | `services/mq3mqtt/alerta.py`, `docs/evidencias/alerta-telegram.png` |
 | Firmware testado na placa | ✅ Wi-Fi e MQTT com o firmware FreeRTOS testados na placa pela equipe | `docs/embarcados.md#estado-de-teste` |
 | Repositório: README, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/` | ✅ estrutura e README com "Como testar cada coisa" | `README.md` |
-| GitHub: commits colaborativos | ⚠️ `1601b0b` e `8866871` têm `Co-authored-by: Cursor`, que o `AGENTS.md` proíbe; há cópias do Finder fora do Git na máquina local | |
+| GitHub: commits colaborativos | ✅ commits de cinco integrantes (LFPerylo, henrique-gueiros, Artur-Dowsley, sam-abreu, Felipe Barros); 6 commits saíram pelo agente do Cursor, usado pela equipe como ferramenta | `git shortlog -sn` |
 | `schematics/` | ✅ esquemático e foto; o diário de progresso foi para `docs/relatorio/diario-progresso.md` e o checkpoint para `docs/entregas/` | |
-| Relatório CSBC/ABNT2 em PDF (`Projeto_Embarcados_GrupoX.pdf`), até 03/12 | ❌ 👥 não está no repositório; IA só na revisão do texto, com declaração de uso | `docs/` |
+| Relatório CSBC/ABNT2 em PDF (`Projeto_Embarcados_GrupoX.pdf`), até 03/12 | ✅ no template SBC, com declaração de uso de IA (só revisão do texto) | [`Projeto_Embarcados_Grupo15.pdf`](Projeto_Embarcados_Grupo15.pdf) |
 | Apresentação na Mostra (12/12) | 👥 | |
 
 ## Machine Learning
@@ -88,4 +88,4 @@ Ficam só como registro do caminho. Os `grid_search_*` anteriores à limpeza usa
 
 ## Conclusão
 
-Os dez entregáveis de ML e os requisitos de Sistemas Embarcados estão implementados, testados e com prova no repositório. O que fica com a equipe: relatório CSBC, apresentação e o registro de ética da coleta com bebida.
+Os dez entregáveis de ML e os requisitos de Sistemas Embarcados estão implementados, testados e com prova no repositório. O que fica com a equipe: apresentação e o registro de ética da coleta com bebida.

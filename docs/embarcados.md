@@ -30,7 +30,7 @@ Critérios da disciplina (enunciado em `docs/`) e onde conferir cada um.
 | Coleta e persistência | ingestor grava cada leitura no PostgreSQL, sem duplicar (chave rodada + amostra) | testes do ingestor com Postgres descartável | `applications/coleta/ingestor.py`, `applications/db/` |
 | Dashboard em tempo real | tela React por WebSocket: PPM, MQ-135, umidade, variação em relação ao ambiente, estado do sopro e classe do modelo | Vitest e Playwright com broker falso; streaming de teste com trechos reais | [print do Ao vivo](evidencias/tela-ao-vivo.png), [print da Análise](evidencias/tela-analise.png) |
 | Repositório no GitHub | público; README, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/`; commits de vários integrantes | — | [github.com/henrique-gueiros/mq3-learning](https://github.com/henrique-gueiros/mq3-learning) |
-| Relatório SBC | escrito pela equipe | — | `docs/` |
+| Relatório SBC | artigo no template SBC, com códigos em apêndice | — | [`Projeto_Embarcados_Grupo15.pdf`](Projeto_Embarcados_Grupo15.pdf) |
 | **Bônus:** IPv6 | rede do Compose com IPv6 e Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()` | coleta de ponta a ponta por IPv6 no Compose (03/12/2026): o simulador publicou 24 leituras no broker pelo endereço `fd00:5050:5a::4` e o ingestor gravou no Postgres; o serviço de alerta também conecta por IPv6 | [log e consulta](evidencias/coleta-ipv6.txt), [IPv6](#ipv6-bônus) |
 | **Bônus:** alerta | serviço `alerta` manda Telegram quando o modelo diz `sob_efeito`, uma vez por sopro | mensagens recebidas no grupo de testes em 03/12/2026 | [print](evidencias/alerta-telegram.png) |
 

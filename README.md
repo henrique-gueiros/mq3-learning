@@ -78,7 +78,7 @@ O rótulo de treino vem do que a equipe anotou na coleta (`condition` no `ml/dat
 
 ## Linha do tempo do projeto
 
-Resumo do [diário de progresso](docs/relatorio/diario-progresso.md) que a equipe escreveu dia a dia (versão de 25/11 em [`docs/relatorio/relatorio-progressao-versao-final.docx`](docs/relatorio/relatorio-progressao-versao-final.docx)). Cada decisão do modelo vem de um desses dias.
+Resumo do [diário de progresso](docs/relatorio/diario-progresso.md) que a equipe escreveu dia a dia. Cada decisão do modelo vem de um desses dias.
 
 | Data | O que aconteceu | O que mudou no projeto |
 | --- | --- | --- |
@@ -347,7 +347,7 @@ A tabela completa, com como cada item foi verificado, está em [`docs/embarcados
 | **Bônus:** alerta por mensageiro | Telegram quando o modelo indica `sob_efeito`; [print do grupo](docs/evidencias/alerta-telegram.png) | `services/mq3mqtt/alerta.py` |
 | Esquemáticos | esquemático e foto da montagem | `schematics/` |
 | GitHub público e organizado | `README.md`, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/`, como no modelo do enunciado; commits de vários integrantes | [github.com/henrique-gueiros/mq3-learning](https://github.com/henrique-gueiros/mq3-learning) |
-| Relatório CSBC/ABNT2 | escrito pela equipe | `docs/` |
+| Relatório CSBC/ABNT2 | artigo no template SBC: introdução, metodologia, resultados, considerações finais e códigos em apêndice | [`docs/Projeto_Embarcados_Grupo15.pdf`](docs/Projeto_Embarcados_Grupo15.pdf) |
 
 ### Machine Learning
 

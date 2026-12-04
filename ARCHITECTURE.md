@@ -52,7 +52,7 @@ números da tela tinham batido com os painéis dele.
 | `ml/` | Pipeline de ML: validação, features, separação por participante, treino, inferência | `ml/README.md` |
 | `ml/data/placa/` | CSVs originais gravados pela placa, sem edição; o lote (`applications/dados/lote-2026-11.csv`) copia daqui para `ml/data/raw/sessions/` | `applications/README.md` |
 | `services/` | Servidor do modelo: ao vivo (MQTT + banco da coleta) e HTTP da aba Modelo | `services/README.md` |
-| `docs/` | Requisitos das disciplinas, decisões de ML (PDF), roadmap, planos (`superpowers/`), relatório SBC (`relatorio/`), entregas (`entregas/`), apresentação e site | — |
+| `docs/` | Requisitos das disciplinas, decisões de ML (PDF), roadmap, planos (`superpowers/`), relatório SBC (`Projeto_Embarcados_Grupo15.pdf`, fonte em `relatorio/`), entregas (`entregas/`), apresentação e site | — |
 | `schematics/` | Esquemático e foto da montagem | — |
 
 ## Contratos

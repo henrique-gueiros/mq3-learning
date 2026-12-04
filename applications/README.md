@@ -67,8 +67,8 @@ e uma linha por sopro em `ml/data/raw/attempts.csv`.
 python -m coleta.simulador ../ml/data/placa/leituras.csv --caso clean --participante p00 --sopros 20
 ```
 
-As rodadas do simulador saem com origem `simulador` e ficam fora da análise
-por padrão (interruptor **Incluir simulador** na tela).
+As rodadas do simulador saem com origem `simulador` e ficam sempre fora da
+análise da tela, porque repetem CSVs reais (a API ainda aceita `?simulador=true`).
 
 ## CSV gravado sem a ponte
 
