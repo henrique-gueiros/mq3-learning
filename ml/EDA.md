@@ -29,7 +29,7 @@ As figuras ficam em [`reports/figuras_eda/`](reports/figuras_eda/).
 
 **Veredito: descrito.**
 
-- 1 participante, 12 sessões, 2 dias.
+- 1 código de participante (`equipe`), 12 sessões, 2 dias. Nos arquivos de bebida, **várias pessoas da equipe sopraram, uma seguida da outra**; a coleta não separou quem soprou cada vez, então todas ficaram com o mesmo código.
 - 194 `sob_efeito` × 11.131 `sem_efeito`.
 - Uma única sessão de ambiente soma 68% das linhas.
 
@@ -74,7 +74,7 @@ A decisão sobre as sessões antigas (incluir, excluir ou marcar) é da equipe.
   - uma árvore de um nó só chega a acurácia balanceada de 0,99 (corte ≈54%, importância ≈97%).
 - `humidity_before`: AUC de 0,99.
 - A árvore com as 17 features chega a 0,90.
-- Base: 4 sessões de bebida, 1 participante.
+- Base: 4 sessões de bebida, com várias pessoas soprando em sequência (um código só, `equipe`).
 
 Esse resultado motivou a coleta de **sopros sem álcool** (27/11): sem eles, "umidade alta" separa só "soprou" de "não soprou".
 

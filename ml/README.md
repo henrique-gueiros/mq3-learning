@@ -17,6 +17,7 @@ Parte de Machine Learning do Sopro Seguro: dados, análise exploratória, pipeli
 - [Busca de hiperparâmetros](#busca-de-hiperparâmetros)
 - [Validação cruzada e generalização](#validação-cruzada-e-generalização)
 - [Resultado do modelo servido](#resultado-do-modelo-servido)
+- [Limitações e generalização](#limitações-e-generalização)
 - [MLflow](#mlflow)
 - [Integração com o sistema](#integração-com-o-sistema)
 - [Estrutura](#estrutura)
@@ -304,6 +305,21 @@ Cada arquivo de fora (02/12): acurácia balanceada 0,937, recall `sob_efeito` 0,
 ![Matriz de confusão](reports/figuras/matriz_confusao.png)
 
 ![Curva ROC](reports/figuras/roc.png)
+
+## Limitações e generalização
+
+O que os números acima garantem e o que não garantem.
+
+- **Quem soprou.** Nos arquivos de bebida, várias pessoas da equipe sopraram, uma seguida da outra. A coleta não separou quem soprou cada vez, então todas ficaram com o código `equipe`. Os sopros sem álcool de 27/11 vieram de três pessoas (`p01`, `p02`, `p03`). O modelo aprendeu com mais de uma pessoa, mas não dá para medir o desempenho pessoa por pessoa.
+- **Separação por arquivo, não por pessoa.** Sem código por pessoa, treino e teste são separados por arquivo de sessão: o teste só tem arquivos inteiros que o treino não viu. Isso mede o desempenho em **sessões novas**, nas mesmas condições da coleta.
+- **Sinais de que generaliza nessas condições.** Na validação cruzada a floresta variou pouco entre folds (F1 0,914 ± 0,077). Os 6 sopros sem álcool de 27/11 saíram `sem_efeito` no modelo retreinado em 03/12 (P(`sob_efeito`) de 0,04 a 0,29), inclusive os 3 de `p03`, uma pessoa que ficou só no teste ([EDA §9](EDA.md#9-sopros-sem-álcool-2711)). E a validação que deixa um arquivo de fora por vez manteve o recall de bebida em 0,878 (02/12).
+- **Poucos arquivos de bebida.** São 4 no treino e 3 no teste (118 tentativas `sob_efeito`). Por isso o recall do teste (0,814) tem margem: um arquivo a mais ou a menos muda o número.
+- **Mesma placa e mesmo ambiente.** Os sensores MQ variam de uma peça para outra e dependem de aquecimento. Outra placa precisa de nova coleta (ou calibração) antes de confiar no modelo.
+- **O teste foi recalculado uma vez.** Em 03/12, depois da correção da validação cruzada, o modelo foi retreinado e o teste avaliado de novo. Nenhuma escolha usou o teste: os hiperparâmetros saíram só do treino nas duas vezes.
+- **Enxaguante bucal** fica fora do escopo ([acima](#enxaguante-bucal-listerine-fora-do-escopo-da-classificação)).
+- **Não é etilômetro.** `sob_efeito` quer dizer "bebeu nas condições do experimento"; o sistema não mede mg/L.
+
+Próximos passos para generalizar: um `participant_id` por pessoa em toda coleta, mais sessões de bebida e coleta numa segunda placa.
 
 ## MLflow
 
