@@ -3,6 +3,7 @@
  * Vale igual para a placa e para o streaming de teste: os dois chegam como `resultado`.
  */
 import type { EstadoSopro } from './detector'
+import type { Trecho } from './estado'
 import type { Resultado } from './mensagens'
 
 /** A classe sai ~30 s depois do fim do sopro; fica em destaque mais este tempo. */
@@ -30,19 +31,53 @@ export interface ClasseNoGrafico {
 const JANELA_CONTINUA_MS = 2000
 
 /**
+ * Quanto o início do sopro da tela pode estar antes ou depois do início que o
+ * servidor detectou. As regras são diferentes (a tela pede umidade e gás juntos,
+ * com limiar maior), então a tela costuma entrar em sopro alguns segundos depois.
+ */
+const TELA_ANTES_MS = 5_000
+const TELA_DEPOIS_MS = 10_000
+
+/**
+ * O trecho de sopro (rosa) da tela que corresponde ao sopro detectado pelo
+ * servidor, ou `null`. Nunca devolve recuperação: a classe tem que aparecer
+ * onde a pessoa soprou.
+ */
+function trechoDoSopro(inicio_ms: number, trechos: Trecho[]): Trecho | null {
+  const candidatos = trechos.filter(
+    (t) =>
+      t.estado === 'sopro' &&
+      t.fim_ms >= inicio_ms - TELA_ANTES_MS &&
+      t.inicio_ms <= inicio_ms + TELA_DEPOIS_MS,
+  )
+  if (candidatos.length === 0) return null
+  return candidatos.reduce((melhor, t) =>
+    Math.abs(t.inicio_ms - inicio_ms) < Math.abs(melhor.inicio_ms - inicio_ms) ? t : melhor,
+  )
+}
+
+/**
  * Trechos do gráfico com a classe que o MODELO deu (não a estimativa da tela).
  * Sopro marcado: a janela marcada que termina no `t_ms` do resultado. Sopro
- * detectado: as 3 amostras que terminam no `t_ms`. Janela contínua (servidor
- * antigo): só a que disparou o alerta. Sem classe, não marca nada.
+ * detectado: o trecho de sopro (rosa) da tela que corresponde a ele; sem esse
+ * trecho, as 3 amostras que terminam no `t_ms` (o servidor começa o sopro na
+ * subida, nunca na recuperação). Janela contínua (servidor antigo): só a que
+ * disparou o alerta. Sem classe, não marca nada.
  */
-export function classesNoGrafico(resultados: Resultado[], marcadas: { inicio_ms: number; fim_ms: number }[]): ClasseNoGrafico[] {
+export function classesNoGrafico(
+  resultados: Resultado[],
+  marcadas: { inicio_ms: number; fim_ms: number }[],
+  trechos: Trecho[] = [],
+): ClasseNoGrafico[] {
   return resultados.flatMap((r) => {
     if (r.status !== 'classificado' || !r.prediction) return []
     if (r.origem === 'continuo') {
       return r.alerta ? [{ inicio_ms: r.t_ms - JANELA_CONTINUA_MS, fim_ms: r.t_ms, classe: r.prediction }] : []
     }
     if (r.origem === 'detectado') {
-      return [{ inicio_ms: r.t_ms - JANELA_CONTINUA_MS, fim_ms: r.t_ms, classe: r.prediction }]
+      const inicio_ms = r.t_ms - JANELA_CONTINUA_MS
+      const trecho = trechoDoSopro(inicio_ms, trechos)
+      return [trecho ? { inicio_ms: trecho.inicio_ms, fim_ms: trecho.fim_ms, classe: r.prediction } : { inicio_ms, fim_ms: r.t_ms, classe: r.prediction }]
     }
     const janela = marcadas.find((j) => j.fim_ms === r.t_ms) ?? { inicio_ms: r.t_ms - 5000, fim_ms: r.t_ms }
     return [{ ...janela, classe: r.prediction }]
