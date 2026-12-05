@@ -101,8 +101,17 @@
   box-shadow: var(--sombra-2);
   padding: var(--e-4) var(--e-4) var(--e-3);
 }
+.grafico-aovivo-caixa {
+  position: relative;
+}
+.grafico-aovivo-voltar {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
 .grafico-aovivo {
-  height: 460px;
+  height: 480px;
 }
 .aovivo-legenda {
   list-style: none;

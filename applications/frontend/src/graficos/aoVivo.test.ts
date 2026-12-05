@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Leitura } from '../aovivo/mensagens'
-import { JANELA_GRAFICO_S, opcoesAoVivo, type CoresGrafico } from './aoVivo'
+import { JANELA_GRAFICO_S, opcoesAoVivo, segueAoVivo, type CoresGrafico } from './aoVivo'
 
 const cores: CoresGrafico = {
   tinta: '#eee', corpo: '#aaa', mudo: '#888', linha: '#222', cartao: '#0a0a0a',
@@ -26,13 +26,43 @@ describe('opcoesAoVivo', () => {
     expect(linhas[1].data[3]).toEqual([3, 253])
   })
 
-  it(`mostra só os últimos ${JANELA_GRAFICO_S} s, com o tempo da sessão em segundos`, () => {
+  it(`o eixo cobre todo o histórico e o zoom segue os últimos ${JANELA_GRAFICO_S} s`, () => {
     const o = opcoesAoVivo({ leituras: leituras(400), base, trechos: [], marcadas: [], cores })
+    expect(o.xAxis[0].min).toBe(0)
     expect(o.xAxis[0].max).toBe(399)
-    expect(o.xAxis[0].min).toBe(399 - JANELA_GRAFICO_S)
+    expect(o.dataZoom).toHaveLength(2)
+    for (const z of o.dataZoom) {
+      expect(z).toMatchObject({ xAxisIndex: [0, 1, 2], startValue: 399 - JANELA_GRAFICO_S, endValue: 399, filterMode: 'none' })
+    }
     const curta = opcoesAoVivo({ leituras: leituras(10), base, trechos: [], marcadas: [], cores })
     expect(curta.xAxis[0].min).toBe(0)
     expect(curta.xAxis[0].max).toBe(JANELA_GRAFICO_S)
+    expect(curta.dataZoom[0]).toMatchObject({ startValue: 0, endValue: JANELA_GRAFICO_S })
+  })
+
+  it('arrastado para trás, o zoom fica na janela escolhida mesmo com leituras novas', () => {
+    const o = opcoesAoVivo({ leituras: leituras(400), base, trechos: [], marcadas: [], cores, visivel: [100, 220] })
+    for (const z of o.dataZoom) expect(z).toMatchObject({ startValue: 100, endValue: 220 })
+  })
+
+  it('seguindo o ao vivo, mantém a largura do zoom que a pessoa escolheu', () => {
+    const o = opcoesAoVivo({ leituras: leituras(400), base, trechos: [], marcadas: [], cores, larguraAoVivo: 60 })
+    for (const z of o.dataZoom) expect(z).toMatchObject({ startValue: 339, endValue: 399 })
+  })
+
+  it('janela que saiu do histórico guardado fica dentro do que ainda existe', () => {
+    // leituras de 100 s a 399 s: o começo já saiu do histórico
+    const recentes = leituras(400).slice(100)
+    const cortada = opcoesAoVivo({ leituras: recentes, base, trechos: [], marcadas: [], cores, visivel: [50, 170] })
+    expect(cortada.dataZoom[0]).toMatchObject({ startValue: 100, endValue: 170 })
+    const fora = opcoesAoVivo({ leituras: recentes, base, trechos: [], marcadas: [], cores, visivel: [10, 90] })
+    expect(fora.dataZoom[0]).toMatchObject({ startValue: 399 - JANELA_GRAFICO_S, endValue: 399 })
+  })
+
+  it('volta a seguir o ao vivo quando o fim da janela encosta na última leitura', () => {
+    expect(segueAoVivo(397.5, 399)).toBe(true)
+    expect(segueAoVivo(399, 399)).toBe(true)
+    expect(segueAoVivo(300, 399)).toBe(false)
   })
 
   it('cada gráfico tem a sua cor de linha', () => {

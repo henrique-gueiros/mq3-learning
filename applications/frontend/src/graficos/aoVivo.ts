@@ -15,8 +15,16 @@ import type { Janela } from '../aovivo/janelas'
 import type { Leitura } from '../aovivo/mensagens'
 import { formatarNumero } from '../dominio/formato'
 
-/** O gráfico mostra os últimos 3 min; a tela guarda 5 min. */
+/** O gráfico mostra os últimos 3 min; a tela guarda 30 min, que se veem arrastando. */
 export const JANELA_GRAFICO_S = 180
+
+/** Fim da janela a até 3 s da última leitura: o gráfico volta a seguir o ao vivo. */
+const FOLGA_AO_VIVO_S = 3
+
+/** O usuário deixou o fim da janela (em s) junto da última leitura? */
+export function segueAoVivo(fim_s: number, ultimo_s: number): boolean {
+  return fim_s >= ultimo_s - FOLGA_AO_VIVO_S
+}
 
 export interface CoresGrafico {
   tinta: string
@@ -56,6 +64,7 @@ export interface OpcoesGrafico {
   xAxis: (Marca & { min: number; max: number })[]
   yAxis: Marca[]
   series: Serie[]
+  dataZoom: (Marca & { startValue: number; endValue: number })[]
   [k: string]: unknown
 }
 
@@ -99,6 +108,8 @@ export function opcoesAoVivo({
   classes = [],
   cores,
   animar = true,
+  visivel = null,
+  larguraAoVivo = JANELA_GRAFICO_S,
 }: {
   leituras: Leitura[]
   base: Base | null
@@ -108,15 +119,25 @@ export function opcoesAoVivo({
   classes?: ClasseNoGrafico[]
   cores: CoresGrafico
   animar?: boolean
+  /** Janela [início, fim] em s escolhida arrastando; `null` segue o ao vivo. */
+  visivel?: [number, number] | null
+  /** Largura em s da janela que segue o ao vivo (o zoom que a pessoa deixou). */
+  larguraAoVivo?: number
 }): OpcoesGrafico {
   const ultimo = leituras.length ? segundos(leituras[leituras.length - 1].t_ms) : 0
+  const primeiro = leituras.length ? segundos(leituras[0].t_ms) : 0
+  // o eixo cobre todo o histórico guardado; o zoom escolhe o trecho visível
   const max = Math.max(ultimo, JANELA_GRAFICO_S)
-  const min = max - JANELA_GRAFICO_S
+  const min = Math.min(primeiro, max - JANELA_GRAFICO_S)
+  // janela escolhida, limitada ao histórico que ainda existe; se saiu toda dele, volta ao ao vivo
+  const escolhida = visivel && visivel[1] > min ? ([Math.max(visivel[0], min), visivel[1]] as const) : null
+  const [inicioVisivel, fimVisivel] = escolhida ?? [Math.max(min, max - larguraAoVivo), max]
+  const zoom = { xAxisIndex: MEDIDAS.map((_, i) => i), startValue: inicioVisivel, endValue: fimVisivel, filterMode: 'none' }
 
   // três faixas verticais iguais, com espaço para o título de cada uma
-  const topo = (i: number) => `${4 + i * 33}%`
+  const topo = (i: number) => `${4 + i * 30}%`
   // margem esquerda fixa para os rótulos do eixo y (o containLabel virou opcional no ECharts 6)
-  const grid = MEDIDAS.map((_, i) => ({ left: 56, right: 20, top: topo(i), height: '24%' }))
+  const grid = MEDIDAS.map((_, i) => ({ left: 56, right: 20, top: topo(i), height: '22%' }))
 
   const xAxis = MEDIDAS.map((_, i) => ({
     type: 'value' as const,
@@ -248,6 +269,23 @@ export function opcoesAoVivo({
     grid,
     xAxis,
     yAxis,
+    dataZoom: [
+      // arrastar e a roda do mouse (ou pinça no celular) movem e aproximam o tempo
+      { type: 'inside', ...zoom },
+      {
+        type: 'slider',
+        ...zoom,
+        bottom: 4,
+        height: 20,
+        borderColor: cores.linha,
+        fillerColor: comAlfa(cores.tinta, 0.14),
+        handleStyle: { color: cores.tinta, borderColor: cores.tinta },
+        moveHandleStyle: { color: cores.mudo },
+        dataBackground: { lineStyle: { color: cores.mudo, opacity: 0.6 }, areaStyle: { color: 'transparent' } },
+        textStyle: { color: cores.mudo, fontFamily: cores.fonteMono, fontSize: 11 },
+        labelFormatter: rotuloTempo,
+      },
+    ],
     axisPointer: { link: [{ xAxisIndex: 'all' }], lineStyle: { color: cores.corpo, width: 1 } },
     tooltip: {
       trigger: 'axis',
