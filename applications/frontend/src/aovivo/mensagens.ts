@@ -50,9 +50,9 @@ export interface Resultado {
   prob_sem_efeito: number | null
   prob_sob_efeito: number | null
   detalhe: string
-  /** `continuo`: janela deslizante do modelo (placa sem sopro marcado); `marcado`: sopro da ponte. */
-  origem?: 'continuo' | 'marcado'
-  /** O servidor decide quando avisar: no contínuo, só na janela que fecha N `sob_efeito` seguidas. */
+  /** `detectado`: sopro que o servidor achou na placa sem marcação; `marcado`: sopro da ponte; `continuo`: janela deslizante (servidor antigo). */
+  origem?: 'continuo' | 'marcado' | 'detectado'
+  /** O servidor decide quando avisar: em cada sopro marcado ou detectado com `sob_efeito`. */
   alerta?: boolean
   sob_efeito_seguidos?: number
 }
@@ -129,7 +129,7 @@ function lerResultado(o: Objeto): Resultado | null {
     prob_sem_efeito: numero(o.prob_sem_efeito),
     prob_sob_efeito: numero(o.prob_sob_efeito),
     detalhe: texto(o.detalhe) ?? '',
-    ...(o.origem === 'continuo' || o.origem === 'marcado' ? { origem: o.origem } : {}),
+    ...(o.origem === 'continuo' || o.origem === 'marcado' || o.origem === 'detectado' ? { origem: o.origem } : {}),
     ...(typeof o.alerta === 'boolean' ? { alerta: o.alerta } : {}),
     ...(numero(o.sob_efeito_seguidos) !== null ? { sob_efeito_seguidos: numero(o.sob_efeito_seguidos)! } : {}),
   }

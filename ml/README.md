@@ -59,7 +59,7 @@ Enxaguante bucal fica fora do que o modelo promete separar: veja [Enxaguante buc
 
 - **Um caso muito específico.** Só acontece se a pessoa usar enxaguante com álcool e soprar logo em seguida, nos primeiros minutos. Fora dessa janela curta, o enxaguante não deixa álcool na boca para o sensor ver. No uso do dia a dia (entrar no carro e soprar), é difícil de acontecer.
 - **Por quê.** O álcool que fica na boca depois do enxaguante é bem menor que o de quem bebeu e some em poucos minutos. Um alarme por enxaguante se resolve com **uma nova tentativa alguns minutos depois**, quando a boca já não tem álcool.
-- **Como o sistema cobre isso.** Com a placa sozinha (modo contínuo), o alerta só dispara na **3ª janela `sob_efeito` seguida**, cerca de 9 s (`ALERTA_JANELAS_SEGUIDAS` em `services/mq3mqtt/ao_vivo.py`): uma subida curta não basta. Com sopro marcado, cada sopro é uma decisão. Nos dois casos, se o alerta vier logo depois de um enxaguante, a orientação é esperar alguns minutos e soprar de novo: a nova tentativa é o que vale.
+- **Como o sistema cobre isso.** Cada sopro é uma decisão: o marcado na ponte ou, com a placa sozinha, o que o servidor detecta pela subida da umidade ou do MQ-3 (`services/mq3mqtt/deteccao.py`). Nos dois casos, se o alerta vier logo depois de um enxaguante, a orientação é esperar alguns minutos e soprar de novo: a nova tentativa é o que vale.
 - **O que existe nos dados.** Um arquivo, `leituras_listerine.csv` (32 tentativas no `attempts.csv`), coletado antes da decisão. Ele continua no **treino** como `sem_efeito`, sem edição, porque é dado real da equipe. Não está no teste, então não entra nas métricas do teste.
 - **Limitação medida.** Com esse arquivo fora do treino e usado como teste (validação deixando um arquivo de fora), a floresta acerta **0 das 31** tentativas avaliadas (`reports/candidatos_por_arquivo.csv`): o modelo trata enxaguante recente como bebida. É o comportamento esperado de um sensor de álcool, e o motivo da nova tentativa.
 
@@ -348,7 +348,7 @@ Execução de 03/12/2026 no Compose local (comparação com um run filho por mod
 
 ![Aba Modelo: sopro de bebida classificado como sob efeito (85,7%)](../docs/evidencias/tela-modelo.png)
 
-- **Ao vivo:** `services/mq3mqtt/ao_vivo.py` carrega `models/sob_efeito.joblib` e classifica cada sopro marcado (ou uma janela deslizante, com a placa sozinha) com o mesmo `predict` daqui. Publica em `mq3/<placa>/resultado`; a tela mostra a classe e o serviço `alerta` manda o Telegram.
+- **Ao vivo:** `services/mq3mqtt/ao_vivo.py` carrega `models/sob_efeito.joblib` e classifica cada sopro marcado (ou cada sopro detectado, com a placa sozinha) com o mesmo `predict` daqui. Publica em `mq3/<placa>/resultado`; a tela mostra a classe e o serviço `alerta` manda o Telegram.
 - **Sob demanda:** `POST /modelo/classificar` (porta 8010; pela tela, `/modelo/`) recebe as leituras de um sopro e devolve a classe e as probabilidades. É o que o streaming de teste e a aba Modelo usam.
 - O `.joblib` servido está no repositório. Depois de retreinar, faça commit dele de novo; sem o arquivo, o servidor responde `sem_modelo`.
 

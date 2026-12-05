@@ -46,4 +46,12 @@ describe('parsearMensagem', () => {
       .toMatchObject({ prediction: null, status: 'sem_modelo' })
     expect(parsearMensagem('mq3/p/resultado', json({ ...corpo, prediction: 'outra' }))).toBeNull()
   })
+
+  it('guarda a origem do sopro detectado pelo servidor (placa sem marcação)', () => {
+    const corpo = {
+      rodada_id: 'r', t_ms: 31000, sessao: 'r.csv', attempt_id: null, status: 'classificado',
+      prediction: 'sem_efeito', prob_sem_efeito: 0.9, prob_sob_efeito: 0.1, detalhe: '', origem: 'detectado', alerta: false,
+    }
+    expect(parsearMensagem('mq3/p/resultado', json(corpo))?.dados).toMatchObject({ origem: 'detectado' })
+  })
 })
