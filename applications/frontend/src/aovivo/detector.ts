@@ -1,18 +1,25 @@
 /**
- * Detector ambiente × sopro, para a tela ao vivo. É uma heurística, não o modelo:
- * não diz se a pessoa bebeu, só se parece haver alguém soprando no sensor.
+ * Detector ambiente × sopro, para a tela ao vivo. Não diz se a pessoa bebeu, só
+ * se alguém soprou no sensor; quem decide a classe é o modelo.
  *
- * Ideia: o ar expirado sobe a umidade; álcool ou outros vapores sobem o gás
- * (MQ-135 ou MQ-3 cru). Sopro é os dois subirem juntos em relação à linha de base do
- * ambiente. Perfume ou álcool no ar sobem o gás sem subir a umidade, então não
- * contam. A base é a mediana dos últimos 60 s de ambiente e não aprende o sopro,
- * para o carro poder mudar devagar (deriva) sem disparar.
+ * A regra é a MESMA do servidor do modelo (`services/mq3mqtt/deteccao.py`), para
+ * todo sopro que a tela pinta de rosa ser classificado:
  *
- * O `ppm` do firmware não entra na decisão (AGENTS.md: é a regra do firmware);
- * a base guarda o ppm só para a tela mostrar a variação.
+ * - sopro é a umidade subir `subidaUmidade` pontos sobre a **mínima** dos últimos
+ *   15 s, por duas leituras seguidas (o ar expirado umedece o ar; só gás subindo,
+ *   como perfume ou álcool no ar, não é sopro);
+ * - vale a **subida**, não o nível: com o ambiente a 70%+ ou a umidade ainda alta
+ *   do sopro anterior, o sopro seguinte também é visto;
+ * - depois de um sopro, `refratarioMs` sem procurar outro.
  *
- * Os limiares são HIPÓTESE: vêm da comparação entre as rodadas de ambiente e as
- * de bebida coletadas até 17/11 e devem ser revistos na análise exploratória.
+ * A **linha de base** é a mediana da calibração (os primeiros `esperaInicialMs` da
+ * rodada) e fica fixa: não aprende os sopros nem a umidade que eles deixam no ar.
+ * Ela serve para a variação mostrada na tela e para dizer quando os sensores
+ * voltaram ao ambiente. Rodada nova (ou a placa reiniciada) calibra de novo.
+ *
+ * O `ppm` do firmware não entra na decisão (AGENTS.md); a base guarda o ppm só
+ * para a tela mostrar a variação. Os números são HIPÓTESE, conferidos nas sessões
+ * reais (`detector.test.ts`), e devem ser revistos com sessões novas.
  */
 
 export interface Amostra {
@@ -34,63 +41,61 @@ export interface Base {
 export type EstadoSopro = 'calibrando' | 'ambiente' | 'sopro' | 'recuperando'
 
 export interface Limiares {
-  /** Subida mínima sobre a base para contar como sopro. */
-  subida: { umid: number; mq135: number; mq3: number }
-  /** Distância máxima da base para contar como de volta ao ambiente. */
-  tolerancia: { umid: number; mq135: number; mq3: number }
-  /** Base usada enquanto calibra (sessão que começa no meio de um sopro). */
-  referencia: Base
-  /** Janela em que umidade e gás precisam ter subido. */
-  janelaSubidaMs: number
-  /** Janela da mediana do ambiente. */
-  janelaBaseMs: number
-  /** Leituras de ambiente para a base ficar pronta. */
-  minAmostrasBase: number
-  /** Leituras seguidas para confirmar uma troca de estado. */
+  /** Pontos de umidade acima da mínima recente para contar como sopro. */
+  subidaUmidade: number
+  /** Leituras seguidas acima para confirmar o sopro, e perto da base para confirmar a volta. */
   confirmar: number
-  /** Se o sensor não volta à base nesse tempo, recalibra. */
+  /** "Ar de antes": a janela da mínima de umidade. */
+  janelaAntesMs: number
+  /** Calibração: a base é a mediana deste começo da rodada. */
+  esperaInicialMs: number
+  /** Leituras mínimas no "ar de antes" para comparar. */
+  minLeiturasAntes: number
+  /** Depois de um sopro, sem procurar outro (é também quanto dura o rosa). */
+  refratarioMs: number
+  /** Umidade até esta distância da base: os sensores voltaram ao ambiente. */
+  toleranciaUmidade: number
+  /** Se não volta à base nesse tempo, sai de "recuperando" (a base não muda). */
   recuperacaoMaxMs: number
-  /** Sopro mais longo que isso é ar do ambiente que mudou: recalibra. */
-  soproMaxMs: number
 }
 
+/** Os mesmos números de `services/mq3mqtt/deteccao.py`. */
 export const LIMIARES: Limiares = {
-  subida: { umid: 8, mq135: 120, mq3: 300 },
-  tolerancia: { umid: 3, mq135: 60, mq3: 150 },
-  referencia: { umid: 55, mq135: 400, mq3: 900, ppm: 0.45 },
-  janelaSubidaMs: 5000,
-  janelaBaseMs: 60000,
-  minAmostrasBase: 10,
+  subidaUmidade: 3,
   confirmar: 2,
-  recuperacaoMaxMs: 120000,
-  soproMaxMs: 300000,
+  janelaAntesMs: 15_000,
+  esperaInicialMs: 10_000,
+  minLeiturasAntes: 3,
+  refratarioMs: 12_000,
+  toleranciaUmidade: 3,
+  recuperacaoMaxMs: 120_000,
 }
 
 export interface Detector {
   estado: EstadoSopro
   /** t_ms em que entrou no estado atual. */
   desdeMs: number
+  /** Linha de base da calibração; `null` enquanto calibra. */
   base: Base | null
-  /** true quando a base é a referência fixa, não a medida. */
-  baseProvisoria: boolean
-  /**
-   * A referência fixa só vale na primeira calibração da sessão (sessão que já
-   * começa num sopro). Depois de recalibrar, o ar atual é o ambiente, mesmo úmido.
-   */
-  usarReferencia: boolean
-  ambiente: Amostra[]
-  recentes: Amostra[]
-  /** Leituras seguidas a favor da próxima troca de estado. */
-  confirmacoes: number
-  /** Em "recuperando": leituras seguidas com sopro de novo. */
-  retornos: number
+  /** Leituras da calibração. */
+  calibracao: Amostra[]
+  /** "Ar de antes" (últimos 15 s, sem as leituras acima dele). */
+  antes: Amostra[]
+  primeiraMs: number | null
+  ultimaMs: number | null
+  /** Leituras seguidas acima do ar de antes. */
+  acima: number
+  /** Até quando não procura outro sopro; `null` fora do refratário. */
+  refratarioAteMs: number | null
+  /** Em "recuperando": leituras seguidas perto da base. */
+  perto: number
 }
 
-/** Detector no começo de uma sessão: calibrando, sem base. */
+/** Detector no começo de uma rodada: calibrando, sem base. */
 export function novoDetector(): Detector {
   return {
-    estado: 'calibrando', desdeMs: 0, base: null, baseProvisoria: false, usarReferencia: true,
-    ambiente: [], recentes: [], confirmacoes: 0, retornos: 0,
+    estado: 'calibrando', desdeMs: 0, base: null, calibracao: [], antes: [],
+    primeiraMs: null, ultimaMs: null, acima: 0, refratarioAteMs: null, perto: 0,
   }
 }
 
@@ -99,11 +104,6 @@ function mediana(valores: (number | null)[]): number | null {
   if (v.length === 0) return null
   const meio = Math.floor(v.length / 2)
   return v.length % 2 ? v[meio] : (v[meio - 1] + v[meio]) / 2
-}
-
-function maximo(valores: (number | null)[]): number | null {
-  const v = valores.filter((x): x is number => x !== null)
-  return v.length ? Math.max(...v) : null
 }
 
 function baseDe(amostras: Amostra[]): Base {
@@ -115,100 +115,59 @@ function baseDe(amostras: Amostra[]): Base {
   }
 }
 
-const acima = (valor: number | null, base: number | null, limite: number) =>
-  valor !== null && base !== null && valor - base >= limite
+const trocar = (d: Detector, estado: EstadoSopro, t_ms: number): Detector =>
+  d.estado === estado ? d : { ...d, estado, desdeMs: t_ms, perto: 0 }
 
-/** Umidade e gás (MQ-135 ou MQ-3) subiram em algum ponto da janela recente. */
-export function subiu(recentes: Amostra[], base: Base, l: Limiares): boolean {
-  const umid = acima(maximo(recentes.map((a) => a.umid)), base.umid, l.subida.umid)
-  const mq135 = acima(maximo(recentes.map((a) => a.mq135)), base.mq135, l.subida.mq135)
-  const mq3 = acima(maximo(recentes.map((a) => a.mq3)), base.mq3, l.subida.mq3)
-  return umid && (mq135 || mq3)
+/**
+ * A regra do servidor: devolve o detector e se esta leitura confirmou um sopro.
+ * Igual a `DetectorDeSopro.receber` em `services/mq3mqtt/deteccao.py`.
+ */
+function procurarSopro(d: Detector, a: Amostra, l: Limiares): [Detector, boolean] {
+  let antes = d.antes
+  let refratarioAteMs = d.refratarioAteMs
+  if (refratarioAteMs !== null) {
+    if (a.t_ms < refratarioAteMs) return [d, false]
+    refratarioAteMs = null
+    antes = []
+  }
+  antes = antes.filter((x) => x.t_ms > a.t_ms - l.janelaAntesMs)
+  const umidades = antes.map((x) => x.umid).filter((x): x is number => x !== null)
+  const pronto = a.t_ms - (d.primeiraMs ?? a.t_ms) >= l.esperaInicialMs && antes.length >= l.minLeiturasAntes
+  const subiu = pronto && a.umid !== null && umidades.length > 0 && a.umid - Math.min(...umidades) >= l.subidaUmidade
+  if (subiu) {
+    const acima = d.acima + 1
+    if (acima >= l.confirmar) return [{ ...d, antes, acima: 0, refratarioAteMs: a.t_ms + l.refratarioMs }, true]
+    return [{ ...d, antes, acima, refratarioAteMs }, false] // a leitura acima não entra no "ar de antes"
+  }
+  return [{ ...d, antes: [...antes, a], acima: 0, refratarioAteMs }, false]
 }
-
-const perto = (valor: number | null, base: number | null, tolerancia: number) =>
-  valor === null || base === null || valor - base <= tolerancia
-
-function voltou(a: Amostra, base: Base, l: Limiares): boolean {
-  return (
-    perto(a.umid, base.umid, l.tolerancia.umid) &&
-    perto(a.mq135, base.mq135, l.tolerancia.mq135) &&
-    perto(a.mq3, base.mq3, l.tolerancia.mq3)
-  )
-}
-
-const trocar = (d: Detector, estado: EstadoSopro, t_ms: number, extra: Partial<Detector> = {}): Detector => ({
-  ...d,
-  ...extra,
-  estado,
-  desdeMs: t_ms,
-  confirmacoes: 0,
-  retornos: 0,
-})
-
-const recalibrar = (d: Detector, t_ms: number): Detector =>
-  trocar(d, 'calibrando', t_ms, { ambiente: [], base: null, baseProvisoria: false, usarReferencia: false })
 
 /** Avança o detector com uma leitura nova. Não altera o detector recebido. */
 export function passo(anterior: Detector, a: Amostra, l: Limiares = LIMIARES): Detector {
-  const recentes = [...anterior.recentes, a].filter((r) => r.t_ms > a.t_ms - l.janelaSubidaMs)
-  const d: Detector = { ...anterior, recentes, desdeMs: anterior.recentes.length ? anterior.desdeMs : a.t_ms }
+  if (anterior.ultimaMs !== null && a.t_ms <= anterior.ultimaMs) return anterior // repetida ou fora de ordem
+  const primeiraMs = anterior.primeiraMs ?? a.t_ms
+  let d: Detector = { ...anterior, primeiraMs, ultimaMs: a.t_ms, desdeMs: anterior.ultimaMs === null ? a.t_ms : anterior.desdeMs }
 
-  switch (d.estado) {
-    case 'calibrando': {
-      if (d.usarReferencia && subiu(recentes, l.referencia, l)) {
-        const confirmacoes = d.confirmacoes + 1
-        return confirmacoes >= l.confirmar
-          ? trocar(d, 'sopro', a.t_ms, { base: l.referencia, baseProvisoria: true })
-          : { ...d, confirmacoes }
-      }
-      const ambiente = [...d.ambiente, a]
-      if (ambiente.length >= l.minAmostrasBase) {
-        return trocar(d, 'ambiente', a.t_ms, { ambiente, base: baseDe(ambiente), baseProvisoria: false })
-      }
-      return { ...d, ambiente, confirmacoes: 0 }
-    }
-
-    case 'ambiente': {
-      const base = d.base ?? l.referencia
-      if (subiu(recentes, base, l)) {
-        const confirmacoes = d.confirmacoes + 1
-        return confirmacoes >= l.confirmar ? trocar(d, 'sopro', a.t_ms) : { ...d, confirmacoes }
-      }
-      const ambiente = [...d.ambiente, a].filter((r) => r.t_ms > a.t_ms - l.janelaBaseMs)
-      return { ...d, ambiente, base: baseDe(ambiente), confirmacoes: 0 }
-    }
-
-    case 'sopro': {
-      const base = d.base ?? l.referencia
-      const duracao = a.t_ms - d.desdeMs
-      // base provisória errada (carro úmido) ou ar que mudou de vez: o sopro não acaba sozinho
-      if ((d.baseProvisoria && duracao >= l.recuperacaoMaxMs) || duracao >= l.soproMaxMs) {
-        return recalibrar(d, a.t_ms)
-      }
-      if (subiu(recentes, base, l)) return { ...d, confirmacoes: 0 }
-      const confirmacoes = d.confirmacoes + 1
-      return confirmacoes >= l.confirmar ? trocar(d, 'recuperando', a.t_ms) : { ...d, confirmacoes }
-    }
-
-    case 'recuperando': {
-      const base = d.base ?? l.referencia
-      if (subiu(recentes, base, l)) {
-        const retornos = d.retornos + 1
-        return retornos >= l.confirmar ? trocar(d, 'sopro', a.t_ms) : { ...d, retornos, confirmacoes: 0 }
-      }
-      if (voltou(a, base, l)) {
-        const confirmacoes = d.confirmacoes + 1
-        if (confirmacoes < l.confirmar) return { ...d, confirmacoes, retornos: 0 }
-        // com base provisória, o ambiente de verdade só agora pode ser medido
-        return d.baseProvisoria ? recalibrar(d, a.t_ms) : trocar(d, 'ambiente', a.t_ms)
-      }
-      if (a.t_ms - d.desdeMs >= l.recuperacaoMaxMs) {
-        return recalibrar(d, a.t_ms)
-      }
-      return { ...d, confirmacoes: 0, retornos: 0 }
-    }
+  if (d.estado === 'calibrando') {
+    const calibracao = [...d.calibracao, a]
+    d = { ...d, calibracao }
+    if (a.t_ms - primeiraMs >= l.esperaInicialMs) d = { ...trocar(d, 'ambiente', a.t_ms), base: baseDe(calibracao) }
   }
+
+  const [depois, soprou] = procurarSopro(d, a, l)
+  d = depois
+  if (soprou) return { ...d, estado: 'sopro', desdeMs: a.t_ms, perto: 0 }
+  // o rosa dura o refratário: quando ele acaba, os sensores estão voltando
+  if (d.estado === 'sopro' && d.refratarioAteMs === null) return trocar(d, 'recuperando', a.t_ms)
+
+  if (d.estado === 'recuperando') {
+    const baseUmid = d.base?.umid ?? null
+    const voltou = a.umid === null || baseUmid === null || a.umid - baseUmid <= l.toleranciaUmidade
+    const perto = voltou ? d.perto + 1 : 0
+    if (perto >= l.confirmar || a.t_ms - d.desdeMs >= l.recuperacaoMaxMs) return trocar(d, 'ambiente', a.t_ms)
+    return { ...d, perto }
+  }
+  return d
 }
 
 /** Roda o detector sobre uma série inteira; devolve o detector depois de cada leitura. */

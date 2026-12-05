@@ -3,14 +3,13 @@
 Decide só **quando** classificar, nunca a classe: quem diz se a pessoa bebeu é o
 modelo, olhando o sopro detectado como olharia um sopro marcado.
 
-Ideia: o ar expirado sobe a umidade; o álcool sobe o MQ-3 cru. Um sopro é a
-umidade **ou** o MQ-3 subirem em relação ao ar de pouco antes, por duas
-leituras seguidas:
-
-- umidade: contra a **mínima** dos últimos 15 s (o DHT11 anda de 1 em 1 ponto e
-  repete o valor, então a mínima é o ar parado);
-- MQ-3: contra a **mediana** dos últimos 15 s (o ADC oscila ~±100 em ar parado,
-  e a mínima pegaria um vale de ruído).
+Ideia: o ar expirado umedece o ar. Um sopro é a umidade subir
+``SUBIDA_UMIDADE`` pontos sobre a **mínima** dos últimos 15 s, por duas
+leituras seguidas (o DHT11 anda de 1 em 1 ponto e repete o valor, então a
+mínima é o ar parado). Só gás subindo, sem umidade (perfume, álcool no ar), não
+é sopro: a tela ao vivo (``applications/frontend/src/aovivo/detector.ts``) usa
+esta mesma regra, para todo sopro que ela pinta de rosa ser classificado. Nas
+sessões reais, exigir o MQ-3 como alternativa não achou nenhum sopro a mais.
 
 A comparação é com o ar de antes, não com um valor fixo: no ambiente da
 demonstração a umidade passa de 70%, e um corte em 60% veria "sopro" o tempo
@@ -35,11 +34,9 @@ O ``ppm`` e o ``alcool`` do firmware não entram (AGENTS.md).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from statistics import median
 from typing import List, Optional
 
-SUBIDA_UMIDADE = 4.0  # pontos de umidade acima da mínima recente
-SUBIDA_MQ3 = 300  # contagens do ADC acima da mediana recente (o mesmo da heurística da tela)
+SUBIDA_UMIDADE = 3.0  # pontos de umidade acima da mínima recente (o mesmo na tela)
 CONFIRMAR = 2  # leituras seguidas acima para confirmar o sopro
 JANELA_ANTES_MS = 15_000  # "ar de antes": os 15 s anteriores (BEFORE_SECONDS do treino)
 ESPERA_INICIAL_MS = 10_000  # no começo da rodada, 10 s de ar antes de procurar o 1º sopro
@@ -101,7 +98,4 @@ class DetectorDeSopro:
 
     def _acima_do_antes(self, leitura: Leitura) -> bool:
         umidades = [l.umid for l in self._antes if l.umid is not None]
-        mq3s = [l.mq3 for l in self._antes if l.mq3 is not None]
-        return _subiu(leitura.umid, min(umidades) if umidades else None, SUBIDA_UMIDADE) or _subiu(
-            leitura.mq3, median(mq3s) if mq3s else None, SUBIDA_MQ3
-        )
+        return _subiu(leitura.umid, min(umidades) if umidades else None, SUBIDA_UMIDADE)

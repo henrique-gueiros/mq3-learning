@@ -115,7 +115,7 @@ describe('estado ao vivo', () => {
   it('leitura fora de ordem entra no lugar certo e não passa pelo detector', () => {
     const e = aplicar([leitura(1), leitura(3), leitura(2)])
     expect(e.leituras.map((l) => l.amostra)).toEqual([1, 2, 3])
-    expect(e.detector.recentes.map((a) => a.t_ms)).toEqual([1000, 3000])
+    expect(e.detector.antes.map((a) => a.t_ms)).toEqual([1000, 3000])
   })
 
   it('evento de outra placa fica guardado para quando ela assumir', () => {
@@ -132,7 +132,7 @@ describe('estado ao vivo', () => {
     expect(e.leituras.map((l) => l.amostra)).toEqual([1, 2])
   })
 
-  it('um aviso por sopro, mesmo que ele passe por "recuperando" e volte', () => {
+  it('um aviso por sopro: umidade alta de novo dentro do refratário não é outro sopro', () => {
     const alto = { humidity_pct: 72, mq135_raw: 560, mq3_raw: 1500 }
     const e = aplicar([
       ...Array.from({ length: 30 }, (_, i) => leitura(i)),
@@ -140,7 +140,7 @@ describe('estado ao vivo', () => {
       ...Array.from({ length: 6 }, (_, i) => leitura(35 + i)),
       ...Array.from({ length: 4 }, (_, i) => leitura(41 + i, alto)),
     ])
-    expect(e.trechos.map((t) => t.estado)).toEqual(['calibrando', 'ambiente', 'sopro', 'recuperando', 'sopro'])
+    expect(e.trechos.map((t) => t.estado)).toEqual(['calibrando', 'ambiente', 'sopro', 'recuperando'])
     expect(e.aviso?.id).toBe(1)
   })
 
