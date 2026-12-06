@@ -28,6 +28,10 @@ describe('estado ao vivo', () => {
     expect(e.leituras.map((l) => l.amostra)).toEqual([1, 2])
   })
 
+  it('guarda 30 min de histórico para o gráfico poder voltar no tempo', () => {
+    expect(JANELA_MS).toBe(30 * 60 * 1000)
+  })
+
   it('mantém só os últimos minutos', () => {
     const passos = JANELA_MS / 1000 + 30
     const e = aplicar(Array.from({ length: passos }, (_, i) => leitura(i)))

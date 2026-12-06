@@ -11,7 +11,7 @@ import { novoDetector, passo, type Detector, type EstadoSopro } from './detector
 import type { Evento, Leitura, Mensagem, Resultado, Rodada } from './mensagens'
 
 /** Quanto do passado a tela guarda: o gráfico mostra menos que isso. */
-export const JANELA_MS = 5 * 60 * 1000
+export const JANELA_MS = 30 * 60 * 1000
 /** Sem leitura há mais que isso, a placa é dada como parada (e outra pode assumir). */
 export const SILENCIO_MS = 10_000
 
