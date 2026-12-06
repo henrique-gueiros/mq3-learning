@@ -40,7 +40,7 @@ export function PainelAoVivo({ estado }: { estado: EstadoAoVivo }) {
   const segundosNoEstado = Math.max(0, (ultima.t_ms - detector.desdeMs) / 1000)
   const resultados = rodada ? (estado.resultadosPorRodada[rodada.rodada_id] ?? []) : []
   const destaque = resultadoEmDestaque(resultados, ultima.t_ms, detector.estado)
-  const classes = classesNoGrafico(resultados, marcadas)
+  const classes = classesNoGrafico(resultados, marcadas, estado.trechos)
   const aguardando = soproAguardandoModelo(marcadas, resultados, ultima.t_ms)
   const corRodada = rodada?.caso ? corDoCaso(rodada.caso, tema) : undefined
 

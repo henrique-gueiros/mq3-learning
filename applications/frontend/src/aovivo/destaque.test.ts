@@ -44,9 +44,33 @@ describe('classesNoGrafico', () => {
       { inicio_ms: 10_000, fim_ms: 12_000, classe: 'sob_efeito' },
     ])
   })
-  it('sopro detectado pelo servidor: as 3 amostras que terminam no t_ms, mesmo sem alerta', () => {
+  it('sopro detectado pelo servidor, sem trecho de sopro na tela: as 3 amostras que terminam no t_ms', () => {
     expect(classesNoGrafico([r(35_000, { origem: 'detectado', alerta: false, prediction: 'sem_efeito' })], [])).toEqual([
       { inicio_ms: 33_000, fim_ms: 35_000, classe: 'sem_efeito' },
+    ])
+  })
+  it('sopro detectado: a classe vai sobre o trecho de sopro (rosa) da tela, nunca sobre a recuperação', () => {
+    const trechos = [
+      { estado: 'ambiente' as const, inicio_ms: 0, fim_ms: 35_500 },
+      { estado: 'sopro' as const, inicio_ms: 35_500, fim_ms: 41_000 },
+      { estado: 'recuperando' as const, inicio_ms: 41_000, fim_ms: 80_000 },
+    ]
+    // o servidor achou a subida um pouco antes da tela (limiar menor)
+    expect(classesNoGrafico([r(35_000, { origem: 'detectado' })], [], trechos)).toEqual([
+      { inicio_ms: 35_500, fim_ms: 41_000, classe: 'sob_efeito' },
+    ])
+    // e um pouco depois da tela entrar em sopro
+    expect(classesNoGrafico([r(39_000, { origem: 'detectado' })], [], trechos)).toEqual([
+      { inicio_ms: 35_500, fim_ms: 41_000, classe: 'sob_efeito' },
+    ])
+  })
+  it('sopro detectado longe de qualquer trecho de sopro fica na janela do servidor', () => {
+    const trechos = [
+      { estado: 'sopro' as const, inicio_ms: 5_000, fim_ms: 9_000 },
+      { estado: 'recuperando' as const, inicio_ms: 9_000, fim_ms: 70_000 },
+    ]
+    expect(classesNoGrafico([r(60_000, { origem: 'detectado' })], [], trechos)).toEqual([
+      { inicio_ms: 58_000, fim_ms: 60_000, classe: 'sob_efeito' },
     ])
   })
 })
