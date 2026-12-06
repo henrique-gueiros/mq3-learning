@@ -195,63 +195,80 @@ def test_connect_with_retry_insiste_ate_o_banco_subir(monkeypatch):
     assert len(tentativas) == 50
 
 
-# ---- modelo contínuo: a placa publica só leituras; o modelo classifica janelas deslizantes ----
+# ---- placa sem marcação: o servidor detecta o sopro e o modelo classifica cada um ----
 
 
-def _leitura(t_ms, rodada=RODADA):
-    return _msg(rodada_id=rodada, amostra=t_ms // 1000, t_ms=t_ms, mq3_raw=800, humidity_pct=55.0)
+def _leitura(t_ms, umid=72.0, mq3=1000, rodada=RODADA):
+    return _msg(rodada_id=rodada, amostra=t_ms // 1000, t_ms=t_ms, mq3_raw=mq3, humidity_pct=umid)
 
 
-def _publicar_leituras(servidor, segundos, rodada=RODADA, placa="p1"):
-    for s in range(segundos):
-        servidor.ao_receber(f"mq3/{placa}/leituras", _leitura(s * 1000, rodada))
+def _publicar(servidor, inicio_s, umidades, rodada=RODADA, placa="p1"):
+    for i, umid in enumerate(umidades):
+        servidor.ao_receber(f"mq3/{placa}/leituras", _leitura((inicio_s + i) * 1000, umid, rodada=rodada))
 
 
-def _servidor_continuo(predicoes):
-    """Servidor cujo modelo devolve as classes de ``predicoes`` em ordem."""
-    janelas = []
+def _servidor_detectando(predicao="sem_efeito"):
+    sopros = []
 
     def classificar(con, fim, path, aviso):
-        janelas.append(fim)
-        p = predicoes[min(len(janelas), len(predicoes)) - 1]
-        return {"rodada_id": fim.rodada_id, "t_ms": fim.t_ms, "status": "classificado", "prediction": p}
+        sopros.append(fim)
+        return {"rodada_id": fim.rodada_id, "t_ms": fim.t_ms, "status": "classificado", "prediction": predicao}
 
     servidor, agenda, publicados = _servidor(classificar, lambda con, rodada_id: 10**9)
-    return servidor, agenda, publicados, janelas
+    return servidor, agenda, publicados, sopros
 
 
-def test_continuo_classifica_janelas_de_tres_amostras_quando_ha_o_depois():
-    from mq3mqtt.ao_vivo import CONTINUO_AFTER_MS, CONTINUO_BEFORE_MS, CONTINUO_PASSO_MS, CONTINUO_SOPRO_MS
+def test_sopro_detectado_pela_umidade_e_classificado_uma_vez():
+    from mq3mqtt.ao_vivo import SOPRO_DETECTADO_MS
 
-    servidor, agenda, publicados, janelas = _servidor_continuo(["sem_efeito"])
-    _publicar_leituras(servidor, 60)
+    servidor, agenda, publicados, sopros = _servidor_detectando()
+    _publicar(servidor, 0, [74.0] * 30 + [80.0, 82.0, 82.0, 81.0] + [80.0 - 0.3 * s for s in range(30)])
     agenda.rodar()
-    # primeira janela começa 15 s depois da primeira leitura; só sai com 30 s de "depois"
-    assert janelas[0].inicio_ms == CONTINUO_BEFORE_MS
-    assert janelas[0].t_ms - janelas[0].inicio_ms == CONTINUO_SOPRO_MS
-    assert all(b.inicio_ms - a.inicio_ms == CONTINUO_PASSO_MS for a, b in zip(janelas, janelas[1:]))
-    assert all(j.t_ms + CONTINUO_AFTER_MS <= 59000 for j in janelas)
-    assert all(p[1]["origem"] == "continuo" for p in publicados)
+    assert len(sopros) == 1
+    assert sopros[0].inicio_ms == 30_000  # primeira leitura acima do ar de antes
+    assert sopros[0].t_ms == 30_000 + SOPRO_DETECTADO_MS
+    assert publicados[0][1]["origem"] == "detectado"
 
 
-def test_continuo_so_alerta_depois_de_janelas_seguidas():
-    from mq3mqtt.ao_vivo import ALERTA_JANELAS_SEGUIDAS
-
-    predicoes = ["sob_efeito", "sem_efeito"] + ["sob_efeito"] * (ALERTA_JANELAS_SEGUIDAS + 2)
-    servidor, agenda, publicados, _ = _servidor_continuo(predicoes)
-    _publicar_leituras(servidor, 90)
+def test_ar_parado_nao_gera_classificacao():
+    servidor, agenda, publicados, sopros = _servidor_detectando()
+    _publicar(servidor, 0, [72.0 + (s % 2) for s in range(120)])
     agenda.rodar()
-    alertas = [p[1] for p in publicados if p[1]["alerta"]]
-    assert len(alertas) == 1  # avisa uma vez quando chega a N seguidas, não a cada janela
-    assert alertas[0]["sob_efeito_seguidos"] == ALERTA_JANELAS_SEGUIDAS
+    assert sopros == []
 
 
-def test_rodada_marcada_na_ponte_nao_usa_o_continuo():
-    servidor, agenda, publicados, janelas = _servidor_continuo(["sem_efeito"])
+def test_sopro_detectado_sob_efeito_alerta_direto():
+    servidor, agenda, publicados, _ = _servidor_detectando("sob_efeito")
+    _publicar(servidor, 0, [60.0] * 30 + [70.0] * 4)
+    agenda.rodar()
+    assert publicados[0][1]["alerta"] is True
+
+
+def test_cada_rodada_tem_o_proprio_detector():
+    outra = "7f1c0a52-0000-4000-8000-00000000000a"
+    servidor, agenda, publicados, sopros = _servidor_detectando()
+    _publicar(servidor, 0, [60.0] * 30, rodada=RODADA)
+    _publicar(servidor, 0, [60.0] * 30 + [70.0] * 4, rodada=outra, placa="p2")
+    agenda.rodar()
+    assert [s.rodada_id for s in sopros] == [outra]
+
+
+def test_sopro_detectado_e_descartado_se_a_rodada_for_marcada_antes_de_classificar():
+    """O ``sopro_inicio`` pode chegar depois das leituras (tópicos diferentes)."""
+    servidor, agenda, publicados, sopros = _servidor_detectando()
+    _publicar(servidor, 0, [60.0] * 30 + [70.0] * 4)
+    servidor.ao_receber("mq3/p1/eventos", _msg(rodada_id=RODADA, tipo="sopro_inicio", t_ms=31000))
+    agenda.rodar()
+    assert sopros == []
+    assert publicados == []
+
+
+def test_rodada_marcada_na_ponte_nao_usa_a_deteccao():
+    servidor, agenda, publicados, sopros = _servidor_detectando()
     servidor.ao_receber("mq3/p1/eventos", _msg(rodada_id=RODADA, tipo="sopro_inicio", t_ms=1000))
-    _publicar_leituras(servidor, 60)
+    _publicar(servidor, 0, [60.0] * 30 + [70.0] * 4)
     agenda.rodar()
-    assert janelas == []
+    assert sopros == []
 
 
 def test_sopro_marcado_alerta_direto():

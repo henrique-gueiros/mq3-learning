@@ -10,7 +10,8 @@ export const DESTAQUE_MS = 50_000
 
 /**
  * Resultado que o card principal deve mostrar, ou `null` para a estimativa da tela.
- * Um sopro novo tem prioridade; no modelo contínuo só a janela com alerta entra.
+ * Um sopro novo tem prioridade. Sopro marcado ou detectado pelo servidor sempre
+ * entra; a janela contínua (servidor antigo) só com alerta.
  */
 export function resultadoEmDestaque(resultados: Resultado[], ultimaLeituraMs: number, estado: EstadoSopro): Resultado | null {
   if (estado === 'sopro') return null
@@ -25,19 +26,23 @@ export interface ClasseNoGrafico {
   classe: 'sob_efeito' | 'sem_efeito'
 }
 
-/** Duração da janela do modelo contínuo (3 amostras, `CONTINUO_SOPRO_MS` do servidor). */
+/** 3 amostras: `SOPRO_DETECTADO_MS` do servidor (e a janela contínua do servidor antigo). */
 const JANELA_CONTINUA_MS = 2000
 
 /**
  * Trechos do gráfico com a classe que o MODELO deu (não a estimativa da tela).
- * Sopro marcado: a janela marcada que termina no `t_ms` do resultado. Modelo
- * contínuo: só a janela que disparou o alerta. Sem classe, não marca nada.
+ * Sopro marcado: a janela marcada que termina no `t_ms` do resultado. Sopro
+ * detectado: as 3 amostras que terminam no `t_ms`. Janela contínua (servidor
+ * antigo): só a que disparou o alerta. Sem classe, não marca nada.
  */
 export function classesNoGrafico(resultados: Resultado[], marcadas: { inicio_ms: number; fim_ms: number }[]): ClasseNoGrafico[] {
   return resultados.flatMap((r) => {
     if (r.status !== 'classificado' || !r.prediction) return []
     if (r.origem === 'continuo') {
       return r.alerta ? [{ inicio_ms: r.t_ms - JANELA_CONTINUA_MS, fim_ms: r.t_ms, classe: r.prediction }] : []
+    }
+    if (r.origem === 'detectado') {
+      return [{ inicio_ms: r.t_ms - JANELA_CONTINUA_MS, fim_ms: r.t_ms, classe: r.prediction }]
     }
     const janela = marcadas.find((j) => j.fim_ms === r.t_ms) ?? { inicio_ms: r.t_ms - 5000, fim_ms: r.t_ms }
     return [{ ...janela, classe: r.prediction }]

@@ -104,9 +104,11 @@ O ingestor grava sem duplicar (chave rodada + amostra). O navegador assina os me
 tópicos por WebSocket.
 
 O servidor do modelo (`services/mq3mqtt/ao_vivo.py`) assina `eventos` e `leituras`.
-Rodada sem sopro marcado (a placa sozinha): **modelo contínuo**. Uma janela de 3 amostras
-a cada 3 s (15 s antes e 30 s depois, como no treino); `resultado` traz `origem: continuo`,
-`sob_efeito_seguidos` e `alerta`, que só vale `true` na 3ª janela `sob_efeito` seguida.
+Rodada sem sopro marcado (a placa sozinha): **sopro detectado** (`services/mq3mqtt/deteccao.py`).
+A umidade (contra a mínima dos últimos 15 s) ou o MQ-3 cru (contra a mediana) sobem por duas
+leituras seguidas: isso é um sopro, que o modelo classifica uma vez, 35 s depois, como um sopro
+marcado. A detecção só decide quando classificar; os limiares são hipótese. `resultado` traz
+`origem: detectado` e `alerta` (`true` quando a classe é `sob_efeito`).
 Rodada com sopro marcado: a cada `sopro_fim`, espera 35 s (a janela de 30 s depois do sopro usada no treino, mais
 folga), lê a rodada no Postgres, recorta e classifica com o mesmo código de
 `ml/src/inference.py`, grava em `resultados` e publica `resultado`. Sem

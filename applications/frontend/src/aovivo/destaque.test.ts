@@ -44,6 +44,11 @@ describe('classesNoGrafico', () => {
       { inicio_ms: 10_000, fim_ms: 12_000, classe: 'sob_efeito' },
     ])
   })
+  it('sopro detectado pelo servidor: as 3 amostras que terminam no t_ms, mesmo sem alerta', () => {
+    expect(classesNoGrafico([r(35_000, { origem: 'detectado', alerta: false, prediction: 'sem_efeito' })], [])).toEqual([
+      { inicio_ms: 33_000, fim_ms: 35_000, classe: 'sem_efeito' },
+    ])
+  })
 })
 
 describe('soproAguardandoModelo', () => {
