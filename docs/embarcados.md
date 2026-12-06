@@ -119,7 +119,7 @@ Exemplo de leitura:
 
 1. O **Mosquitto** (porta 1883, e WebSocket para o navegador) recebe as mensagens.
 2. O **ingestor** grava cada leitura no PostgreSQL. A mesma amostra da mesma rodada não entra duas vezes.
-3. O **servidor do modelo** classifica o sopro: no fim de cada sopro marcado ou, com a placa sozinha, em cada sopro que ele mesmo detecta pela subida da umidade ou do MQ-3 (sem ninguém marcar). Ele publica em `mq3/<placa>/resultado`.
+3. O **servidor do modelo** classifica o sopro: no fim de cada sopro marcado ou, com a placa sozinha, em cada sopro que ele mesmo detecta pela subida da umidade, a mesma regra que pinta o sopro na tela (sem ninguém marcar). Ele publica em `mq3/<placa>/resultado`.
 4. A **tela React** assina os tópicos por WebSocket:
    - **Ao vivo:** PPM, MQ-135 e umidade com a variação em relação ao ar do ambiente, gráfico que segue os últimos 3 min e guarda 30 min de histórico (arrastando ou pela barra de baixo), estado do sopro e a classe do modelo com o alerta.
    - **Análise:** comparação entre os casos, a partir da API somente leitura.

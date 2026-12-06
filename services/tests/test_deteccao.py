@@ -1,6 +1,6 @@
 """Detecção do sopro pelas subidas sobre o ar de pouco antes (placa sem marcação)."""
 
-from mq3mqtt.deteccao import REFRATARIO_MS, SUBIDA_MQ3, SUBIDA_UMIDADE, DetectorDeSopro, Leitura
+from mq3mqtt.deteccao import REFRATARIO_MS, SUBIDA_UMIDADE, DetectorDeSopro, Leitura
 
 
 def _serie(detector, inicio_s, valores_umid, mq3=1000):
@@ -31,10 +31,17 @@ def test_sopro_em_ambiente_umido_e_detectado_pela_subida_e_nao_pelo_valor():
     assert achados == [30_000]  # início = a primeira leitura acima, como os trios do treino
 
 
-def test_sopro_que_so_sobe_o_mq3_tambem_e_detectado():
+def test_so_gas_sem_umidade_nao_e_sopro():
+    """Perfume ou álcool no ar sobem o MQ-3 sem umedecer o ar: não é sopro (a tela faz igual)."""
     d = DetectorDeSopro()
     _ambiente(d, 0, 30)
-    assert len(_serie(d, 30, [72.0] * 5, mq3=1000 + SUBIDA_MQ3 + 50)) == 1
+    assert _serie(d, 30, [72.0] * 20, mq3=2400) == []
+
+
+def test_subida_de_3_pontos_em_ambiente_umido_ja_e_sopro():
+    d = DetectorDeSopro()
+    _ambiente(d, 0, 30, umid=78.0)
+    assert len(_serie(d, 30, [78.0 + SUBIDA_UMIDADE] * 3)) == 1  # mínima 78%: subida de 3 pontos
 
 
 def test_ruido_do_mq3_em_ar_parado_nao_vira_sopro():
@@ -82,10 +89,10 @@ def test_sopros_mais_proximos_que_o_refratario_viram_um_so():
     assert len(_serie(d, 30, serie)) == 1
 
 
-def test_umidade_vazia_nao_quebra_e_o_mq3_ainda_conta():
+def test_umidade_vazia_nao_quebra_nem_dispara():
     d = DetectorDeSopro()
-    _serie(d, 0, [None] * 30)
-    assert len(_serie(d, 30, [None] * 3, mq3=1000 + SUBIDA_MQ3 + 50)) == 1
+    assert _serie(d, 0, [None] * 30) == []
+    assert _serie(d, 30, [None] * 5, mq3=2400) == []
 
 
 def test_ar_derivando_devagar_nao_vira_sopro_e_o_sopro_depois_e_achado():
@@ -99,7 +106,7 @@ def test_leitura_repetida_pelo_broker_nao_confirma_sopro_sozinha():
     """O QoS 1 reentrega mensagens: a mesma leitura duas vezes não é um sopro."""
     d = DetectorDeSopro()
     _ambiente(d, 0, 30)
-    pico = Leitura(t_ms=30_000, umid=72.0, mq3=1000 + SUBIDA_MQ3 + 50)
+    pico = Leitura(t_ms=30_000, umid=90.0, mq3=1000)
     assert d.receber(pico) is None
     assert d.receber(pico) is None
     assert _ambiente(d, 31, 10) == []
