@@ -77,13 +77,14 @@ I={'wind':'<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>',
 FOOT='<div class="foot"><p>Sopro Seguro · CESAR School · 2026.2 · Grupo 15 em Projetos de Sistemas Embarcados · Grupo 1 em Projetos 6</p><p>Protótipo acadêmico · não mede mg/L · não é etilômetro</p></div>'
 def page(body): return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+CSS+'</head><body><div class="w">'+body+FOOT+'</div></body></html>'
 P={}
-APP_BTN=(f'<div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center"><a class="btn p" href="{APP_URL}" target="_blank" rel="noopener">Abrir a aplicação →</a></div>' if APP_URL else '<div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center"><span class="btn p" aria-disabled="true" style="opacity:.55;cursor:not-allowed">Abrir a aplicação</span><span class="pill a">em breve: aguardando o deploy</span><a class="btn s" href="https://github.com/henrique-gueiros/mq3-learning" target="_blank" rel="noopener">Ver o código no GitHub</a></div>')
+APP_BTN=(f'<div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center"><a class="btn p" href="{APP_URL}" target="_blank" rel="noopener">Abrir a aplicação →</a><a class="btn s" href="https://github.com/henrique-gueiros/mq3-learning/blob/main/docs/relatorio/entrega-machine-learning.pdf" target="_blank" rel="noopener">Relatório de Machine Learning (PDF)</a><a class="btn s" href="https://github.com/henrique-gueiros/mq3-learning/blob/main/docs/Projeto_Embarcados_Grupo15.pdf" target="_blank" rel="noopener">Relatório de Sistemas Embarcados (PDF)</a><a class="btn s" href="https://github.com/henrique-gueiros/mq3-learning/blob/main/docs/apresentacao/sopro-seguro-apresentacao.pdf" target="_blank" rel="noopener">Apresentação (PDF)</a></div>' if APP_URL else '<div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center"><span class="btn p" aria-disabled="true" style="opacity:.55;cursor:not-allowed">Abrir a aplicação</span><span class="pill a">em breve: aguardando o deploy</span><a class="btn s" href="https://github.com/henrique-gueiros/mq3-learning" target="_blank" rel="noopener">Ver o código no GitHub</a></div>')
 P['inicio']=f'''
 <section class="hero"><div class="split"><div><h1>Álcool no ar<br>não é álcool<br><span class="g">no hálito.</span></h1>
 <p class="lead">O Sopro Seguro é um detector para carros que lê o sopro com três sensores e um modelo de machine learning para separar quem bebeu de perfume, álcool em gel ou enxaguante.</p>
 {APP_BTN}
+<div class="note" style="margin-top:20px;max-width:760px"><span class="pill a">atenção</span><p><b style="color:#ededed">A aplicação pode estar fora do ar.</b> O deploy roda no AWS Academy, que desliga o servidor a cada 4 horas; a equipe precisa religá-lo. Se o botão acima não abrir a aplicação, chame qualquer integrante do grupo no Slack que a gente religa.</p></div>
 <div style="display:flex;gap:10px;margin-top:28px;flex-wrap:wrap"><span class="pill r">● sob_efeito</span><span class="pill v">● sem_efeito</span><span class="pill">MQ-3 · MQ-135 · DHT11</span></div>
-</div><div class="photo" style="aspect-ratio:4/5"><img src="{RAW}montagem-fisica.jpg" alt="Montagem do protótipo: ESP32 com sensores MQ-3, MQ-135 e DHT11 na protoboard"></div></div></section>
+</div><div class="photo" style="aspect-ratio:816/752"><img src="{RAW}prototipo-caixa.jpg" alt="Protótipo do Sopro Seguro na caixa de MDF, com MQ-3, DHT11 e MQ-135 à mostra"></div></div></section>
 <section><div class="eyebrow">Em uma frase</div><h2>Um sensor sozinho acusa qualquer vapor.<br><span style="color:#8f8f8f">O Sopro Seguro olha gás e umidade juntos.</span></h2>
 <div class="grid c3" style="margin-top:32px">
 <div class="card"><h3 class=\"t\">{ico(I['wind'])}3 sensores, uma decisão</h3><p>Álcool (MQ-3), outros gases (MQ-135) e umidade (DHT11) avaliados juntos, pela forma da curva do sopro.</p></div>
@@ -91,8 +92,8 @@ P['inicio']=f'''
 <div class="card"><h3 class=\"t\">{ico(I['users'])}Dados da própria equipe</h3><p>Treinado só com coletas do grupo: ar limpo, bebida, perfume, álcool 70% e enxaguante.</p></div>
 </div></section>
 <section><div class="grid c4">
-<div class="card"><div class="num g">93,7%</div><p style="margin-top:10px">acurácia balanceada, cada arquivo testado sem ter sido visto no treino</p></div>
-<div class="card"><div class="num g">87,8%</div><p style="margin-top:10px">das janelas de bebida reconhecidas (recall de sob_efeito)</p></div>
+<div class="card"><div class="num g">90,5%</div><p style="margin-top:10px">acurácia balanceada, no teste com sessões que o treino nunca viu</p></div>
+<div class="card"><div class="num g">81,4%</div><p style="margin-top:10px">das tentativas de quem bebeu reconhecidas (recall de sob_efeito)</p></div>
 <div class="card"><div class="num">99,6%</div><p style="margin-top:10px">de acerto em quem não bebeu (sem_efeito)</p></div>
 <div class="card"><div class="num">~1/s</div><p style="margin-top:10px">leituras por segundo enviadas pela placa</p></div>
 </div>
@@ -163,16 +164,16 @@ P['solucao']=f'''
 <div class="card"><h3 class="t">{ico(I['coin'])}Frotas de locadoras</h3><p>Para que quem aluga não saia com o carro depois de beber, evitando acidentes e prejuízo para a empresa.</p></div>
 </div></section>
 <section><div class="split" style="align-items:start"><div><h2 class="eyebrow">Resultados do modelo</h2><h2>Prefere alertar a deixar passar.</h2>
-<p>Random Forest com MQ-3, MQ-135 e DHT11, em produção desde 02/12/2026. Avaliação deixando um arquivo de fora por vez: cada arquivo é testado sem ter sido visto no treino.</p>
-<p>Só com a placa atual, depois do ajuste de voltagem, a tela deu alerta em <b style="color:#ededed">4 de 4 sessões de bebida</b> e de 0 a 2 alertas falsos em 4,3 horas de ar parado e perfume. Sopros sem álcool de 3 pessoas que o modelo nunca viu: <b style="color:#ededed">6 de 6</b> classificados corretamente.</p>
+<p>Random Forest com MQ-3, MQ-135 e DHT11, em produção desde 03/12/2026. Teste final com 3.261 tentativas de sessões que o treino nunca viu (ml/reports/final.json).</p>
+<p>Só com a placa atual, depois do ajuste de voltagem, a tela deu alerta em <b style="color:#ededed">4 de 4 sessões de bebida</b> e nenhum alerta falso em 4,3 horas de ar parado, perfume e sopros sem álcool. Sopros sem álcool de uma pessoa que o modelo nunca viu: <b style="color:#ededed">3 de 3</b> classificados corretamente.</p>
 <div class="card" style="margin-top:20px"><h3 class="t">{ico(I['cpu'])}Muito desempenho para sensores simples</h3><p>Esses resultados vêm de sensores MQ de baixo custo, bem mais simples que o sensor de um bafômetro profissional. Para esse hardware, num projeto acadêmico, o desempenho é muito bom. E, como no bafômetro profissional, uma nova tentativa cobre um alarme falso, como orientou o prof. Diego Bezerra.</p></div>
 <p style="margin-top:16px;font-size:14px">Os números valem para as condições do experimento, com dados de poucas pessoas.</p></div>
 <div class="card" style="padding:28px">
-<div style="display:flex;justify-content:space-between"><span>Recall sob_efeito</span><b class="mono">87,8%</b></div><div class="bar"><i style="width:87.8%"></i></div>
+<div style="display:flex;justify-content:space-between"><span>Recall sob_efeito</span><b class="mono">81,4%</b></div><div class="bar"><i style="width:81.4%"></i></div>
 <div style="display:flex;justify-content:space-between;margin-top:18px"><span>Acerto sem_efeito</span><b class="mono">99,6%</b></div><div class="bar"><i style="width:99.6%"></i></div>
-<div style="display:flex;justify-content:space-between;margin-top:18px"><span>Acurácia balanceada</span><b class="mono">93,7%</b></div><div class="bar"><i style="width:93.7%"></i></div>
-<div style="display:flex;justify-content:space-between;margin-top:18px"><span>Precisão sob_efeito</span><b class="mono">82,4%</b></div><div class="bar"><i style="width:82.4%"></i></div>
-<p style="font-size:12px;margin-top:16px;color:#8f8f8f">Fonte: ml/reports/modelo_producao.md</p></div></div></section>
+<div style="display:flex;justify-content:space-between;margin-top:18px"><span>Acurácia balanceada</span><b class="mono">90,5%</b></div><div class="bar"><i style="width:90.5%"></i></div>
+<div style="display:flex;justify-content:space-between;margin-top:18px"><span>Precisão sob_efeito</span><b class="mono">88,1%</b></div><div class="bar"><i style="width:88.1%"></i></div>
+<p style="font-size:12px;margin-top:16px;color:#8f8f8f">Fonte: ml/reports/final.json (teste final do modelo em produção, 03/12/2026)</p></div></div></section>
 <section><h2 class="eyebrow">Por que priorizamos o recall</h2><h2>Deixar passar é o erro mais grave.</h2>
 <div class="grid c2" style="margin-top:24px">
 <div class="card"><h3 class="t">{ico(I['shield'])}Recall primeiro</h3><p>Não reconhecer alguém que bebeu é o pior erro possível. Por isso o recall de sob_efeito é a métrica principal do modelo.</p></div>
@@ -198,15 +199,16 @@ P['equipe']=f'''
 <section class="hero"><h1>Quem fez o<br><span class="g">Sopro Seguro.</span></h1>
 <p class="lead">Cinco estudantes do 6º período da CESAR School, entre o circuito, os dados, o modelo e a tela. Somos o <b style="color:#ededed">Grupo 15</b> em Projetos de Sistemas Embarcados e o <b style="color:#ededed">Grupo 1</b> em Projetos 6.</p></section>
 <section><h2 class="eyebrow" style="margin:0 0 20px">Integrantes</h2><div class="grid c3">{cards}
-<div class="card" style="background:linear-gradient(135deg,#0a0a0a,#0b1622)"><div class="eyebrow">Disciplinas</div><h3 style="margin-top:14px">Projetos de Sistemas Embarcados · Grupo 15</h3><p>Prof. Bella Nunes e Jymmy Barreto</p><h3 style="margin-top:14px">Machine Learning</h3><p>Prof. Diego Bezerra</p><h3 style="margin-top:14px">Projetos 6 · Grupo 1</h3><p>Prof. Eric Simões, orientador</p>
+<div class="card" style="background:linear-gradient(135deg,#0a0a0a,#0b1622)"><div class="eyebrow">Disciplinas</div><h3 style="margin-top:14px">Projetos de Sistemas Embarcados · Grupo 15</h3><p>Prof. Bella Nunes e Jymmy Barreto</p><h3 style="margin-top:14px">Machine Learning</h3><p>Prof. Diego Bezerra</p><h3 style="margin-top:14px">Projetos 6 · Grupo 1</h3><p>Prof. Erick Simões, orientador</p>
 <a class="btn p" style="margin-top:20px" href="https://github.com/henrique-gueiros/mq3-learning" target="_blank">Código no GitHub →</a></div></div></section>'''
 TL=[('15/10','Montagem inicial do circuito'),('20/10','Primeiros testes: álcool em gel x sopro'),('22/10','Janela padrão de 60 s, uma leitura por segundo'),('27/10','Entra o MQ-135'),('03/11','Início da coleta rotulada'),('10/11','Contato corrigido: 3,8 V → 4,8 V'),('17–24/11','Pipeline no Airflow e tela React')]
 tl2=''.join(f'<div class="it"><span class="mono" style="color:#00dfd8;font-size:13px">{d}</span><p style="color:#ededed;font-size:16px">{t}</p></div>' for d,t in TL)
 P['prototipo']=f'''
-<section class="hero"><h1>Uma protoboard,<br><span class="g">quatro sensores.</span></h1>
+<section class="hero"><h1>Uma protoboard,<br><span class="g">três sensores.</span></h1>
 <p class="lead">ESP32, um MQ-3, um MQ-135 e um DHT11. A alimentação do sensor foi corrigida de cerca de 3,8 V para cerca de 4,8 V em 10/11.</p></section>
-<section><div class="grid c2" style="align-items:stretch">
-<figure><div class="photo" style="aspect-ratio:3/4"><img src="{RAW}montagem-fisica.jpg" alt="Montagem física do protótipo"></div><figcaption class="mono" style="font-size:12px;color:#8f8f8f;margin-top:10px">Montagem física</figcaption></figure>
+<section><div class="grid c3" style="align-items:start">
+<figure><div class="photo" style="aspect-ratio:816/752"><img src="{RAW}prototipo-caixa.jpg" alt="Protótipo na caixa de MDF"></div><figcaption class="mono" style="font-size:12px;color:#8f8f8f;margin-top:10px">Protótipo na caixa (dezembro de 2026)</figcaption></figure>
+<figure><div class="photo" style="aspect-ratio:3/4"><img src="{RAW}montagem-fisica.jpg" alt="Montagem física do protótipo"></div><figcaption class="mono" style="font-size:12px;color:#8f8f8f;margin-top:10px">Montagem por dentro: protoboard</figcaption></figure>
 <figure><div class="photo" style="aspect-ratio:3/4;background:#f4f4f4"><img src="{RAW}esquematico-circuito.png" style="object-fit:contain;padding:16px" alt="Esquemático do circuito"></div><figcaption class="mono" style="font-size:12px;color:#8f8f8f;margin-top:10px">Esquemático: MQ-3 no GPIO 34, MQ-135 no GPIO 35, DHT11 no GPIO 4</figcaption></figure>
 </div></section>
 <section><div class="split" style="align-items:start"><div><div class="eyebrow">Linha do tempo</div><h2>Dois meses de testes.</h2><p>Cada mudança veio de um ensaio: o MQ-135 entrou quando a umidade sozinha pareceu frágil, e a escala de álcool foi refeita depois da correção elétrica.</p></div>

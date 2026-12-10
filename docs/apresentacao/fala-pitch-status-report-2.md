@@ -42,7 +42,7 @@ Quem ganha com isso? Pais de novos motoristas, que querem que o filho recém-hab
 Voltando à Bianca. Antes, ela não sabia se o motorista tinha bebido e só podia confiar. Desconfiava de um número solto e não sabia o que um sistema mediria. Com o Sopro Seguro, o carro confere o sopro, o alerta chega antes de sair, a decisão junta três sensores e a tela mostra o que mede. Álcool no ar não é álcool no hálito.
 
 ## 14. Equipe
-Este é o nosso time: Luis Felipe, Henrique, Felipe, Artur e Samuel. Agradecemos a orientação do professor Eric Simões em Projetos 6, do professor Diego Bezerra em Machine Learning e dos professores Bella Nunes e Jymmy Barreto em Sistemas Embarcados.
+Este é o nosso time: Luis Felipe, Henrique, Felipe, Artur e Samuel. Agradecemos a orientação do professor Erick Simões em Projetos 6, do professor Diego Bezerra em Machine Learning e dos professores Bella Nunes e Jymmy Barreto em Sistemas Embarcados.
 
 ## 15. Obrigado
 Obrigado. O Sopro Seguro: álcool no ar não é álcool no hálito. Estamos abertos a perguntas.

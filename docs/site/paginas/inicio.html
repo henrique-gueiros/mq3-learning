@@ -59,9 +59,10 @@ td.us,th.us{background:#071a2b;color:#cfe6ff}
 </style></head><body><div class="w">
 <section class="hero"><div class="split"><div><h1>Álcool no ar<br>não é álcool<br><span class="g">no hálito.</span></h1>
 <p class="lead">O Sopro Seguro é um detector para carros que lê o sopro com três sensores e um modelo de machine learning para separar quem bebeu de perfume, álcool em gel ou enxaguante.</p>
-<div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center"><a class="btn p" href="https://soproseguro.com.br" target="_blank" rel="noopener">Abrir a aplicação →</a></div>
+<div style="display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center"><a class="btn p" href="https://soproseguro.com.br" target="_blank" rel="noopener">Abrir a aplicação →</a><a class="btn s" href="https://github.com/henrique-gueiros/mq3-learning/blob/main/docs/relatorio/entrega-machine-learning.pdf" target="_blank" rel="noopener">Relatório de Machine Learning (PDF)</a><a class="btn s" href="https://github.com/henrique-gueiros/mq3-learning/blob/main/docs/Projeto_Embarcados_Grupo15.pdf" target="_blank" rel="noopener">Relatório de Sistemas Embarcados (PDF)</a><a class="btn s" href="https://github.com/henrique-gueiros/mq3-learning/blob/main/docs/apresentacao/sopro-seguro-apresentacao.pdf" target="_blank" rel="noopener">Apresentação (PDF)</a></div>
+<div class="note" style="margin-top:20px;max-width:760px"><span class="pill a">atenção</span><p><b style="color:#ededed">A aplicação pode estar fora do ar.</b> O deploy roda no AWS Academy, que desliga o servidor a cada 4 horas; a equipe precisa religá-lo. Se o botão acima não abrir a aplicação, chame qualquer integrante do grupo no Slack que a gente religa.</p></div>
 <div style="display:flex;gap:10px;margin-top:28px;flex-wrap:wrap"><span class="pill r">● sob_efeito</span><span class="pill v">● sem_efeito</span><span class="pill">MQ-3 · MQ-135 · DHT11</span></div>
-</div><div class="photo" style="aspect-ratio:4/5"><img src="https://raw.githubusercontent.com/henrique-gueiros/mq3-learning/main/schematics/montagem-fisica.jpg" alt="Montagem do protótipo: ESP32 com sensores MQ-3, MQ-135 e DHT11 na protoboard"></div></div></section>
+</div><div class="photo" style="aspect-ratio:816/752"><img src="https://raw.githubusercontent.com/henrique-gueiros/mq3-learning/main/schematics/prototipo-caixa.jpg" alt="Protótipo do Sopro Seguro na caixa de MDF, com MQ-3, DHT11 e MQ-135 à mostra"></div></div></section>
 <section><div class="eyebrow">Em uma frase</div><h2>Um sensor sozinho acusa qualquer vapor.<br><span style="color:#8f8f8f">O Sopro Seguro olha gás e umidade juntos.</span></h2>
 <div class="grid c3" style="margin-top:32px">
 <div class="card"><h3 class="t"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>3 sensores, uma decisão</h3><p>Álcool (MQ-3), outros gases (MQ-135) e umidade (DHT11) avaliados juntos, pela forma da curva do sopro.</p></div>
@@ -69,8 +70,8 @@ td.us,th.us{background:#071a2b;color:#cfe6ff}
 <div class="card"><h3 class="t"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.6 4 2.8 4 6"/></svg>Dados da própria equipe</h3><p>Treinado só com coletas do grupo: ar limpo, bebida, perfume, álcool 70% e enxaguante.</p></div>
 </div></section>
 <section><div class="grid c4">
-<div class="card"><div class="num g">93,7%</div><p style="margin-top:10px">acurácia balanceada, cada arquivo testado sem ter sido visto no treino</p></div>
-<div class="card"><div class="num g">87,8%</div><p style="margin-top:10px">das janelas de bebida reconhecidas (recall de sob_efeito)</p></div>
+<div class="card"><div class="num g">90,5%</div><p style="margin-top:10px">acurácia balanceada, no teste com sessões que o treino nunca viu</p></div>
+<div class="card"><div class="num g">81,4%</div><p style="margin-top:10px">das tentativas de quem bebeu reconhecidas (recall de sob_efeito)</p></div>
 <div class="card"><div class="num">99,6%</div><p style="margin-top:10px">de acerto em quem não bebeu (sem_efeito)</p></div>
 <div class="card"><div class="num">~1/s</div><p style="margin-top:10px">leituras por segundo enviadas pela placa</p></div>
 </div>

@@ -1,0 +1,269 @@
+{
+ "lofo_19": {
+  "f1_macro": 0.9276890035558848,
+  "balanced_accuracy": 0.9413246306376107,
+  "recall_sem_efeito": 0.9964703994866035,
+  "precision_sem_efeito": 0.9977510040160642,
+  "recall_sob_efeito": 0.8861788617886179,
+  "precision_sob_efeito": 0.8320610687022901,
+  "n_arquivos": 19
+ },
+ "por_arquivo": [
+  {
+   "session_file": "leituras_1_ambiente.csv",
+   "acerto": 1.0,
+   "tipo": "Ar parado e ambiente"
+  },
+  {
+   "session_file": "leituras_28_ambiente.csv",
+   "acerto": 1.0,
+   "tipo": "Ar parado e ambiente"
+  },
+  {
+   "session_file": "leituras_2_ambiente.csv",
+   "acerto": 1.0,
+   "tipo": "Ar parado e ambiente"
+  },
+  {
+   "session_file": "leituras_3_ambiente.csv",
+   "acerto": 1.0,
+   "tipo": "Ar parado e ambiente"
+  },
+  {
+   "session_file": "leituras_4_ambiente.csv",
+   "acerto": 1.0,
+   "tipo": "Ar parado e ambiente"
+  },
+  {
+   "session_file": "leituras_7_ambiente.csv",
+   "acerto": 1.0,
+   "tipo": "Ar parado e ambiente"
+  },
+  {
+   "session_file": "leituras_9_ambiente.csv",
+   "acerto": 1.0,
+   "tipo": "Ar parado e ambiente"
+  },
+  {
+   "session_file": "leituras_ambiente.csv",
+   "acerto": 1.0,
+   "tipo": "Ar parado e ambiente"
+  },
+  {
+   "session_file": "leituras_11_alcool2.csv",
+   "acerto": 0.65,
+   "tipo": "Bebida"
+  },
+  {
+   "session_file": "leituras_14_Alcool3.csv",
+   "acerto": 0.7575757575757576,
+   "tipo": "Bebida"
+  },
+  {
+   "session_file": "leituras_bebida3.csv",
+   "acerto": 0.8636363636363636,
+   "tipo": "Bebida"
+  },
+  {
+   "session_file": "leituras_11_alcool.csv",
+   "acerto": 1.0,
+   "tipo": "Bebida"
+  },
+  {
+   "session_file": "leituras_17_Alcool.csv",
+   "acerto": 1.0,
+   "tipo": "Bebida"
+  },
+  {
+   "session_file": "leituras_bebida1.csv",
+   "acerto": 1.0,
+   "tipo": "Bebida"
+  },
+  {
+   "session_file": "leituras_bebida2.csv",
+   "acerto": 1.0,
+   "tipo": "Bebida"
+  },
+  {
+   "session_file": "leituras_conversa1.csv",
+   "acerto": 0.7833333333333333,
+   "tipo": "Conversa (sopro sem bebida)"
+  },
+  {
+   "session_file": "leituras_listerine.csv",
+   "acerto": 0.0,
+   "tipo": "Enxaguante"
+  },
+  {
+   "session_file": "leituras_25_perfume.csv",
+   "acerto": 1.0,
+   "tipo": "Perfume"
+  },
+  {
+   "session_file": "leituras_perfume.csv",
+   "acerto": 1.0,
+   "tipo": "Perfume"
+  },
+  {
+   "session_file": "2026-11-27_p03_sopro_sem_alcool_1.csv",
+   "acerto": 0.3333333333333333,
+   "tipo": "Sopro sem álcool (27/11)"
+  },
+  {
+   "session_file": "2026-11-27_p01_sopro_sem_alcool_1.csv",
+   "acerto": 1.0,
+   "tipo": "Sopro sem álcool (27/11)"
+  },
+  {
+   "session_file": "2026-11-27_p02_sopro_sem_alcool_1.csv",
+   "acerto": 1.0,
+   "tipo": "Sopro sem álcool (27/11)"
+  }
+ ],
+ "por_tipo": [
+  {
+   "tipo": "Ar parado e ambiente",
+   "min": 1.0,
+   "max": 1.0,
+   "count": 8
+  },
+  {
+   "tipo": "Bebida",
+   "min": 0.65,
+   "max": 1.0,
+   "count": 7
+  },
+  {
+   "tipo": "Conversa (sopro sem bebida)",
+   "min": 0.7833333333333333,
+   "max": 0.7833333333333333,
+   "count": 1
+  },
+  {
+   "tipo": "Enxaguante",
+   "min": 0.0,
+   "max": 0.0,
+   "count": 1
+  },
+  {
+   "tipo": "Perfume",
+   "min": 1.0,
+   "max": 1.0,
+   "count": 2
+  },
+  {
+   "tipo": "Sopro sem álcool (27/11)",
+   "min": 0.3333333333333333,
+   "max": 1.0,
+   "count": 3
+  }
+ ],
+ "media_por_arquivo_19": 0.8976076555023923,
+ "pessoas_novas": {
+  "corretos": 4,
+  "n": 6,
+  "prob_min": 0.17309811080533,
+  "prob_max": 0.7165859012935988
+ },
+ "p03_modelo_servido": [
+  "sem_efeito",
+  "sem_efeito",
+  "sem_efeito"
+ ],
+ "arquivos_placa_atual": [
+  "2026-11-27_p01_sopro_sem_alcool_1.csv",
+  "2026-11-27_p02_sopro_sem_alcool_1.csv",
+  "2026-11-27_p03_sopro_sem_alcool_1.csv",
+  "leituras_11_alcool.csv",
+  "leituras_11_alcool2.csv",
+  "leituras_14_Alcool3.csv",
+  "leituras_17_Alcool.csv",
+  "leituras_1_ambiente.csv",
+  "leituras_25_perfume.csv",
+  "leituras_28_ambiente.csv",
+  "leituras_2_ambiente.csv",
+  "leituras_3_ambiente.csv",
+  "leituras_4_ambiente.csv",
+  "leituras_7_ambiente.csv",
+  "leituras_9_ambiente.csv"
+ ],
+ "sensibilidade": [
+  {
+   "opcao": "Com 05/11 (produção)",
+   "recall_sob_efeito": 0.8211382113821138,
+   "precision_sob_efeito": 0.9805825242718447,
+   "balanced_accuracy": 0.9104793149035917,
+   "sessoes_bebida_com_alerta": "4/4",
+   "alertas_falsos": 0,
+   "horas_sem_alcool": 4.3,
+   "arquivos": 15,
+   "falsos_por_arquivo": []
+  },
+  {
+   "opcao": "Sem as bebidas de 05/11",
+   "recall_sob_efeito": 0.6422764227642277,
+   "precision_sob_efeito": 0.9875,
+   "balanced_accuracy": 0.8210933159883813,
+   "sessoes_bebida_com_alerta": "4/4",
+   "alertas_falsos": 0,
+   "horas_sem_alcool": 4.3,
+   "arquivos": 15,
+   "falsos_por_arquivo": []
+  },
+  {
+   "opcao": "Sem nada de 05/11",
+   "recall_sob_efeito": 0.9349593495934959,
+   "precision_sob_efeito": 0.8846153846153846,
+   "balanced_accuracy": 0.966806243890759,
+   "sessoes_bebida_com_alerta": "4/4",
+   "alertas_falsos": 2,
+   "horas_sem_alcool": 4.3,
+   "arquivos": 15,
+   "falsos_por_arquivo": [
+    {
+     "arquivo": "2026-11-27_p03_sopro_sem_alcool_1.csv",
+     "alertas": 1
+    },
+    {
+     "arquivo": "leituras_7_ambiente.csv",
+     "alertas": 1
+    }
+   ]
+  }
+ ],
+ "balanceamento": [
+  {
+   "treino": "real (9457)",
+   "teste": "real (3261)",
+   "bal_acc": 0.9047115732027589,
+   "recall_sob": 0.8135593220338984,
+   "acerto_sem": 0.9958638243716195,
+   "alarmes_falsos": 13
+  },
+  {
+   "treino": "real (9457)",
+   "teste": "balanceado (236)",
+   "bal_acc": 0.9067796610169492,
+   "recall_sob": 0.8135593220338984,
+   "acerto_sem": 1.0,
+   "alarmes_falsos": 0
+  },
+  {
+   "treino": "balanceado por corte (256)",
+   "teste": "real (3261)",
+   "bal_acc": 0.9447265108904912,
+   "recall_sob": 0.940677966101695,
+   "acerto_sem": 0.9487750556792873,
+   "alarmes_falsos": 161
+  },
+  {
+   "treino": "balanceado por corte (256)",
+   "teste": "balanceado (236)",
+   "bal_acc": 0.9533898305084746,
+   "recall_sob": 0.940677966101695,
+   "acerto_sem": 0.9661016949152542,
+   "alarmes_falsos": 4
+  }
+ ],
+ "n_treino_sem": 9329
+}

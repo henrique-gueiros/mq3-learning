@@ -100,16 +100,16 @@ td.us,th.us{background:#071a2b;color:#cfe6ff}
 <div class="card"><h3 class="t"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/></svg>Frotas de locadoras</h3><p>Para que quem aluga não saia com o carro depois de beber, evitando acidentes e prejuízo para a empresa.</p></div>
 </div></section>
 <section><div class="split" style="align-items:start"><div><h2 class="eyebrow">Resultados do modelo</h2><h2>Prefere alertar a deixar passar.</h2>
-<p>Random Forest com MQ-3, MQ-135 e DHT11, em produção desde 02/12/2026. Avaliação deixando um arquivo de fora por vez: cada arquivo é testado sem ter sido visto no treino.</p>
-<p>Só com a placa atual, depois do ajuste de voltagem, a tela deu alerta em <b style="color:#ededed">4 de 4 sessões de bebida</b> e de 0 a 2 alertas falsos em 4,3 horas de ar parado e perfume. Sopros sem álcool de 3 pessoas que o modelo nunca viu: <b style="color:#ededed">6 de 6</b> classificados corretamente.</p>
+<p>Random Forest com MQ-3, MQ-135 e DHT11, em produção desde 03/12/2026. Teste final com 3.261 tentativas de sessões que o treino nunca viu (ml/reports/final.json).</p>
+<p>Só com a placa atual, depois do ajuste de voltagem, a tela deu alerta em <b style="color:#ededed">4 de 4 sessões de bebida</b> e nenhum alerta falso em 4,3 horas de ar parado, perfume e sopros sem álcool. Sopros sem álcool de uma pessoa que o modelo nunca viu: <b style="color:#ededed">3 de 3</b> classificados corretamente.</p>
 <div class="card" style="margin-top:20px"><h3 class="t"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>Muito desempenho para sensores simples</h3><p>Esses resultados vêm de sensores MQ de baixo custo, bem mais simples que o sensor de um bafômetro profissional. Para esse hardware, num projeto acadêmico, o desempenho é muito bom. E, como no bafômetro profissional, uma nova tentativa cobre um alarme falso, como orientou o prof. Diego Bezerra.</p></div>
 <p style="margin-top:16px;font-size:14px">Os números valem para as condições do experimento, com dados de poucas pessoas.</p></div>
 <div class="card" style="padding:28px">
-<div style="display:flex;justify-content:space-between"><span>Recall sob_efeito</span><b class="mono">87,8%</b></div><div class="bar"><i style="width:87.8%"></i></div>
+<div style="display:flex;justify-content:space-between"><span>Recall sob_efeito</span><b class="mono">81,4%</b></div><div class="bar"><i style="width:81.4%"></i></div>
 <div style="display:flex;justify-content:space-between;margin-top:18px"><span>Acerto sem_efeito</span><b class="mono">99,6%</b></div><div class="bar"><i style="width:99.6%"></i></div>
-<div style="display:flex;justify-content:space-between;margin-top:18px"><span>Acurácia balanceada</span><b class="mono">93,7%</b></div><div class="bar"><i style="width:93.7%"></i></div>
-<div style="display:flex;justify-content:space-between;margin-top:18px"><span>Precisão sob_efeito</span><b class="mono">82,4%</b></div><div class="bar"><i style="width:82.4%"></i></div>
-<p style="font-size:12px;margin-top:16px;color:#8f8f8f">Fonte: ml/reports/modelo_producao.md</p></div></div></section>
+<div style="display:flex;justify-content:space-between;margin-top:18px"><span>Acurácia balanceada</span><b class="mono">90,5%</b></div><div class="bar"><i style="width:90.5%"></i></div>
+<div style="display:flex;justify-content:space-between;margin-top:18px"><span>Precisão sob_efeito</span><b class="mono">88,1%</b></div><div class="bar"><i style="width:88.1%"></i></div>
+<p style="font-size:12px;margin-top:16px;color:#8f8f8f">Fonte: ml/reports/final.json (teste final do modelo em produção, 03/12/2026)</p></div></div></section>
 <section><h2 class="eyebrow">Por que priorizamos o recall</h2><h2>Deixar passar é o erro mais grave.</h2>
 <div class="grid c2" style="margin-top:24px">
 <div class="card"><h3 class="t"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Recall primeiro</h3><p>Não reconhecer alguém que bebeu é o pior erro possível. Por isso o recall de sob_efeito é a métrica principal do modelo.</p></div>

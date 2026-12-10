@@ -161,9 +161,9 @@ Tudo sobe com um comando (Docker Compose). Contratos MQTT, banco, portas e decis
 | DHT11 (umidade e temperatura) | VCC 3V3, DATA → GPIO 4 |
 | LED da placa | GPIO 2 (indicação local, não decide nada) |
 
-| Esquemático | Montagem física |
-| --- | --- |
-| ![Esquemático do circuito](schematics/esquematico-circuito.png) | ![Montagem física](schematics/montagem-fisica.jpg) |
+| Esquemático | Montagem física | Protótipo na caixa |
+| --- | --- | --- |
+| ![Esquemático do circuito](schematics/esquematico-circuito.png) | ![Montagem física](schematics/montagem-fisica.jpg) | ![Protótipo na caixa de MDF, com MQ-3, DHT11 e MQ-135 à mostra](schematics/prototipo-caixa.jpg) |
 
 Firmware, tarefas FreeRTOS, MQTT, IPv6 e alertas: [`docs/embarcados.md`](docs/embarcados.md).
 
@@ -345,13 +345,13 @@ A tabela completa, com como cada item foi verificado, está em [`docs/embarcados
 | Dashboard em tempo real | aba Ao vivo por WebSocket, com a classe do modelo | `applications/frontend/` |
 | **Bônus:** IPv6 | rede do Compose com IPv6; Mosquitto em `[::]:1883`; firmware com `WiFi.enableIpV6()`; coleta de ponta a ponta por IPv6 verificada em 03/12 | [log e consulta](docs/evidencias/coleta-ipv6.txt) |
 | **Bônus:** alerta por mensageiro | Telegram quando o modelo indica `sob_efeito`; [print do grupo](docs/evidencias/alerta-telegram.png) | `services/mq3mqtt/alerta.py` |
-| Esquemáticos | esquemático e foto da montagem | `schematics/` |
+| Esquemáticos | esquemático, foto da montagem e do protótipo na caixa | `schematics/` |
 | GitHub público e organizado | `README.md`, `docs/`, `applications/`, `esp32-esp8266/`, `schematics/`, como no modelo do enunciado; commits de vários integrantes | [github.com/henrique-gueiros/mq3-learning](https://github.com/henrique-gueiros/mq3-learning) |
 | Relatório CSBC/ABNT2 | artigo no template SBC: introdução, metodologia, resultados, considerações finais e códigos em apêndice | [`docs/Projeto_Embarcados_Grupo15.pdf`](docs/Projeto_Embarcados_Grupo15.pdf) |
 
 ### Machine Learning
 
-A tabela completa, com como cada item foi verificado, está em [`ml/README.md`](ml/README.md#requisitos-e-como-cada-um-é-atendido).
+Documento de entrega de Machine Learning (PDF, 47 páginas): [`docs/relatorio/entrega-machine-learning.pdf`](docs/relatorio/entrega-machine-learning.pdf). A tabela completa, com como cada item foi verificado, está em [`ml/README.md`](ml/README.md#requisitos-e-como-cada-um-é-atendido).
 
 | Entregável | Como o projeto atende | Onde |
 | --- | --- | --- |
@@ -436,4 +436,4 @@ mq3-learning/
 | Artur Barros Dowsley | coleta de dados e circuito | [@Artur-Dowsley](https://github.com/Artur-Dowsley) |
 | Samuel Lucas de Abreu Gouveia | circuito, documentação e coleta de dados | [@sam-abreu](https://github.com/sam-abreu) |
 
-Professores: Bella Nunes e Jymmy Barreto (Projetos de Sistemas Embarcados), Diego Bezerra (Machine Learning) e Eric Simões (orientador de Projetos 6).
+Professores: Bella Nunes e Jymmy Barreto (Projetos de Sistemas Embarcados), Diego Bezerra (Machine Learning) e Erick Simões (orientador de Projetos 6).

@@ -72,7 +72,7 @@ Bloco 4 — aviso (caixa de texto com borda âmbar `#f5a623`):
 > O sistema não mede mg/L, não substitui etilômetro oficial e não bloqueia o carro.
 
 Bloco extra (topo da Início) — **botão "Abrir a aplicação"**, pedido pelo orientador
-(prof. Eric Simões). Leva o avaliador ao frontend publicado. **Já aponta para
+(prof. Erick Simões). Leva o avaliador ao frontend publicado. **Já aponta para
 https://soproseguro.com.br** (`APP_URL` em `docs/site/paginas/gen.py`). Para o site mostrar o
 botão ativo, cole o `inicio.html` atual no embed da página Início (editar embed → Embed code →
 colar → Next → Save) e publique o site.
@@ -167,12 +167,12 @@ Bloco 4c — **Para quem**:
 >   evitando acidentes e prejuízo para a empresa.
 
 Bloco 5 — **Resultados do modelo** (fonte: `ml/reports/modelo_producao.md`, 02/12/2026):
-> Random Forest com MQ-3, MQ-135 e DHT11. Avaliação deixando um arquivo de fora por vez
-> (cada arquivo testado sem ter sido visto no treino):
-> - Recall de `sob_efeito`: **87,8%**
+> Random Forest com MQ-3, MQ-135 e DHT11. Teste final do modelo em produção (ml/reports/final.json)
+> (3.261 tentativas de sessões que o treino nunca viu):
+> - Recall de `sob_efeito`: **81,4%**
 > - Acerto em `sem_efeito`: **99,6%**
-> - Acurácia balanceada: **93,7%**
-> - Precisão de `sob_efeito`: **82,4%**
+> - Acurácia balanceada: **90,5%**
+> - Precisão de `sob_efeito`: **88,1%**
 >
 > Só com a placa atual (depois do ajuste de voltagem): alerta em 4 de 4 sessões de
 > bebida; 0 a 2 alertas falsos em 4,3 horas de ar parado e perfume. Sopros sem álcool
