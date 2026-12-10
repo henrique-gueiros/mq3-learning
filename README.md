@@ -431,7 +431,7 @@ mq3-learning/
 | Nome | Responsabilidade | GitHub |
 | --- | --- | --- |
 | Luis Felipe Perylo Benicio (representante) | decisões do projeto, dashboard e coleta de dados | [@LFPerylo](https://github.com/LFPerylo) |
-| Henrique Wanderley Gueiros | dashboard e coleta de dados | [@henrique-gueiros](https://github.com/henrique-gueiros) |
+| Henrique Wanderley Gueiros | dashboard, coleta de dados e deploy | [@henrique-gueiros](https://github.com/henrique-gueiros) |
 | Felipe Barros de Carvalho | coleta de dados | [@fbclipe](https://github.com/fbclipe) |
 | Artur Barros Dowsley | coleta de dados e circuito | [@Artur-Dowsley](https://github.com/Artur-Dowsley) |
 | Samuel Lucas de Abreu Gouveia | circuito, documentação e coleta de dados | [@sam-abreu](https://github.com/sam-abreu) |
